@@ -1,0 +1,267 @@
+// research/port/thread_posix.loki
+// Port of Poco Foundation ThreadImpl — Thread_POSIX.cpp (608 lines) plus the
+// Thread.cpp glue. This is the third port and the first one that *cannot*
+// avoid a foreign boundary: a C library starts the thread and calls back into
+// C++ with a void* that carries `this`.
+//
+// Not compiled, not run. The output of interest is the box distribution and
+// the shape of the unsafe island, not a working scheduler.
+//
+// Mapping decisions — full table in SUBSET.md:
+//   AutoPtr<ThreadData> (raw `new`, shared with the trampoline)
+//        -> SharedPtr<ThreadState>              box B, declared graph
+//   pthread_create(&t, &attr, runnableEntry, this)
+//        -> create_thread(), one unsafe island   box C
+//   void* pThread  ->  void* (only type that may carry `this` through C)
+//   FastMutex + ScopedLock  ->  Mutex          box C, no RAII guard in subset
+//   Poco::Event done  ->  Event                box C, sync primitive
+//   SharedPtr<Runnable>  ->  SharedPtr<Runnable> (virtual dispatch) box B
+//   throw SystemException(msg)  ->  int32 last_error, callers check
+//        the subset has no exceptions; every error path becomes a return value
+//   SignalBlocker static, ErrorHandler, Format, sched_param  ->  dropped
+//   setAffinity/mapPrio tables  ->  dropped (policy-priority mapping)
+//
+// Error codes, in place of Poco's exception types:
+//   0 ok, 1 already running, 2 cannot create thread, 3 cannot join,
+//   4 cannot set priority, 5 cannot set stack size
+
+struct Runnable {
+    void run();
+}
+
+// Box C: sync primitives. Declared, never checked — the subset has no
+// ownership story for a lock, so it behaves like the C object it wraps.
+struct Mutex {
+    void lock();
+    void unlock();
+}
+
+struct Event {
+    void set();
+    void reset();
+    bool wait();
+    bool try_wait(int64 ms);
+}
+
+// Box C: the OS handle and its lifecycle flags. `handle` is opaque.
+struct OsThread {
+    uint64 handle;
+    bool started;
+    bool joined;
+}
+
+// The block Poco keeps behind AutoPtr<ThreadData>. It is shared between the
+// Thread object and the trampoline, so it cannot be owned by value: box B.
+struct ThreadState {
+    Mutex mutex;
+    Event done;
+    OsThread os;
+    str name;
+    int32 prio;
+    int32 os_prio;
+    int32 policy;
+    uint64 stack_size;
+    SharedPtr<Runnable> target;
+}
+
+struct Thread {
+    SharedPtr<ThreadState> state;
+    int32 last_error;
+
+    // `new ThreadData` in Poco. In the subset there is no checked allocation,
+    // so this one line stays outside the type system.
+    void init() {
+        unsafe {
+            this.state = alloc_thread_state();
+        }
+        this.last_error = 0;
+    }
+
+    void set_name(str n) {
+        this.state.mutex.lock();
+        this.state.name = n;
+        this.state.mutex.unlock();
+    }
+
+    str get_name() {
+        str out = "";
+        this.state.mutex.lock();
+        out = this.state.name;
+        this.state.mutex.unlock();
+        return out;
+    }
+
+    // Poco validates before the thread exists and throws for a bad value.
+    void set_priority(int32 p) {
+        if (p == this.state.prio) {
+            return;
+        }
+        if (this.is_running()) {
+            int32 rc = 0;
+            unsafe {
+                rc = pthread_setschedparam(this.state.os.handle, this.state.policy, this.state.os_prio);
+            }
+            if (rc != 0) {
+                this.last_error = 4;
+                return;
+            }
+        }
+        this.state.prio = p;
+    }
+
+    // Poco rejects a stack size change on a started thread.
+    void set_stack_size(int32 s) {
+        if (this.state.os.started) {
+            this.last_error = 5;
+            return;
+        }
+        this.state.stack_size = s;
+    }
+
+    // ThreadImpl::startImpl. Returns false where Poco throws.
+    bool start(SharedPtr<Runnable> target) {
+        this.state.mutex.lock();
+        if (!this.state.target.is_null()) {
+            this.state.mutex.unlock();
+            this.last_error = 1;
+            return false;
+        }
+        this.state.target = target;
+        this.state.done.reset();
+        this.state.mutex.unlock();
+
+        int32 rc = this.create_thread();
+        if (rc != 0) {
+            // Poco clears the target and signals `done` so a later join does
+            // not wait for a thread that was never created.
+            this.state.mutex.lock();
+            this.state.target = null;
+            this.state.mutex.unlock();
+            this.state.done.set();
+            this.last_error = 2;
+            return false;
+        }
+
+        this.state.os.started = true;
+        this.state.os.joined = false;
+        return true;
+    }
+
+    // The island. Three C calls, one attribute object, and `this` handed to C.
+    int32 create_thread() {
+        int32 rc = 0;
+        unsafe {
+            rc = pthread_attr_init();
+            if (rc == 0 && this.state.stack_size != 0) {
+                rc = pthread_attr_setstacksize(this.state.stack_size);
+            }
+            if (rc == 0) {
+                rc = pthread_create(&this.state.os.handle, thread_entry, this);
+            }
+            pthread_attr_destroy();
+        }
+        return rc;
+    }
+
+    bool join() {
+        if (!this.state.os.started) {
+            return true;
+        }
+        this.state.done.wait();
+        if (this.state.os.joined) {
+            return true;
+        }
+        int32 rc = 0;
+        unsafe {
+            rc = pthread_join(this.state.os.handle);
+        }
+        if (rc != 0) {
+            this.last_error = 3;
+            return false;
+        }
+        this.state.os.joined = true;
+        return true;
+    }
+
+    bool try_join(int64 ms) {
+        if (this.state.os.joined) {
+            return true;
+        }
+        if (!this.state.os.started) {
+            return true;
+        }
+        if (!this.state.done.try_wait(ms)) {
+            return false;
+        }
+        int32 rc = 0;
+        unsafe {
+            rc = pthread_join(this.state.os.handle);
+        }
+        if (rc != 0) {
+            this.last_error = 3;
+            return false;
+        }
+        this.state.os.joined = true;
+        return true;
+    }
+
+    // ~ThreadImpl: a started thread that was never joined is detached.
+    void close() {
+        if (this.state.os.started && !this.state.os.joined) {
+            unsafe {
+                pthread_detach(this.state.os.handle);
+            }
+        }
+    }
+
+    bool is_running() {
+        bool running = false;
+        this.state.mutex.lock();
+        running = !this.state.target.is_null();
+        this.state.mutex.unlock();
+        return running;
+    }
+
+    // ThreadImpl::runnableEntry, the part that does not touch signals.
+    void run_body() {
+        bool have_target = false;
+        this.state.mutex.lock();
+        have_target = !this.state.target.is_null();
+        this.state.mutex.unlock();
+
+        if (!have_target) {
+            this.state.done.set();
+            return;
+        }
+
+        // Box B: virtual dispatch through a shared handle.
+        this.state.target.run();
+
+        this.state.mutex.lock();
+        this.state.target = null;
+        this.state.mutex.unlock();
+        this.state.done.set();
+    }
+}
+
+// Box C: the C entry point. Every byte the OS sees passes through here.
+void* thread_entry(void* arg) {
+    Thread* self = cast_thread(arg);
+    self.run_body();
+    return arg;
+}
+
+// Free functions the header exposes.
+void thread_sleep(int64 ms) {
+    unsafe {
+        usleep(ms * 1000);
+    }
+}
+
+uint64 current_thread_id() {
+    uint64 tid = 0;
+    unsafe {
+        tid = pthread_self();
+    }
+    return tid;
+}

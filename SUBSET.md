@@ -86,5 +86,38 @@ container làm hộ*. Không có luật borrow nào phải chạy, vì không c�
 ## 6. Việc tiếp
 
 - Chạy port (khi có compiler) trên bộ test HTTP của Zane để so hành vi — điều kiện để tin con số này.
-- Nếu phải port một module *có* FFI, dùng lại bảng §2 nhưng thêm cột `unsafe`: chỗ nào buộc phải có, và
-  tại sao.
+- ✔ Port một module *có* FFI — xem §7 (`Poco::Thread`): chỗ nào buộc phải có `unsafe`, và giá thật.
+
+## 7. Port thứ ba: module chạm C (`Poco::Thread`)
+
+> Cổng **G6**. §6 dặn: *nếu phải port một module có FFI, dùng lại bảng §2 nhưng thêm cột `unsafe`*. Đây là kết quả,
+> trên `Thread_POSIX.cpp` (608 dòng) + `Thread.cpp` — 21 unit, A = 5 (23.8%), `unsafe` 8 khối / 23 dòng.
+
+| Cần | Poco có | Tập con có | Port lách bằng | Giá |
+|---|---|---|---|---|
+| State dùng chung với C | `AutoPtr<ThreadData>`, `void*` trong trampoline | **không** | `SharedPtr<ThreadState>` — kiểu không có trong `docs/` | thêm một kiểu vào ngôn ngữ, hoặc nhận box B là vĩnh viễn |
+| Khoá tự nhả | `ScopedLock<FastMutex>` ×6 | **không** (không destructor) | `lock()`/`unlock()` tay, 7 khoá / 8 điểm thoát | **mất an toàn so với bản gốc** |
+| Báo lỗi | `throw SystemException` ×8 | **không** (không exception) | 5 mã lỗi + `last_error`, caller kiểm | lỗi thành số; không ai ép kiểm |
+| `this` qua C | `void*` | chỉ trong `unsafe` | `void*` + `cast_thread`, 1 hàm | một điểm cast duy nhất, phải giữ nguyên |
+| Handle OS | `pthread_t` | **không** | `uint64` opaque, mọi thao tác trong `unsafe` | chấp nhận được: handle không bao giờ deref |
+
+### Ba điều rút ra cho tập con
+
+1. **Thiếu kiểu shared là thiếu tính năng, không phải thiếu luật.** `ThreadImpl` cần một khối state sống lâu hơn
+   object và nhìn thấy được từ C. Không có `SharedPtr` (hoặc tương đương) thì lựa chọn duy nhất là con trỏ thô —
+   tức hộp C. Đây là lý do hộp B phải tồn tại như *một hộp*, chứ không phải chỗ giấu đồ.
+2. **Mất RAII là mất an toàn thật, và nó do tập con gây ra.** Bản C++ không thể quên nhả khoá; bản port có thể.
+   Một `return` đặt giữa `lock()` và `unlock()` là treo chương trình, và L1 không có luật nào bắt được (nó không
+   theo dõi tài nguyên). Muốn port *họ* module này thì ngôn ngữ cần guard (RAII), không chỉ cần borrow.
+3. **Port làm ranh giới hiện rõ, không làm nó biến mất.** 8 khối / 23 dòng là chỗ độc giả phải đọc bằng mắt —
+   ít hơn nhiều so với 608 dòng phải đọc ở bản gốc, nhưng **không bằng 0**. Câu đúng là: port thu nhỏ bề mặt
+   cần tin, không xoá nó.
+
+### Điều §7 không nói
+
+- Port **chưa chạy**; chưa có compiler. Tỉ lệ 23.8% là độ phủ hộp, không phải đúng đắn.
+- Một module không đại diện cho mọi module có FFI: `Thread` có ít trạng thái nhưng nhiều điểm chạm C; module
+  nhiều trạng thái (session, parser có state machine) sẽ khác.
+- Con số `B = 0` do dụng cụ báo là **điểm mù**: `B_RULES` không khớp `SharedPtr`. Đếm tay: **3 unit** có handle
+  (`ThreadState`, `Thread`, `start`).
+- Chạy port để so hành vi khi có compiler (vẫn treo, như hai port trước).

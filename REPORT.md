@@ -3,7 +3,7 @@
 > Bản tổng hợp tự chứa của toàn bộ thực nghiệm trong repo này. Đọc xong file này là đủ để phản biện
 > kết luận; mọi số đều truy được về `METRICS.md`.
 >
-> **Trạng thái số liệu:** bộ đo **v6**, audit tầng **M8** (2026-12-06), 36 614 unit C++ thật
+> **Trạng thái số liệu:** bộ đo **v6**, audit tầng **M8**, đo `D` **M9**, port thứ ba **M10** (2026-12-06), 36 614 unit C++ thật
 > (cộng 88 unit Vyn docs để đối chiếu, tổng 36 702).
 
 ---
@@ -20,8 +20,11 @@
 
 **Câu ngắn nhất:** retrofit thua, port thắng. Trên C++ viết như hiện tại, khoảng **49%** unit là kiểm được
 mà không cần `unsafe` — sát ngưỡng kill 0.50, không tuyên bố được gì chắc chắn. Trên module đã **viết lại**
-theo tập con, con số là **78–91%**, và phần còn lại là một chỗ `unsafe` có tên. Con số thứ hai không đến từ
-công cụ tốt hơn; nó đến từ việc *bỏ đi các kiểu không kiểm được*.
+theo tập con, con số là **90.9%** khi module không chạm ranh giới, **66.7%** khi nó phải mang một con trỏ hàm,
+và **23.8%** khi nó gọi C trực tiếp — phần còn lại là một chỗ `unsafe` có tên, 8 khối / 23 dòng. Con số thứ hai
+không đến từ công cụ tốt hơn; nó đến từ việc *bỏ đi các kiểu không kiểm được*. Và khi đo *lỗi* thay vì *unit*:
+**13/17 bug bị bắt, 1/19 báo nhầm** (M9) — con số duy nhất trả lời “có an toàn hơn không”, và nó trả lời:
+khoảng ba trong bốn, chỉ trên phần code được kiểm.
 
 ---
 
@@ -77,7 +80,7 @@ Tầng hộp đo **độ phủ** (bao nhiêu phần trăm code vào được vù
 | `pcg-cpp` | 130 | Thư viện số học C++ hiện đại, không FFI, không OOP — nhóm đối chứng “sạch” |
 | **Poco** | 35 455 | C++ OOP thật, thư viện hệ thống, có FFI — đại diện cho “codebase doanh nghiệp” |
 | **Zane** | 1 029 | Runtime JS viết bằng C++ trên V8 — đại diện cho “codebase có GC ngoài” |
-| `research/port/` | 23 | Hai module **viết lại** bằng tay theo tập con |
+| `research/port/` | 44 | Ba module **viết lại** bằng tay theo tập con, trong đó một module chạm C |
 
 ### 2.4 Cách kiểm dụng cụ
 
@@ -171,10 +174,18 @@ unit*: muốn vượt phải resolve tên, tức phải có frontend (ngoài ph�
 |---|---|---|---|---|
 | `http_parser` (275 dòng, không FFI) | 30.0% (6/20) | **90.9%** (10/11) | 0 diagnostic | 1 `unsafe`: `strtoll` |
 | `main_thread_dispatch` (có `thunk`, `void (*)()`) | — | **66.7%** (8/12) | 0 diagnostic | con trỏ hàm là hộp B |
-| **Cộng** | | **78.3%** (18/23) | 0 | |
+| `thread_posix` (**chạm pthread qua FFI**, 608 dòng gốc) | — (bản gốc bị quét cắt, xem M10) | **23.8%** (5/21) | 0 diagnostic | 8 khối `unsafe`, 23/197 dòng |
+| **Cộng** | | **52.3%** (23/44) | 0 | |
 
 So với 30% của bản gốc: **viết lại đưa 60 điểm**; thêm annotation đưa 0 điểm, vì bản gốc không có chỗ nào
 để chú thích — nó có `const char*` và `memchr`.
+
+Port thứ ba đổi bức tranh. Khi module **buộc** phải gọi C, `A%` rơi từ 90.9% xuống **23.8%** (5/21 unit), và bề mặt
+`unsafe` hiện ra cụ thể: **8 khối, 23/197 dòng**, gồm một hàm `void*` duy nhất cho `this`. Quan trọng hơn con số:
+port *buộc* phải bỏ ba thứ mà bản C++ có — `AutoPtr` (shared state với C), `ScopedLock` (RAII), và `throw`.
+Bản port thay bằng `SharedPtr` (**kiểu Vyn chưa có**), `lock()/unlock()` tay (7 khoá, 8 điểm thoát), và mã lỗi.
+Nghĩa là: port làm ranh giới **nhỏ đi**, không làm nó biến mất, và nó có thể *kém an toàn hơn bản gốc* ở đúng
+chỗ khoá — một thoái lui do tập con gây ra, không do C++. Chi tiết: [`SUBSET.md`](SUBSET.md) §7, `METRICS.md` M10.
 
 ### 3.5 Tầng luật (L1): ít nhưng thật
 
@@ -319,7 +330,7 @@ mới không dùng được cho việc gì, vì mọi module thật đều cần
 ```text
 python research/classify_cpp.py --fixtures fixtures/borrow   # fixtures=8 box-match=8 mismatch=0
 python research/heimdall_l1.py  --fixtures fixtures/borrow   # fails=0
-python research/classify_cpp.py research/port                # JSON: units=23, A_pct=78.3
+python research/classify_cpp.py research/port                # JSON: units=44, A_pct=52.3
 python research/audit.py sample --per-corpus 100 --seed 777 --out research/audit-strat.json
 python research/audit.py score research/audit-strat.json research/audit-labels-strat.txt
 ```

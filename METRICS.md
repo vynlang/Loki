@@ -667,6 +667,7 @@ kiểm, không chỉ bộ phân hộp.
 - [ ] Nếu cần sai số theo corpus: lấy mẫu **tầng** 100 unit/corpus (Zane 1 029 unit thì lấy hết cũng được).
 - [ ] Ghi `A%` kèm cặp (thô, hiệu chỉnh) trong mọi tài liệu — kiểm bằng cách grep “A%” trước khi công bố.
 - [x] Đo `D` (bug bị bắt) — **76.5%** (13/17), `F` = 1/19; xem M9.
+- [x] Port thứ ba chạm FFI (`Poco::Thread`) — xem M10.
 
 ---
 
@@ -830,4 +831,64 @@ nhìn rồi, thêm luật bây giờ là overfit — đúng D18. Hai luật ứn
 2. **Zane có cụm 26 stub rỗng** (`temporal_shims.cpp`) — code thật, nhưng làm mẫu “dễ” hơn corpus Zane thật.
    Nếu loại chúng, Zane agreement tụt về **89.2%** (66/74).
 3. **Nhãn vẫn do người viết dụng cụ dán** (đã kiểm 15 unit: 14/15 ổn định, nhưng đó là tự kiểm, không độc lập).
+
+---
+
+## M10 — Port thứ ba: module buộc phải chạm C (cổng G6)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-06 |
+| Câu hỏi | Hai port trước (`http_parser`, `main_thread_dispatch`) **không có FFI**. Câu "port thắng" có còn đúng khi module bắt buộc gọi C, và cái giá là gì? |
+| Đơn vị | `Poco::Thread`: `Thread_POSIX.cpp` (608 dòng) + glue `Thread.cpp`. Chọn vì nó nhỏ, bẩn, và `pthread_create(..., this)` là ca M8 đã chỉ mặt ([122] `EventLoop*` + capture `this`) |
+| Viết lại | [`research/port/thread_posix.loki`](research/port/thread_posix.loki), 267 dòng, không biên dịch, không chạy |
+| Kết quả | 21 unit: **A = 5 (23.8%)**, C = 16. Gộp ba port: **44 unit, A = 23 (52.3%)** (trước đó 18/23 = 78.3%) |
+| Island | **8 khối `unsafe`, 23/197 dòng code = 11.7%** |
+| L1 | `diagnostics=0` |
+
+### Bốn thứ ngôn ngữ buộc phải có, và đều không có
+
+| Cần | Poco có | Tập con có | Port lách bằng |
+|---|---|---|---|
+| State dùng chung với C | `AutoPtr<ThreadData>` + `void*` | **không** | `SharedPtr<ThreadState>` — kiểu **không tồn tại** trong `docs/` của Vyn |
+| Khoá tự nhả | `ScopedLock<FastMutex>` (6 chỗ) | **không** | `lock()`/`unlock()` tay: 7 lần khoá, **8 điểm thoát** |
+| Báo lỗi | `throw SystemException` (8 chỗ) | **không** | 5 mã lỗi + `last_error`, caller tự kiểm |
+| `this` đi qua C | `void*` | chỉ trong `unsafe` | `void*` + cast, một hàm `thread_entry` |
+
+Điểm thứ hai là điểm khó chịu nhất, và nó **ngược chiều** với câu chuyện an toàn: bản C++ có `ScopedLock`
+(RAII, không quên được), bản port **không thể** có guard vì tập con không có destructor. Nên port *an toàn hơn
+ở chỗ kiểm borrow* nhưng *kém an toàn hơn ở chỗ khoá* — 7 lần khoá với 8 đường ra là 8 chỗ mà một `return`
+đặt sai sẽ treo chương trình, và compiler không nói gì. Đây là **thoái lui do chính tập con gây ra**, không
+phải do C++.
+
+### Hai lỗi dụng cụ phát hiện trong lúc đo (v7, chưa sửa)
+
+Đo port thì vấp hai lỗi của bộ phân hộp v6. Cả hai đều đã đóng băng theo D18, nên ghi lại chứ không sửa:
+
+1. **`SharedPtr` không khớp `\bshared_ptr\b`.** Tập `B_RULES` chỉ biết chữ thường. Đây là **lần thứ ba** cùng một
+   lỗi: M9 (`Local` vs `v8::Local`, làm trượt 2/17 ca), M8 (65–91% false-A là mức kiểu), và giờ là chính bản port
+   của tôi. Nghĩa là con số `B = 0` của port **không phải sự thật** mà là điểm mù; đếm tay thì **3 unit**
+   (`ThreadState`, `Thread`, `start`) có handle chia sẻ.
+2. **Ngoặc không cân thì quét im lặng dừng.** `Thread_POSIX.cpp` sau khi bỏ `#if` còn 68 `{` và 67 `}`; `scan_region`
+   gặp `namespace Poco {` ở dòng 113 rồi `close_brace` trả −1 và **return**, nên chỉ thấy **5/24 unit** của file.
+   Kiểm toàn bộ: 11/1 756 file `.cpp` của Poco bị quét dưới 50% số định nghĩa, ước **~587 unit thiếu (~2%)**.
+   Hệ quả trực tiếp: con số "Thread_POSIX 51.5% A" tôi định dùng làm đối chứng là **sai** — 33 unit đó phần lớn
+   đến từ `Thread.cpp`. Không có số đối chứng gốc cho port này.
+
+### Năm điều M10 không chứng minh
+
+1. **Một module không nói được gì về hộp B nói chung.** `Thread` được chọn vì nó xấu, không vì nó đại diện.
+2. **Port là bản phác của tôi**, viết trong một phương ngữ tôi tự đặt ở vài chỗ (`SharedPtr`). Chi phí chuyển
+   là **ước lượng theo hình dạng**, không phải đo giờ công.
+3. **`A%` của port và của bản gốc không so được**: định nghĩa unit khác nhau, và bản gốc bị quét cắt.
+4. **11.7% `unsafe` là của một file 267 dòng.** Tỉ lệ này sẽ giảm khi file lớn lên (island gần như cố định theo
+   số điểm chạm C), nên đừng suy ra "module lớn sẽ có ít C hơn".
+5. **Không chạy.** Chưa có compiler, nên chưa biết port có đúng hành vi không — như hai port trước.
+
+### Kết luận dùng được
+
+Port vẫn thắng, nhưng thắng **hẹp hơn** nhiều so với con số 78.3% gợi ý: khi module chạm C, `A%` rơi về mức
+của C++ thường (52.3% gộp, 23.8% riêng module). Cái port mua được không phải "nhiều hộp A hơn" mà là **ranh
+giới hiện rõ**: 8 khối, 23 dòng, một hàm `void*`. Đổi lại nó đòi ba thứ ngôn ngữ chưa có — shared handle,
+guard, và một đường hợp pháp cho `this` qua C. Đó là danh sách tính năng, không phải danh sách luật.
 4. **Cùng thước với M7**, tức thước *ngữ nghĩa*, không phải “Heimdall có bắt được bug không” — đo ở M9.

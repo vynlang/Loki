@@ -49,7 +49,7 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 |---|---|
 | **[REPORT.md](REPORT.md)** | **The whole experiment in one self-contained report** — questions, method, numbers, what transfers, what does not, error bars |
 | `docs/` | Vyn user documentation, kept as reference (copied verbatim from `vynlang/vyn`) |
-| `research/port/` | Two modules ported by hand into the subset, each measured against its C++ original |
+| `research/port/` | Three modules ported by hand into the subset — no FFI, function pointers, and pthread FFI — each measured |
 | `spec/` | Vyn ownership / lifetime / type specification (copied verbatim) |
 | `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
 | `fixtures/` | One program per rule: positive and negative, each with a machine-checked header |
@@ -69,8 +69,8 @@ a command instead of an argument.
 
 | Phase | Scope | State |
 |---|---|---|
-| L0 | Semantic delta table, ten OOP patterns, success metrics | ✅ done ([METRICS.md](METRICS.md) M0–M9) |
-| G1–G5 | Instrument gates: oracle audit, second port, blind audit, bug catch rate | ✅ G1 39/40 · G2 +6.1 pts `A%` on the data path · G4 blind audits 89% stratified, 77% on Poco · **G5 `D` = 76% of bugs caught, `F` = 1/19** ([METRICS.md](METRICS.md) M5–M9) |
+| L0 | Semantic delta table, ten OOP patterns, success metrics | ✅ done ([METRICS.md](METRICS.md) M0–M10) |
+| G1–G6 | Instrument gates: oracle audit, ports, blind audit, bug catch rate | ✅ G1 39/40 · G2 +6.1 pts `A%` on the data path · G4 blind audits 89% stratified, 77% on Poco · G5 `D` = 76% of bugs caught, `F` = 1/19 · **G6 the FFI port drops `A%` to 24%, and it loses RAII** ([METRICS.md](METRICS.md) M5–M10) |
 | L1 | Heimdall frontend, places, CFG | 🚧 subset parser + places + loans; CFG and regions ⏳ |
 | L2 | Borrow core (places, field-disjoint, `mutable`) | 🚧 declaration-time conflicts done; point-set regions ⏳ |
 | L3 | `this`, reborrow, upcast, two-phase calls | ⏳ |
