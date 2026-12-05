@@ -1,0 +1,99 @@
+// research/port/main_thread_dispatch.loki
+// Port of Zane src/module/builtin/main_thread_dispatch.{hpp,cpp}
+// (56 + 121 = 177 lines) into the Heimdall L1 subset.
+// Purpose: measure migration cost. Not compiled, not run.
+
+struct Thunk {
+    void (*run)(Thunk& self);      // std::function in the original
+    int32 retained;
+};
+
+struct Queue {
+    Unique<Thunk[]> items;         // std::deque<QueuedThunk> in the original
+    int32 head;
+    int32 size;
+    int32 bytes;
+};
+
+struct Loop {
+    Queue queue;
+    bool active;
+    int32 max_tasks;
+    int32 max_bytes;
+};
+
+void init_loop(Loop& l) {
+    l.active = false;
+    l.max_tasks = 10000;
+    l.max_bytes = 67108864;
+    l.queue.head = 0;
+    l.queue.size = 0;
+    l.queue.bytes = 0;
+}
+
+bool has_loop(Loop& l) {
+    return l.active;
+}
+
+bool room_for(Queue& q, int32 bytes) {
+    return q.size < 10000 && q.bytes + bytes <= 67108864;
+}
+
+void append(Queue& q, Thunk t) {
+    q.items[q.head + q.size] = t;
+    q.size = q.size + 1;
+    q.bytes = q.bytes + t.retained;
+}
+
+Thunk take_front(Queue& q) {
+    Thunk t = q.items[q.head];
+    q.head = q.head + 1;
+    q.size = q.size - 1;
+    q.bytes = q.bytes - t.retained;
+    return t;
+}
+
+int32 pending(Loop& l) {
+    return l.queue.size;
+}
+
+void set_loop(Loop& l, bool on) {
+    unsafe {
+        l.active = on;
+        if (!on) {
+            drop_queue(l.queue);
+        }
+    }
+}
+
+bool post(Loop& l, Thunk t, int32 bytes) {
+    unsafe {
+        lock(l);
+        if (!l.active) {
+            unlock(l);
+            return false;
+        }
+        if (!room_for(l.queue, bytes)) {
+            unlock(l);
+            return false;
+        }
+        append(l.queue, t);
+        unlock(l);
+    }
+    notify();
+    return true;
+}
+
+void drain(Loop& l, int32 limit) {
+    int32 n = 0;
+    while (n < limit) {
+        if (l.queue.size == 0) {
+            return;
+        }
+        Thunk t = take_front(l.queue);
+        n = n + 1;
+        unsafe {
+            run_guarded(t, l);
+        }
+    }
+}

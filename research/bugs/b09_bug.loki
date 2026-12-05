@@ -1,0 +1,7 @@
+// reference bound to a temporary from a call
+//@ case: bug
+//@ bug: reference bound to a temporary from a call
+void f() {
+    int32& w = getRef();
+    w = 1;
+}

@@ -1,0 +1,833 @@
+# Số liệu — Loki Research
+
+Nguyên tắc P6: mỗi con số phải chỉ ra được chỗ đọc lại. Script đo: [`research/classify.py`](research/classify.py),
+không phụ thuộc thư viện. Chạy `python research/classify.py --by-file` để tái tạo.
+
+---
+
+## M0 — Phân lớp A/B/C trên `docs/` + `spec/`
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-04 |
+| Commit | không có (workspace chưa phải git repo) |
+| Corpus | 36 file `.md`, 186 khối code, 1764 dòng |
+| Đơn vị đếm | 77 unit, 88 thân hàm/phương thức |
+| Script | `research/classify.py` |
+
+### Luật phân lớp
+
+| Hộp | Dấu hiệu (heuristic) |
+|---|---|
+| **A** — kiểm toàn bộ | mặc định: giá trị, tham số view, `unique_ptr` |
+| **B** — khai báo, không kiểm alias | `shared_ptr`, `std::function`/lambda giữ `this`, field là `span`/`string_view`/`slice`, field là tham chiếu |
+| **C** — không kiểm | `unsafe {}`, `extern "C"`, khai báo con trỏ thô, `alloc`/`malloc`/`free`, `void*`, `reinterpret_cast`, đồng bộ (`mutex`/`lock_guard`/`atomic`/`thread`), scope GC (`HandleScope`/`TryCatch`/`Locker`) |
+
+### Kết quả
+
+| Hộp | Số hàm | Tỉ lệ |
+|---|---|---|
+| A | 69 | **78.4%** |
+| B | 1 | 1.1% |
+| C | 18 | 20.5% |
+
+Ghi chú: bộ đo v3 thêm hai lớp C (đồng bộ, scope GC), v4 thêm `v8::`/`ref_return` — corpus docs không dùng cái nào.
+**78.4% giữ nguyên qua cả bốn đời bộ đo**, nên đây là con số duy nhất không bị ảnh hưởng bởi các lần sửa dụng cụ.
+
+Toàn bộ hộp C nằm trong 8 file, và đều là chỗ *cố ý* nói về ranh giới:
+`Interoperability/C_Interoperability.md`, `Interoperability/Cpp_Interoperability.md`,
+`Languag_ Fundamentals/Functions.md` (`extern "C"`), `Languag_ Fundamentals/Structs_and_Classes.md` (`FileHandle`),
+`Ownership/Unsafe_and_Casts.md`, `Ownership/Unsafe_vs_Unverified.md`, `spec/cast.md`, `spec/ownership.md`.
+
+### Hạn chế — đọc trước khi trích dẫn
+
+1. **Corpus tự chọn.** `docs/` do chính người viết Vyn viết, đã biết luật. Đây là **trần trên**, không phải câu trả lời cho RQ1.
+2. **Không có C++ thật trong repo.** Chưa đo được chi phí di cư — mà đó mới là con số quyết định (`A%` trên code C++ viết *không* biết luật Vyn).
+3. **Heuristic thô.** Đổi luật ranh giới ±1 đơn vị là đổi kết quả ±2 hàm. Không dùng để so sánh giữa các phiên bản script.
+4. **`B ≈ 0` không có nghĩa là B hiếm.** Nó chỉ nói corpus này không dùng `shared_ptr`/callback giữ `this`. Code C++ thật thì dùng nhiều.
+
+### Việc tiếp
+
+- [ ] Corpus C++ thật ≥ 100 hàm (một project nhỏ, không sửa gì) → đo `A%` thật.
+- [ ] Tách `U` theo từng feature (D9): đếm riêng cho `mutable`, callback, `shared_ptr`.
+---
+
+## M1 — A/B/C trên ba codebase C++ thật
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-05 (v5); đo lại 2026-12-06 (**v6**, sau audit mù M7) |
+| Script | `research/classify_cpp.py` (cùng luật A/B/C với M0) |
+| Kết quả thô | [`research/cpp-corpus.json`](research/cpp-corpus.json) — ba corpus, bản v6 |
+| Revision | pcg-cpp `2902edd`, Zane `b8c54cc`, Poco `81338a5` |
+
+### Phạm vi đo (quan trọng)
+
+| Corpus | Lấy gì | Bỏ gì |
+|---|---|---|
+| **pcg-cpp** | toàn bộ repo, trừ test nặng | `test-high/` |
+| **Zane** | **chỉ code tự viết**: `src/` + `libs/` | `deps/`, `V8/` (vendored), `build/`, `test/` |
+| **Poco** | mọi module, kể cả `RemotingNG` | `dependencies/`, `samples`, `generated`, `test` |
+
+Zane chỉ có 48 file được đo. Đây là **đại diện yếu**: nó đo phần vỏ runtime, không đo phần engine thật sự
+(engine nằm trong `V8/` — vendored, không phải code của tác giả).
+
+### Kết quả (v6, kèm v5…v2 để đối chiếu)
+
+| Corpus | File | Unit | A | B | C | **A% (v6)** | v5 | v4 | v3 | v2 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Vyn docs (M0, tự chọn) | 36 | 88 | 69 | 1 | 18 | 78.4% | 78.4% | 78.4% | 78.4% | 78.4% |
+| pcg-cpp | 56 | 130 | 115 | 1 | 14 | **88.5%** | 90.8% | 87.7% | 86.3% | 91.6% |
+| Poco | 3 741 | 35 455 | 23 694 | 2 005 | 9 756 | **66.8%** | 77.2% | 75.7% | 78.3% | 83.9% |
+| Zane (`src`+`libs`) | 48 | 1 029 | 355 | 9 | 665 | **34.5%** | 35.3% | 34.7% | 46.9% | 50.5% |
+| **Gộp 3 corpus thật** | 3 881 | 36 702 | 24 233 | 2 016 | 10 453 | **66.0%** | 76.1% | 74.6% | 77.4% | 83.0% |
+
+Xu hướng qua năm đời bộ đo: docs 78.4 → … → 78.4 (không đổi); pcg 91.6 → 86.3 → 87.7 → 90.8 → **88.5**;
+Poco 83.9 → 78.3 → 75.7 → 77.2 → **66.8**; Zane 50.5 → 46.9 → 34.7 → 35.3 → **34.5**;
+gộp 83.0 → 77.4 → 74.6 → 76.1 → **66.0**.
+
+Dòng gộp tính cả docs (88 unit) cho khớp các bảng trước. Cột v5 trở về trước là **lịch sử**, không trích lại:
+v6 là bản duy nhất đếm `new`/`delete`, con trỏ trong chữ ký trả về, và FFI gọi thẳng syscall.
+
+**v5 là lần đầu tiên số đi lên vì một lỗi cấu trúc, không vì một heuristic được nới.** Bốn đời trước đều
+lạc quan dần; v5 *bớt* bi quan: một `unsafe` trong thân một method từng làm cả class thành C, kéo theo
+mọi method anh em. Lỗi này chỉ lộ ra khi viết `http_parser.loki` (G2) — port một class 11 method mà một
+method chạm `strtoll`, và thấy cả 11 unit thành C.
+
+### Revision v6 — bốn lỗi cú pháp, tìm ra bằng audit mù (M7)
+
+Audit M7 đọc 100 unit **không tầng**, không xem hộp của dụng cụ. Hai mươi sáu ca "dụng cụ A, người C/B"
+lộ ra bốn lỗi mà mọi lần kiểm trước không thấy, vì cả bốn đều sống ở code *implementation* chứ không ở header:
+
+| Lỗi | Biểu hiện (v5) | Sửa ở v6 | Unit Poco đổi hộp |
+|---|---|---|---|
+| `new`/`delete` không được đếm | `manual_alloc` chỉ có `malloc/calloc/realloc/free`; `AutoPtr<X> p(new X)` là A | luật C `free_store` | 3 267 |
+| Chữ ký trả `T*`, hoặc nhận con trỏ **không tên** | `const PrivateKeyFactory* get()`, `void f(const Locator* /*loc*/)` | luật C `ptr_boundary`: chỉ xét phần trước `(` và danh sách tham số | 1 536 |
+| Gọi thẳng syscall/POSIX | `::write`, `::open`, `fstat`, `pthread_*` | luật C `posix_ffi` | 159 |
+| `return *this;` bị đọc là khai báo con trỏ | `[A-Za-z_]\w*` khớp cả từ khoá `return` | `raw_pointer` loại `return/delete/new/throw/case/sizeof/else/do` bằng lookahead | — (sửa false-C) |
+
+| | v5 | v6 |
+|---|---|---|
+| pcg-cpp | 90.8% | **88.5%** |
+| Poco | 77.2% | **66.8%** |
+| Zane | 35.3% | **34.5%** |
+| Gộp | 76.1% | **66.0%** |
+
+Ba lỗi đầu đều là **bỏ sót dấu hiệu có thật**, không phải nới luật. Lỗi thứ tư đi ngược chiều (một false-C):
+đây là lần đầu audit bắt được sai số cả hai chiều, và là lý do `raw_pointer` không còn tính `return *this;`
+là con trỏ — chuyện làm `Timespan::assign` bị đếm C suốt bốn đời bộ đo.
+
+Điều quan trọng hơn con số: **v6 không đóng được khoảng cách.** Đo lại trên một mẫu mù *mới* (seed khác)
+cho 69.0% đồng thuận, không cao hơn 71.0% của mẫu cũ. Phần sai còn lại không phải cú pháp mà là **kiểu** — M7.
+
+### Revision v5 — một `unsafe` không làm cả class thành C (G2 tìm ra)
+
+Viết `research/port/http_parser.loki` (M6) thì lộ ra: `struct Parser` có 11 unit, trong đó **một** method
+gọi `strtoll` trong `unsafe`. Dụng cụ cho cả 11 unit là C.
+
+Nguyên nhân: khi tính hộp cho một `struct`/`class`, `classify_cpp.py` quét **toàn bộ thân class**, kể cả
+thân các method. Thấy `unsafe` ở đâu trong class là class C, rồi mọi method thừa hưởng `inherited_c`.
+
+Đúng phải là: hộp của một class do **khai báo thành viên** quyết định (kiểu field, chữ ký method) — vì
+field là thứ mọi method chạm tới qua `this`. Còn thân method là việc riêng của method đó.
+
+| | Trước v5 | Sau v5 |
+|---|---|---|
+| `struct Parser` (port G2) | C, 11/11 unit C | A, 10/11 unit A |
+| pcg-cpp | 87.7% | **90.8%** |
+| Zane | 34.7% | **35.3%** |
+| Poco | 75.7% | **77.2%** |
+| Gộp | 74.6% | **76.1%** |
+
+Đây là lần sửa **đầu tiên làm số đi lên**, và nó không phải nới luật: `class` có field `std::mutex` vẫn C
+(field nằm trong phần khai báo), `class` chỉ có một method dùng `std::lock_guard` thì method đó C, các
+method khác A. M5 không bắt được lỗi này vì oracle lấy mẫu **unit**, không lấy mẫu **class**: một method
+bị lan C trông y như một unit C thật.
+### Revision v4 — bốn luật, tìm ra bằng cách đọc tay (M5)
+
+v4 không phải sửa số cho đẹp; nó là hệ quả của lần kiểm chứng đầu tiên (M5). Bốn lỗi, hai theo hướng
+lạc quan, hai theo hướng bi quan:
+
+| Lỗi | Biểu hiện | Sửa |
+|---|---|---|
+| FFI glue chỉ chạm `v8::FunctionCallbackInfo&` | 9 unit A không đáng A; cả 4 ca Zane trong mẫu | luật C `ffi_v8`: `v8::FunctionCallbackInfo`/`PropertyCallbackInfo`, hoặc `GetReturnValue()` |
+| Poco đặt tên đồng bộ riêng | `FastMutex::ScopedLock`, `RWLock::ScopedReadLock` lọt qua `\bmutex\b` | C: `(?:Fast\|RW\|Recursive)?Mutex`, `Scoped(Read\|Write\|Upgrade)?Lock`, `Semaphore`, `sigaction` |
+| Accessor trả tham chiếu tới field | view thoát ra ngoài nhưng được tính A | B: `ref_return` (trả `&` + `return m_`) |
+| `void*` và dòng `#` | `sizeof(void*)` và `#include <mutex>` bị đọc như khai báo | `void\s*\*\s*[A-Za-z_]\w*`; xoá dòng tiền xử lý trước khi mask |
+
+v4 **không** còn đơn điệu theo hướng bớt A: pcg tăng 86.3 → 87.7 vì hai lỗi bi quan được sửa.
+
+Còn Zane rơi 46.9 → 34.7 gần như toàn bộ vì **một** luật: tắt `ffi_v8` rồi đo lại thì Zane trở về
+**46.8%** (A 482, B 27, C 520 — đúng bằng v3). Nghĩa là 125 unit đổi hộp, tất cả nằm ở lớp `module`,
+và tất cả vì cùng một lý do: chúng là **lối vào FFI** (`FunctionCallbackInfo& args`) chứ không phải
+logic. Một luật, một lớp, một lý do — không phải nhiễu.
+
+Một ghi chú về quá trình: bản nháp v4 dùng `\bv8::` (mọi thứ chạm V8), và nó làm fixture `foreign_escape`
+từ B thành C — tức là biến một *handle được khai báo* thành chỗ không kiểm được. Fixture bắt lỗi này ngay,
+nên luật được thu về đúng dấu hiệu của *lời gọi vào VM* (`FunctionCallbackInfo`/`PropertyCallbackInfo`,
+`GetReturnValue()`). Đây là lần thứ hai một fixture bắt được lỗi mà 3 000 unit code thật không bắt được.
+
+Hệ quả lên lớp `module` của Zane: 26.6% → **6.1%** (597/610 unit nằm ngoài vùng kiểm được).
+### Revision v3 — đổi dụng cụ đo, không đổi luật ngôn ngữ
+
+Hai lỗi của v2, cả hai đều làm `A%` cao hơn thực tế:
+
+1. **Không đọc chữ ký.** Luật chỉ chạy trên thân hàm; 320 ký tự trước `{` chỉ dùng để lấy tên.
+   Hàm nhận `v8::Isolate*`, `void*`, `std::mutex&` trong chữ ký vẫn được tính A. v3 đưa chữ ký vào
+   vùng quét (`sig_of`, cắt tại `;`/`}` gần nhất).
+2. **Không có marker cho đồng bộ và đời sống handle GC.** Thêm hai lớp C: `thread_sync`
+   (`mutex`, `lock_guard`, `atomic`, `std::thread`…) và `gc_scope` (`HandleScope`, `TryCatch`,
+   `Locker`…). Lý do: Heimdall không kiểm được data race và không biểu diễn được vùng sống handle.
+
+v3 **đơn điệu**: chỉ chuyển được A → B/C, không bao giờ ngược lại. Mọi delta dưới đây đều là "bớt A".
+
+### Feature kéo code sang B/C (v6)
+
+| Feature | pcg-cpp | Zane | Poco |
+|---|---|---|---|
+| `raw_pointer` | 11 | 451 | 4 265 |
+| `free_store` (mới) | 3 | 44 | **3 267** |
+| `thread_sync` | 0 | 20 | 1 739 |
+| `ref_return` | 1 | 12 | 1 840 |
+| `ptr_boundary` (mới) | 0 | 10 | **1 536** |
+| `void*` | 0 | 5 | 484 |
+| `reinterpret_cast` | 1 | 13 | 373 |
+| `ffi_v8` | 0 | 450 | 0 |
+| `foreign_handle` | 0 | 320 | 0 |
+| `mem*()` | 0 | 36 | 214 |
+| `ref_member` | 0 | 0 | 232 |
+| `posix_ffi` (mới) | 0 | 0 | 159 |
+| `shared_ptr` | 0 | 9 | 88 |
+| `lambda_capture_this` | 0 | 2 | 63 |
+| `manual_alloc` | 1 | 3 | 57 |
+| `std_function` | 0 | 12 | 46 |
+| `gc_scope` | 0 | 31 | 0 |
+| `funcptr_member` | 0 | 0 | 26 |
+| `union` | 0 | 0 | 13 |
+| `weak_ptr` | 0 | 0 | 3 |
+| `view_member` | 0 | 0 | 0 |
+
+
+### Đọc số
+
+1. **A% là thuộc tính của loại code, không của ngôn ngữ.** pcg 88.5% và Poco 66.8% thì cao;
+   Zane 34.5% thì không. Nhưng đọc Zane theo lớp mới đúng: `.` (vỏ runtime + thư viện) 87.4%,
+   `http` 46.2%, `module` **6.1%**. `module` là glue V8 (`ffi_v8` 450 + `foreign_handle` 320 +
+   `raw_pointer` 451) — đúng chỗ D10 nói phải là FFI, không phải chỗ để cố kéo vào hộp A.
+2. **Lớp `module` 6.1% là con số mạnh nhất trong cả file.** Trong một JS runtime, lớp binding gần như
+   *toàn bộ* nằm ngoài vùng kiểm được — 573/610 unit. Đó không phải thất bại của Vyn; đó là ranh giới
+   được đặt đúng chỗ, và là lý do hộp C phải có budget chứ không phải bị cấm.
+3. **Ngưỡng kill `A% < 0.50` áp theo repo là sai.** Áp lên Zane nguyên khối thì nó bị giết, trong khi
+   vỏ runtime 87.4%. Từ v3, ngưỡng áp **theo lớp**, và lớp phải được khai báo trước khi đo.
+4. **Poco 66.8% là con số hai mặt, và mặt thứ hai mới quan trọng.** Thô thì đây là C++ kiểu cũ,
+   thiên về giá trị; `NetSSL`/`Foundation` giữ hộp C (handle OS, socket, buffer). Nhưng qua hiệu chỉnh
+   (precision 0.74, M8) thì A% thật của Poco ≈ **49%** — *sát* ngưỡng kill, không qua được một cách rõ ràng.
+   Ngay cả corpus "dễ" nhất cũng không tiến gần 0.75 khi đo bằng thước ngữ nghĩa thay vì thước cú pháp.
+5. **Gộp 66.0% vẫn là con số dễ gây hiểu nhầm.** Nó bị Poco (35k unit) kéo; phân bố thật là hai cực.
+   Sau hiệu chỉnh (M8), con số gộp nên đọc là **≈ 49%**.
+6. **1 739 unit Poco và 20 unit Zane rời hộp A chỉ vì chạm `mutex`/`atomic`.** Trước v3 chúng là A —
+   ví dụ rõ nhất cho "`A%` thưởng cho việc giấu ranh giới" (M4).
+7. **`view_member = 0` trên cả ba codebase.** C++ hiện đại gần như không lưu `span`/`string_view` trong
+   field — nên lớp lỗi `moved_frame` (§9.5 DESIGN) không phổ biến *trong code hiện có*, nhưng đó là lỗi
+   chưa tool nào bắt khi nó xuất hiện. Không được lấy tần suất thấp để biện minh cho việc bỏ qua.
+8. **Sai số của dụng cụ lớn hơn ước lượng cũ, và không đều giữa các hộp.** M5 (mẫu *tầng*, 40 unit) cho
+   97.5%; M7 (mẫu *mù*, 2 × 100 unit) cho 71.0% và 69.0%. Hai con số không mâu thuẫn — chúng trả lời hai
+   câu khác nhau — nhưng con số dùng để tính sai số là **69–71%**, không phải 97.5%. Chênh lệch dưới
+   3 điểm giữa hai lần chạy vẫn là nhiễu; chênh lệch giữa v5 và v6 thì không (cùng mẫu, cùng nhãn).
+
+### Hạn chế — không được trích dẫn thiếu
+
+1. **Heuristic, không phải frontend.** `raw_pointer` giờ bắt cả chữ ký, nên `A%` là **cận dưới** chặt
+   hơn trước — nhưng vẫn có thể bắt nhầm một hàm chỉ *nhắc* tới con trỏ (ví dụ tham số để truyền tiếp).
+2. **B chỉ được tính khi không có feature C nào.** B nhỏ là do luật ưu tiên C, không phải do C++ ít
+   `shared_ptr`.
+3. **Zane 48 file** — mẫu nhỏ, và là vỏ runtime. Sai số lớn nhất trong bảng.
+4. **Poco `RemotingNG`** (5 141 unit) là code sinh/template của generator — kéo số về phía 'dễ'.
+5. **A% trong bảng là A% *thô*.** Audit mù (M7, M8) cho precision(A) = 0.65–0.82 tuỳ corpus. Dùng số đo
+   từng corpus: pcg 0.93, Zane 0.94, Poco 0.74 ⇒ gộp ≈ **49%** (thô 66.0%), Poco ≈49%, Zane ≈32%, pcg ≈83%.
+   Đừng trích 66.0% như "phần lớn C++ kiểm được" — nó chỉ nói *dấu hiệu cú pháp* không có mặt.
+
+---
+
+## M2 — fixture L0 và checker L1 chạy trên chính chúng
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-05 |
+| Fixture | `fixtures/borrow/*.loki` (8 file) |
+| Bộ phân hộp | `python research/classify_cpp.py --fixtures fixtures/borrow` → `box-match=8 mismatch=0` |
+| Checker | `python research/heimdall_l1.py --fixtures fixtures/borrow` → `fails=0` |
+
+### Hai tầng, đừng lẫn
+
+1. **Hộp A/B/C** — suy từ cú pháp. Trả lời "unit này cần checker hay cần `unsafe`".
+2. **Chẩn đoán `L01xx`** — suy từ luật. `heimdall_l1.py` parse subset Vyn, dựng `Place`/`Loan`,
+   và bắt lỗi thật kèm dòng:cột.
+
+### Kết quả
+
+| Fixture | Hộp | Kỳ vọng | L1 |
+|---|---|---|---|
+| `field_disjoint` | A | ok | ok — `r.w` và `r.h` rời nhau |
+| `method_reborrow` | A | ok | ok — `this.reset()`, upcast không tạo loan |
+| `receiver_two_phase` | A | ok | ok — `v.push(v[0])` không bị chặn |
+| `callback_this` | B | ok | ok — `this.onClick(this)` |
+| `alias_field` | A | L0120 | **L0120 @ 9:5** |
+| `foreign_escape` | B | L0150 | **L0150 @ 7:5** |
+| `move_then_use` | A | L0101 | **L0101 @ 12:10** |
+| `reborrow_after_move` | A | ok | ok — move rồi tái khởi tạo, dùng lại |
+
+### Phát hiện
+
+1. **Hai luật phân hộp thiếu, lộ ra bởi fixture.** `funcptr_member` (con trỏ hàm là field) và
+   `foreign_handle` (`v8::Local<Value>` là handle, không phải A). Sửa luật làm đổi số đã công bố:
+   docs 79.5 → **78.4%**, Zane 56.0 → **50.5%** (302 chỗ `v8::Local` từng bị đếm là A),
+   gộp 83.2 → **83.0%**. pcg-cpp và Poco không đổi. Con số cũ bị thay, không trích lại.
+2. **L1 chạy lần đầu: 3/6 (lúc đó mới có 6 fixture), và cả 3 lỗi là lỗi parser của chính mình** — không hỗ trợ con trỏ hàm
+   không tên (`void (*cb)(Button&)`), không có toán tử nhị phân (`w + 1`), không có tham số không tên.
+   Đây là lý do phải viết checker chứ không chỉ đọc fixture: đọc thì không ai thấy ba lỗ này.
+3. **Move không phải `T&&`, và `L0101` rẻ hơn tưởng.** Chỉ cần `moved: dict[root, span]` và một
+   luật: đọc root đã move ⇒ lỗi; gán lại cả object ⇒ sống lại. Hai fixture khoá đúng hai vế
+   (`move_then_use` chặn, `reborrow_after_move` cho qua). Đây là mã thứ ba, và là mã đầu tiên
+   cần trạng thái chứ không chỉ vị trí.
+4. **Miễn trừ call site là quyết định thiết kế, không phải bug.** `v.push(v[0])` qua vì §4.2 R6 nói
+   nó phải qua. Nghĩa là `receiver_two_phase` **không** kiểm logic two-phase — nó kiểm rằng L1
+   không tự bịa ra xung đột ở call site. Hai chuyện khác nhau.
+5. **Exemption reborrow theo tiền tố nghiêm ngặt.** `int32& w = r.w` trên param `Rect& r` không lỗi
+   (con của `r`), nhưng `r.w` hai lần thì lỗi (bằng nhau). Đó đúng là ranh giới R1/R3/R5.
+
+### L1 **không** chứng minh gì
+
+- Không có region theo point: loan sống tới hết function → về lý thuyết có false positive, chưa gặp
+  trên 8 fixture. NLL-lite là L2.
+- Move chỉ ở mức *root*: move một field bị coi là move cả object (an toàn thừa), và chưa có drop,
+  chưa có `L0130` (dùng loan sau khi nguồn bị move). Chưa có `L0140`, `L0141`, `L0160`, `L0170`.
+  Hiện **3/9 mã** có fixture chạy được.
+- Không có template, overload, kế thừa ảo thật; `this` là root tĩnh theo tên struct.
+- `L0150` là over-approximation: mọi handle truyền vào hàm lạ đều bị coi là có thể thoát. Hàm lạ
+  không ghi effect thì checker không thể biết — đó là lý do §6 đòi khai báo `foreign`.
+
+### Việc tiếp
+
+- [x] Move state (`uninitialized` sau move) → `L0101`.
+- [ ] `L0130`: loan sống sót qua một move của nguồn.
+- [ ] Region theo point set (NLL-lite) → L2, thay loan theo lexical scope.
+- [ ] Fixture cho 6 mã còn lại; mỗi mã phải có ít nhất một ca `reject` *và* một ca `ok` gần giống.
+---
+
+## M3 — bộ parse L1 chịu được bao nhiêu code thật
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-05 |
+| Script | `heimdall_l1.py` (dùng `check_source` trên từng file) |
+| Phương pháp | parse thô, rồi parse lại sau khi xoá dòng tiền xử lý (`#...`) |
+
+| Corpus | File | Parse thô | Sau khi xoá `#` | Tỉ lệ |
+|---|---|---|---|---|
+| fixtures | 8 | 8 | 8 | 100% |
+| pcg-cpp `include` | 3 | 0 | 0 | 0% |
+| Poco `Foundation/include` | 332 | 0 | 11 | 3.3% |
+| Poco `Foundation/src` | 242 | 0 | 3 | 1.2% |
+| Zane `src` | 42 | 1 | 2 | 4.8% |
+| **Cộng code thật** | **619** | **1** | **16** | **2.6%** |
+
+### Nghĩa là gì
+
+1. **Tiền xử lý không phải chướng ngại lớn nhất.** Xoá `#` chỉ nâng 1 → 16 file. Chướng ngại thật là
+   cú pháp C++ trong *khai báo*: template, attribute, operator, hàm bạn — 185/242 file Poco chết ở
+   `expected '('`. Đó là chỗ subset tự viết sẽ phình tuyến tính theo code thật, không theo luật.
+2. **Vì vậy `A%` (M1) và chẩn đoán (M2) đo hai thứ khác nhau trên hai thế giới khác nhau.**
+   `classify_cpp.py` đọc được code thật vì nó chỉ *đếm dấu hiệu*, không hiểu cú pháp.
+   `heimdall_l1.py` hiểu cú pháp nên chỉ đọc được fixture.
+3. **Không được nói "Heimdall kiểm được Zane".** Nó kiểm được 8 chương trình 15 dòng do mình viết.
+   Muốn kiểm code thật, trước hết phải *viết lại* code đó trong subset — và đó chính là luận điểm
+   migration, không phải một bước kỹ thuật phụ.
+
+### Việc tiếp
+
+- [ ] Chọn: hoặc mở rộng parser (đo lại M3 sau mỗi 10 điểm %), hoặc chốt "Heimdall là oracle cho
+      fixture + code đã chuyển", và bỏ tham vọng quét corpus.
+- [ ] Nếu chọn mở rộng: ưu tiên template (185 file), rồi char literal / digit separator (`'`).
+---
+
+## M4 — port một module thật (bước (b) của kế hoạch)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-05 |
+| Nguồn | Zane `src/module/builtin/main_thread_dispatch.{hpp,cpp}` @ `b8c54cc` |
+| Bản port | `research/port/main_thread_dispatch.loki` |
+| L1 | `heimdall_l1.py --check` → **0 diagnostic** |
+| Hộp (port, v3) | 12 unit: A 8 / B 1 / C 3 → **66.7%** |
+| Hộp (bản gốc, v3) | 8 unit: A 3 / B 0 / C 5 → **37.5%** |
+| Hộp (bản gốc, v2) | 7 A / 1 B / 0 C → 87.5% — **sai**, `mutex` và chữ ký vô hình |
+
+### Cái gì đổi khi port
+
+| | Bản gốc | Bản port |
+|---|---|---|
+| Dòng | 177 (`hpp` 56 + `cpp` 121) | 99 |
+| Dòng tiền xử lý | 13 | 0 |
+| `std::function` | 2 | 0 → con trỏ hàm + struct trạng thái |
+| `std::mutex` / `lock_guard` / `atomic` | 9 / 4 / 2 | 0 → `unsafe` |
+| `HandleScope` / `TryCatch` | 1 / 1 | 0 → `unsafe` |
+| `v8::Isolate*` trong chữ ký | 3 hàm | 0 (đẩy vào `run_guarded`) |
+| Khối `unsafe` | — | 3 (`set_loop`, `post`, `drain`) |
+
+Luật borrow không chặn gì: `Thunk t = take_front(l.queue); run_guarded(t, l);` hợp lệ vì không có
+alias nào — queue trả về bản copy, `l` chỉ được đọc. Phần dữ liệu của module là hộp A thật.
+
+### Phát hiện 1 — cùng một logic, hai con số: 37.5% hay 66.7%
+
+Bản gốc và bản port làm **cùng một việc**. Nhưng bản gốc trộn `mutex`/`atomic` vào *mọi* hàm, nên cả 5 hàm
+là hộp C: 37.5%. Bản port đẩy đúng ba chỗ không kiểm được vào `unsafe` và giữ 8/12 unit sạch: 66.7%.
+
+Đó là toàn bộ giá trị của việc tách ranh giới — port **không kiểm thêm được gì** bên trong `unsafe`, nhưng
+nó biến "không kiểm được chỗ nào" thành "không kiểm được ba hàm, và biết là ba hàm nào".
+
+Bài học cũ vẫn đúng nhưng phải nói ngược: dụng cụ **v2** thưởng cho việc giấu ranh giới (bản gốc 87.5% vì
+`mutex` vô hình). Dụng cụ **v3** phạt đúng chỗ đó. `A%` chỉ có nghĩa khi ranh giới được *khai báo* — và khai
+báo là việc của người viết, không của checker.
+
+### Phát hiện 2 — chữ ký là chỗ ranh giới sống (đã sửa ở v3)
+
+v2 chỉ chạy luật trên thân hàm, nên `setMainThreadLoop(v8::Isolate* p_isolate, …)` được tính là A.
+v3 quét cả chữ ký (M1) và bản gốc rơi từ 87.5% xuống 37.5% — đúng ba hàm nhận `Isolate*`.
+
+Đo mức ảnh hưởng trên hai lớp trước khi sửa: Zane `src` 13/455 unit A (2.9%) và Poco `Foundation/src`
+209/2 477 (8.4%) đổi hộp nếu tính chữ ký. Nhỏ hơn kỳ vọng, nhưng nằm đúng chỗ FFI.
+### Việc tiếp
+
+- [x] Revision **v3**: đọc cả chữ ký + marker `mutex|atomic|lock_guard|HandleScope|TryCatch`.
+- [x] Revision **v4**: hiệu chuẩn bằng oracle M5 — `ffi_v8`, tên đồng bộ của Poco, `ref_return`, `void*`.
+- [ ] Không sửa thêm luật cho tới khi có mẫu audit thứ hai (≥ 100 unit).
+- [ ] Không mở rộng parser. (b) cho thấy nút thắt là **khai báo ranh giới**, không phải cú pháp.
+---
+
+## M5 — Oracle: đọc tay 40 unit (cổng G1)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-05 |
+| Mẫu | 40 unit, seed `20261205`, **lấy tầng**: 20 unit hộp A + 20 unit hộp C của bộ đo v3 |
+| Hai corpus | Zane `src` (909 unit) + Poco `Foundation/src` (2 843 unit) |
+| Cách đọc | Không xem nhãn của dụng cụ. Mỗi unit: chữ ký + tối đa 12 dòng đầu của thân |
+| Nhãn người | A = không chạm ranh giới; B = view/alias được lưu lại; C = chạm ranh giới |
+| Script | `research/classify_cpp.py` + 40 dòng nhãn tay (không giữ script trong repo) |
+
+### Kết quả
+
+| Bộ đo | Đồng thuận | false-A (A nhưng người đọc C/B) | false-C |
+|---|---|---|---|
+| v3 | 30/40 = 75.0% | **9/20** | 1/20 |
+| v4 | **39/40 = 97.5%** | **1/20** | 0/20 |
+
+Cách tính: 40 nhãn tay, so với hộp dụng cụ cho đúng unit đó (khớp theo dòng, sau đó theo tên).
+Hai ca bất đồng ở v4 được đọc lại **toàn file** để phân xử:
+
+- `[03] MutexImpl::MutexImpl` — `semBCreate` của VxWorks. Dụng cụ A, người C. **Lỗi của dụng cụ.**
+- `Request` (`builtin/server/request.hpp`) — người A, dụng cụ C. Đọc hết file: class có `v8::Global`
+  và weak callback riêng, nên C đúng. **Lỗi của người đọc**, do mẫu chỉ hiện 12 dòng thân.
+
+Vậy 39/40, và 1/40 lỗi thuộc về dụng cụ.
+
+### Chín ca false-A của v3 — năm nguyên nhân
+
+| Nguyên nhân | Ca | Sửa ở v4 |
+|---|---|---|
+| FFI glue chỉ chạm `v8::FunctionCallbackInfo&`, không có `Local` nào trong thân | `Process::on`, `readableIsDisturbedStatic`, `isGeneratorObject`, `toNamespacedPath` | C: `FunctionCallbackInfo`/`PropertyCallbackInfo`, `GetReturnValue()` |
+| Poco đặt tên đồng bộ riêng | `UUIDGenerator::create` (`FastMutex::ScopedLock`), `NotificationCenter::observersToNotify` (`RWLock::ScopedReadLock`) | C: `(?:Fast\|RW\|Recursive)?Mutex`, `Scoped…Lock`, `Semaphore`, `sigaction` |
+| Accessor trả tham chiếu tới field | `Request::headers` → `const std::map<…>&` | B: `ref_return` |
+| Gọi API hệ điều hành, tên cố định | `SignalHandler::install` (`sigaction`) | C: `sigaction` |
+| API OS riêng của một nền tảng không có trong corpus | `MutexImpl::MutexImpl` (VxWorks `semBCreate`) | **không sửa** — xem dưới |
+
+Hai lỗi *ngược hướng* cũng lộ ra: `sizeof(void*)` bị đọc là khai báo con trỏ (Poco `Request::retainedBytes`),
+và `#include <mutex>` lọt vào "chữ ký" nên `Timezone_UNIX` thành C. Cả hai bị sửa ở v4 — đó là lý do
+pcg **tăng** 86.3 → 87.7 trong khi hai corpus còn lại giảm.
+
+### Cái không sửa được, và tại sao
+
+`MutexImpl::MutexImpl` gọi `semBCreate` — không heuristic nào đoán được API của một nền tảng không có
+trong corpus. Đây là **sàn sai số của phương pháp**, không phải bug để vá. Muốn bắt nó phải khai báo
+ranh giới theo *kiểu*, đúng như D10 nói: `foreign` là thuộc tính của kiểu, không của cú pháp.
+
+Nhãn người cũng sai 1/40. Nên cận trên của độ chính xác phương pháp này, đo trên mẫu nhỏ, là khoảng
+**97–98%**, và không được nói cao hơn.
+
+### Hệ quả
+
+1. **`A%` là ước lượng, không phải chứng minh.** Sau M5, nó là ước lượng *có hiệu chuẩn* — hơn hẳn v3,
+   nhưng mẫu 40 không đóng được câu hỏi sai số toàn cục (khoảng tin cậy của 39/40 rất rộng).
+2. **Hướng sai chủ yếu là lạc quan.** 9/20 unit A của v3 thật ra chạm ranh giới; chỉ 1/20 unit C bị
+   đánh giá quá tay. Nghĩa là các con số `A%` cũ đều **cao hơn** thực tế — đúng chiều nguy hiểm.
+3. **Không sửa luật thêm cho tới khi có mẫu ≥ 100 unit.** v4 đã chạm trần của việc tinh chỉnh bằng 40
+   mẫu; sửa thêm chỉ là overfit vào đúng 40 unit này.
+
+### Việc tiếp
+
+- [ ] Mẫu audit thứ hai: ≥ 100 unit, lấy ngẫu nhiên **không tầng** (để ước lượng được `A%` toàn cục).
+- [ ] Nếu mẫu đó xác nhận, đóng băng bộ đo ở v4 và không sửa nữa — mọi thay đổi sau đó phải là bộ đo mới, có tên riêng.
+
+---
+
+## M6 — Port module thứ hai: `http_parser` (cổng G2)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-05 |
+| Module | `Zane/libs/http/http_parser.{cpp,hpp}` — 275 + 96 dòng, **không có V8**, không FFI |
+| Bản port | [`research/port/http_parser.loki`](research/port/http_parser.loki), 244 dòng |
+| Đặc tả tập con | [`SUBSET.md`](SUBSET.md) |
+| Điều kiện ra | ≥ 60% unit trên **đường dữ liệu** nằm hộp A; L1 `diagnostics = 0` |
+
+### Kết quả
+
+| | Unit | A | B | C | A% | L1 |
+|---|---|---|---|---|---|---|
+| Bản gốc C++ (`.cpp` + `.hpp`) | 20 | 6 | 0 | 14 | 30.0% | — |
+| Bản port | 11 | 10 | 0 | 1 | **90.9%** | `diagnostics=0` |
+
+Đường dữ liệu (`execute`, `parse_method`, `parse_url`, `parse_header_line`, `find_byte`, `is_token`, `eq`):
+**7/7 hộp A**. Unit C duy nhất là `read_content_length` (`strtoll`). Cổng G2 **đạt**.
+
+Đây là lần đầu `A%` tăng vì **viết lại**, không vì nới luật: cùng một hành vi, 14 unit ranh giới biến mất
+vì con trỏ đi tuần tự (`const char* p; p < end; ++p`) trở thành chỉ số trên một view (`pos < end; pos += 1`).
+
+### Cái port dạy thêm
+
+1. **Bug của dụng cụ, không phải của code (→ v5).** `struct Parser` có 11 unit, một method `unsafe`;
+   dụng cụ cho *cả 11* là C. Sửa xong (hộp class lấy từ khai báo, không từ thân method) thì pcg 87.7 → 90.8,
+   Poco 75.7 → 77.2, Zane 34.7 → 35.3. M5 không thấy được vì oracle lấy mẫu *unit*, không lấy mẫu *class*.
+2. **Không có borrow nào để kiểm.** Port không mượn gì: `Span` truyền theo giá trị, `str`/`Map` sở hữu.
+   Nghĩa là với code kiểu này, L1/L2 không phải thứ làm nó an toàn — *kiểu dữ liệu* làm nó an toàn.
+   Đây là bằng chứng cho D10, không phải cho L2.
+3. **Chỗ khó nhất không phải con trỏ, mà là API container.** `m_headers.rbegin()->second += ...` (lấy
+   tham chiếu tới phần tử cuối rồi sửa) phải thành `Map::append_last(value)`. Đây là mẫu chung khi port:
+   **đẩy thao tác vào trong container** thay vì mượn ra ngoài.
+4. **Giá phải trả nằm ở stdlib, không ở ngữ pháp.** Thiếu `Span`/`str`/`Map` thì cùng file này rơi về 0% A.
+   `SUBSET.md` §3 liệt kê bốn thứ bắt buộc.
+
+### Cái M6 không chứng minh
+
+- Port **chưa chạy**, chưa so hành vi với bản gốc ⇒ chưa nói gì về tính đúng.
+- Không đo công sức: mỗi vòng lặp con trỏ viết lại bằng tay; module 5 000 dòng không làm một lượt.
+- Một module là một mẫu. Port này do người viết *biết trước* đáp án, nên 90.9% là cận trên lạc quan.
+
+### Việc tiếp
+
+- [ ] Chạy port trên bộ test HTTP của Zane (khi có compiler) — điều kiện để tin con số 90.9%.
+- [ ] Port thứ ba **có** FFI, để đo cột `unsafe` mà M6 chưa có.
+
+---
+
+## M7 — Audit mù 2 × 100 unit: sai số thật của dụng cụ (cổng G4)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-06 |
+| Câu hỏi | `66.0%` (M1) có phải là *tỉ lệ code không chạm ranh giới* không? |
+| Khung mẫu | 36 614 unit, đúng khung M1 (pcg-cpp + Poco + Zane) |
+| Mẫu | **hai mẫu độc lập, không tầng**, n = 100 mỗi mẫu: seed `20261206` (mẫu A) và `424242` (mẫu B) |
+| Lấy mẫu | `python research/audit.py sample --n 100 --seed 20261206 --out research/audit-100.json` |
+| Cách đọc | chữ ký + tối đa 14 dòng thân, **không** hiện hộp của dụng cụ |
+| Nhãn | viết tay trong [`research/audit-labels.txt`](research/audit-labels.txt), [`-200.txt`](research/audit-labels-200.txt) |
+| Chấm | `python research/audit.py score <mẫu> <nhãn>` — in ma trận nhầm lẫn + Wilson 95% |
+
+### Thước ngữ nghĩa (khác thước cú pháp của M1)
+
+| Hộp | Điều kiện |
+|---|---|
+| **A** | không deref con trỏ thô, không cấp phát thủ công (`new`/`delete`/`malloc`), không FFI/`extern "C"`/`union`/`reinterpret_cast`/`void*`, không đồng bộ, không alias thoát khỏi call |
+| **B** | chỉ vi phạm *một* điều: trả `T&`/view, field là tham chiếu, handle `shared_ptr`/`Ptr`, callback giữ `this` |
+| **C** | bất kỳ điều nào ở nhóm đầu |
+
+Khác M5 ở chỗ: M5 hỏi *“phán quyết này có bảo vệ được bằng đoạn code đang thấy không”*; M7 hỏi
+*“unit này có chạm ranh giới theo nghĩa rộng không”*. Một method của class giữ `SocketImpl* _pSocket`
+là **C** ở M7 dù thân nó không nhắc dấu `*` — vì nó chạm một object nằm ngoài vùng kiểm. Đây là thước
+đúng cho câu hỏi của dự án (`A%` = phần code Heimdall kiểm được), nên nó là thước dùng để chấm dụng cụ.
+
+### Thành phần mẫu — và vì sao đọc theo corpus là sai
+
+| Mẫu | Poco | Zane | pcg | Hộp A (dụng cụ) | Hộp A (người) |
+|---|---|---|---|---|---|
+| A (seed 20261206, đo bằng v5) | 96 | 3 | 1 | 75.0% | 52.0% |
+| B (seed 424242, đo bằng v6) | 97 | 3 | 0 | 68.0% | 47.0% |
+
+Poco chiếm 96.8% khung mẫu, nên mẫu ngẫu nhiên *không tầng* gần như chắc chắn toàn Poco. Hai mẫu này
+trả lời câu hỏi **con số gộp**, không trả lời từng corpus: Zane chỉ có 3 unit/mẫu, pcg có 1 và 0.
+Muốn có sai số riêng cho Zane phải lấy mẫu tầng theo corpus — chưa làm, và không được giả vờ đã làm.
+
+### Kết quả
+
+| Mẫu | Bộ đo | Đồng thuận | Wilson 95% | false-A | false-C | precision(A) | `A%` sau hiệu chỉnh |
+|---|---|---|---|---|---|---|---|
+| A | v5 | 71/100 = **71.0%** | 61.5–79.0% | **26/75** | 2 | 65.3% | 49.7% (thô 76.1%) |
+| B | v6 | 71/100 = **71.0%** | 61.5–79.0% | **23/68** | 4 | 66.2% | 43.7% (thô 66.0%) |
+
+Ma trận nhầm lẫn (dòng = người, cột = dụng cụ):
+
+| Mẫu | A | B | C |
+|---|---|---|---|
+| A: người A | 49 | 1 | 2 |
+| A: người B | 9 | 2 | 0 |
+| A: người C | 17 | 0 | 20 |
+| B: người A | 45 | 1 | 1 |
+| B: người B | 10 | 4 | 3 |
+| B: người C | 13 | 1 | 22 |
+
+**Hai mẫu độc lập cho cùng một con số: 71.0%.** Đó là kết quả chính của M7. Nó không phải nhiễu của
+một lần bốc thăm — và nó không nhúc nhích sau khi thêm bốn luật (v6), vì phần sai còn lại không phải cú pháp.
+
+Tái tạo: dòng **B** chạy lại được nguyên vẹn bằng lệnh ở đầu mục. Dòng **A** thì không — nó là biên bản
+lúc đo: bộ đo khi đó là v5, và 7 nhãn sau đó được sửa (liệt kê ở dưới). Chạy lại hôm nay sẽ ra một số khác;
+đừng lấy sự khác đó làm mâu thuẫn.
+
+### Sai số một chiều, và nó nằm ở đâu
+
+| Hướng | Số ca | Nghĩa |
+|---|---|---|
+| false-A (dụng cụ A, người C/B) | 26 / 23 | nguy hiểm: **code chạm ranh giới được báo là kiểm được** |
+| false-C (dụng cụ C, người A/B) | 2 / 4 | nhẹ: chỉ làm `A%` thấp hơn thực tế, không tạo an toàn giả |
+| false-B | 1 / 2 | nhẹ |
+
+Tỉ lệ false-A trên số unit A là 34.7% (mẫu A) và 33.8% (mẫu B). Vì thế `A%` thô phải nhân với
+**precision ≈ 0.65** trên mẫu này (M8 gộp cả ba corpus: 0.74 cho Poco, 0.94 cho Zane), và mọi trích dẫn
+`A%` phải nói rõ là *thô* hay *đã hiệu chỉnh*.
+
+### 23 ca false-A của mẫu B — 91% là lỗi *kiểu*, không phải lỗi *cú pháp*
+
+| Nguyên nhân | Ca | Sửa được bằng cú pháp? |
+|---|---|---|
+| Deref member con trỏ, hoặc dùng member có kiểu lạ: `_pSession->`, `_pImpl->`, `_pRecordSet->`, `_pFunc->`, `_pServiceObject->`, `const_cast<Type*>(_pType)->`, `_pNext++`, `_pNames = rNames`, `_mutex.lock()`, `_address` (10) | 10 | **Không** — kiểu member khai báo ở file khác |
+| Handle do thư viện đặt tên: `Object::Ptr`, `RowFormatter::Ptr`, `Context::Ptr`, `JSValue::Ptr`, `RemoteObject::Ptr`, `ITester::Ptr`, `make_shared` (7) | 7 | **Không** — `Ptr` là typedef, không phải `shared_ptr` |
+| Kiểu trả về của hàm được gọi, hoặc kiểu của functor member (`const std::string&` bind vào ref cục bộ, `ReadGuard` giữ lambda, functor member) (3) | 3 | Không |
+| Con trỏ trong **khai báo** method (`static CppUnit::Test* suite();`) — v6 chỉ xét chân hàm | 1 | **Có** — nhưng phải sửa thêm một luật |
+| Mảng cục bộ rồi cộng: `uint8_t tmp[8]; insert(..., tmp + n)` | 1 | **Có** |
+| Tham số con trỏ mà kiểu do nơi khác khai báo | 1 | Không |
+
+Nghĩa là: **21/23 ca không thể sửa bằng regex.** Muốn bắt chúng phải biết kiểu của member và typedef của
+thư viện — tức là phải *resolve tên*, tức là phải có frontend. Đây đúng là luận điểm D10 (biên ngoại lai
+là thuộc tính của **kiểu**, không của cú pháp), giờ có số liệu: dụng cụ cú pháp thuần tuý có **sàn sai số
+~30% số unit**, và mọi tinh chỉnh thêm chỉ là overfit lên chính mẫu đã nhìn.
+
+### Vì sao v6 không cứu được — và một ghi chú về tính trung thực của số
+
+Trên **cùng mẫu A**, sau khi thêm v6 và sửa 7 nhãn sai (2 do cửa sổ 14 dòng hiển thị lệch unit, 5 do
+chuẩn hoá thước đo — xem dưới), đồng thuận lên **92.0%**. Con số đó **không dùng**: nó là *trong mẫu*,
+và nó bị nhiễm ở hai chỗ (luật thêm sau khi nhìn mẫu; nhãn sửa sau khi nhìn kết quả dụng cụ). Mẫu B là
+mẫu duy nhất vừa mù vừa sạch, và nó nói 71.0%.
+
+7 nhãn đã sửa trong mẫu A, ghi lại để người đọc hoàn nguyên được: `1 A→C` (có `FastMutex::ScopedLock`
+nằm ngoài cửa sổ), `2 C→A` (cửa sổ hiển thị lệch unit — không có mutex nào trong thân), `19 A→B`
+(method của class hộp B thì thừa hưởng B), `25 B→C`, `81 B→C` (`new` là cấp phát thủ công, kể cả khi
+đích là `AutoPtr`), `42 A→B` (chữ ký trả `T&`), `46 B→C` (cùng unit còn `new Notification`).
+
+### Sự cố dụng cụ lộ ra khi audit (và đã sửa)
+
+Bản nháp đầu tiên của `audit.py` cắt snippet theo **offset ký tự**, nhưng `mask()` không giữ nguyên độ dài
+(comment/string bị thu thành một dấu cách), nên snippet hiển thị **unit trước đó**. Hệ quả: hai nhãn đầu
+tiên sai theo kiểu *nhìn thấy mutex của hàm bên cạnh*. Sửa bằng cách cắt theo **chỉ số dòng**
+(`sigline/jline/body`, newline được `mask` giữ nguyên). Bài học giống M5: công cụ đọc mẫu cũng phải được
+kiểm, không chỉ bộ phân hộp.
+
+### Cái M7 không chứng minh
+
+1. **Không có sai số riêng cho Zane/pcg** — ở *mục này*. 3 và 1 unit là không đủ, và `Zane ≈ 22%` chỉ là
+   suy ra bằng hệ số chung. M8 đo lại bằng mẫu tầng: Zane 32.4%, pcg 82.6%.
+2. **Người dán nhãn là người viết dụng cụ.** Nhãn được viết *không* nhìn hộp của dụng cụ, nhưng người
+   viết luật vẫn biết luật. Ca `[46]` (dụng cụ C, người B) là ví dụ nhãn người sai vì cửa sổ 14 dòng.
+3. **Cửa sổ 14 dòng bất đối xứng có lợi cho dụng cụ**: người chỉ thấy đầu thân, dụng cụ thấy cả thân. Vì thế
+   false-A là bằng chứng *chắc* (người thấy ranh giới trong phần thân mà dụng cụ vẫn nói A), còn false-C
+   có thể là người bị cắt mất phần sau. Điều này **không** làm yếu kết luận, vì kết luận dựa trên false-A.
+4. **Không đo được cái quan trọng nhất: bug.** Audit đo *nhãn hộp*, không đo việc Heimdall bắt được lỗi
+   thật. `D` (tỉ lệ bug bị bắt) vẫn chưa có số.
+
+### Hệ quả cho dự án
+
+1. **Bỏ cách trích `A%` thô.** Mọi câu như “77% code C++ nằm trong vùng kiểm được” phải thành
+   “66% theo dấu hiệu cú pháp, **≈49%** theo thước ngữ nghĩa” (con số chốt lấy từ M8; mục này đo ra 43%).
+   Bản port giữ 90.9% vì nó không còn
+   hạng mục nào để phạt — nên khoảng cách giữa C++ viết như hiện tại (≈49%) và code đã port (90.9%)
+   **lớn hơn** ta tưởng, không nhỏ đi.
+2. **Ngưỡng kill `A% < 0.50` rơi vào giữa khoảng tin cậy của Poco.** Sau hiệu chỉnh, Poco ≈49% (M8:
+   54.9% trên mẫu tầng, 44.6% trên mẫu M7-B; gộp precision 0.74 ⇒ 49.4%), tức *sát* ngưỡng: với 100 unit
+   không thể tuyên bố “qua” cũng không thể tuyên bố “trượt”. Điều chắc chắn: **không phải 77%**, và không
+   corpus C++ nào (trừ pcg, thư viện số học 130 unit) tiến gần 0.75. Cách đọc đúng vẫn là D17: đường đi là
+   **viết lại**, không phải **chú thích thêm**.
+3. **Đóng băng dụng cụ ở v6.** Sàn sai số 30% là của *phương pháp*, không của bản cài đặt; sửa thêm luật
+   chỉ dịch chuyển số trong phạm vi ±3 điểm và tăng nguy cơ overfit.
+4. **Bản port vẫn đứng vững.** Kiểm lại 18 unit hộp A của hai port (`research/port/*.loki`): không có
+   `new`, không có `->`, không có con trỏ thô ngoài **một** function pointer khai báo trong struct `Thunk`
+   (đã tính là C). Nên `90.9%` của `http_parser.loki` không phải là ảo giác của dụng cụ: nó đúng theo
+   cả hai thước, vì bản port *không còn* hạng mục mà thước ngữ nghĩa phạt.
+
+### Việc tiếp
+
+- [ ] Nếu cần sai số theo corpus: lấy mẫu **tầng** 100 unit/corpus (Zane 1 029 unit thì lấy hết cũng được).
+- [ ] Ghi `A%` kèm cặp (thô, hiệu chỉnh) trong mọi tài liệu — kiểm bằng cách grep “A%” trước khi công bố.
+- [x] Đo `D` (bug bị bắt) — **76.5%** (13/17), `F` = 1/19; xem M9.
+
+---
+
+## M9 — Đo `D`: Heimdall có bắt được bug thật không? (cổng G5)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-06 |
+| Câu hỏi | `A%` đo *phân bố*; M7/M8 đo *đồng thuận chẩn đoán trên code đúng*. Còn **bug** — thứ duy nhất biện minh cho việc có checker — thì bắt được bao nhiêu? |
+| Đơn vị | **ca**, không phải unit: mỗi ca = một file đúng một lỗi, ở hộp A/B (thứ ta *khai báo* là kiểm được) |
+| Dương tính | **17**: 3 fixture `expect: reject` + 14 ca trong `research/bugs/*_bug.loki` |
+| Âm tính | **19**: 5 fixture `expect: ok` + 14 bản sao `*_ok.loki` (cùng hình dạng, kiểm đã khôi phục) |
+| Chạy | `python research/report_d.py --md` → bảng thô [`research/d-report.md`](research/d-report.md) |
+| Dụng cụ | L1 hiện tại, **không sửa sau khi nhìn kết quả** (đóng băng, cùng tinh thần D18) |
+
+### Định nghĩa
+
+Mỗi ca dương tính là một file **hộp A hoặc B** — `T`, `T&`, `T*`-không, `unique_ptr`/handle khai báo — với **đúng một**
+lần kiểm bị bỏ. Bản `_ok` là chính file đó, khôi phục lần kiểm ấy. Nên:
+
+```
+D = số ca dương tính có ≥ 1 diagnostic / 17      F = số ca âm tính bị báo nhầm / 19
+```
+
+Định nghĩa này cố tình **không** tính ca nằm trong `unsafe` hoặc hộp C: ở đó ngôn ngữ đã *khai báo* là không kiểm,
+nên một lỗi nằm trong đó là chuyện của người viết, không phải của dụng cụ. Nhưng nó cũng có nghĩa `D` chỉ nói về
+phần code mà `A%` bảo là hộp A — và M8 vừa nói phần đó chỉ là **≈49%**.
+
+### Kết quả
+
+| Luật | Bắt | Ca |
+|---|---|---|
+| `L0120` (hai borrow chồng) | 6 | `alias_field`, `b01`, `b02`, `b08`, `b11`, `b12` |
+| `L0101` (dùng chỗ đã move) | 4 | `move_then_use`, `b03`, `b04`, `b05` |
+| `L0150` (handle thoát scope token) | 3 | `foreign_escape`, `b13`, `b14` |
+| **Tổng** | **13/17** | **`D` = 76.5%** (Wilson 95%: 52.7–90.4) |
+| `F` | **1/19** = 5.3% | `b01_ok` — xem dưới |
+
+Một luật (`L0120`) gánh 6/13 ca. Phân bố lệch hẳn về phía alias, đúng như việc L1 được xây quanh loan/place.
+
+### 4 ca trượt
+
+| Ca | Lỗi | Vì sao mù |
+|---|---|---|
+| `b07` | handle truyền vào callee không rõ effect, viết `Local<Value>` | tập handle chỉ nhận `v8::Local`; alias từ `using namespace v8` **vô hình** |
+| `b06` | handle trả ra khỏi scope token, viết `Local<Value>` | cùng lý do |
+| `b09` | `int32& w = getRef();` — tham chiếu buộc vào kết quả call | call không có *place*, nên không tạo loan, nên không ai kiểm |
+| `b10` | handle gán vào field của struct (`holder.h = v;`) | `assign` chỉ đi qua RHS, không hỏi “RHS có phải handle không” |
+
+`b13`/`b14` là **cặp đối chứng có kiểm soát**: cùng một lỗi, cùng một luật, chỉ khác `v8::Local` so với `Local`.
+Bản có tiền tố `v8::` **bị bắt**, bản không có **lọt**. Đây là cùng một cơ chế với M8: không phải *luật* sai, mà là
+*không biết kiểu*. 65–91% ca false-A của M8 là kiểu; 2/4 ca trượt ở đây cũng là kiểu. Hai phép đo độc lập chỉ
+cùng một điểm yếu — đó là kết luận đáng tin nhất của cả bộ tài liệu này.
+
+### 1 ca báo nhầm — và nó là ca quan trọng nhất
+
+`b01_ok` là code **đúng**:
+
+```
+void f(Rect& r) {
+    Rect& a = r;      // đặt tên ngắn cho cùng object
+    a.w = 1;
+}
+```
+
+L1 báo `L0120` ở `4:5` vì tham số `r` đã tạo loan, và `Rect& a = r` bị coi là **loan thứ hai trên cùng place**.
+`strict_inner` chỉ cho phép reborrow của **một phần** (`r.w`), không cho phép reborrow **toàn place** qua tham chiếu —
+trong khi đó lại đúng là cách viết C++ phổ biến nhất để rút gọn tên. Về ngữ nghĩa, `let a = &mut *r` là *move*
+tham chiếu, không phải mượn thêm; L1 lexical nên không thấy `r` hết dùng ngay sau đó.
+
+Đây là giới hạn đã ghi trong docstring L1 (“regions are lexical, not point sets”) — **không phải tai nạn**. Nhưng
+nó có giá: một mẫu code hộp A *phổ biến* bị từ chối, tức `F` không phải 0 và người dùng thật sẽ gặp nó trong
+phút đầu tiên. Sửa rẻ: `T& a = b` với `b` là tham chiếu ⇒ **move** loan của `b`, đừng thêm loan mới. Đó là `v2`
+của L1, không phải việc của hôm nay.
+
+### Cái M9 không chứng minh
+
+1. **Ca do tôi viết, sau khi đã biết luật.** 14 ca mới được viết *trước* khi chạy (cả b06/b07 sai dự đoán của tôi),
+   nhưng tôi vẫn là người chọn hình dạng. Người khác viết ca thì `D` khác.
+2. **n=17.** Wilson 52.7–90.4. Con số dùng được là “**khoảng ba trong bốn** lỗi hình dạng cú pháp”, không phải 76.5%.
+3. **`D` không đo phần ranh giới.** `D`=76.5% trên phần hộp A (≈49% code) không làm C++ viết như hiện tại an toàn;
+   nó nói dụng cụ **đáng có**, không nói nó **đã đủ**. Câu “an toàn” vẫn là câu của L2 chưa tồn tại.
+4. **`F`=1/19 nghe tốt nhưng đừng tin thang đo.** 19 ca âm tính đều do tôi viết để *gần* với ca dương tính; một
+   checker hẹp thì dễ có `F` thấp. `F` thấp ở đây là lập luận cho chiến lược hẹp, không phải bằng chứng nó đủ rộng.
+5. **Không so sánh được với `D` của công cụ khác** (Clang, Rust, …) vì bộ ca là của riêng dự án này.
+
+> **Cập nhật (M8).** Mẫu **tầng** 3 × 100 (mục dưới) đã trả lời câu “sai số theo corpus”: 71.0% là *đầu thấp*
+> của Poco (gộp hai mẫu Poco (v6): 77.2%), Zane 92.0%, pcg 92.0%, và `A%` hiệu chỉnh của toàn bộ C++ là **≈49%**.
+> Các số ở mục này giữ nguyên làm biên bản; trích dẫn thì dùng M8.
+
+---
+
+## M8 — Audit tầng 3 × 100 unit: sai số theo từng corpus (cổng G4b)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-06 |
+| Câu hỏi | M7 trả lời *con số gộp*; vậy **từng corpus** đúng đến đâu? |
+| Mẫu | tầng, **100 unit mỗi corpus**, seed `777` → `research/audit-strat.json` (300 unit, 129 file) |
+| Nhãn | [`research/audit-labels-strat.txt`](research/audit-labels-strat.txt), cùng thước với M7 |
+| Chấm | `python research/audit.py score research/audit-strat.json research/audit-labels-strat.txt` |
+| Bộ đo | v6 (đóng băng — không luật nào được thêm sau khi nhìn mẫu này) |
+
+### Kết quả
+
+| Corpus | n | Đồng thuận | Wilson 95% | Bootstrap theo file | false-A | precision(A) | `A%` thô | `A%` hiệu chỉnh |
+|---|---|---|---|---|---|---|---|---|
+| Poco | 100 | 83.0% | 74.3–89.4 | **75.2–90.7** | 12/67 | 82.1% | 66.8% | **54.9%** |
+| Zane | 100 | 92.0% | 85.0–96.5 | **80.0–97.5** | 2/33 | 93.9% | 34.5% | **32.4%** |
+| pcg | 100 | 92.0% | 85.0–96.5 | **76.8–100.0** | 6/90 | 93.3% | 88.5% | **82.6%** |
+| **Gộp** | 300 | **89.0%** | 85.0–92.1 | **82.0–93.6** | 20/190 | 89.5% | 66.0% | **49.1%** |
+
+Dòng gộp 89.0% **không** phải ước lượng cho corpus: mẫu tầng lấy đều 100 mỗi corpus, nên Poco (96.8% khung)
+bị đại diện quá ít. Con số dùng để hiệu chỉnh là dòng **49.1%**, tính bằng cách áp precision *của từng corpus*
+lên `A%` thô *của từng corpus* rồi cộng theo số unit — không phải 89.5% × 66.0% = 59.1%.
+
+### Hai mẫu cho Poco — và một lần tự kiểm nhãn
+
+| Mẫu | n | Đồng thuận | precision(A) |
+|---|---|---|---|
+| M7-B (không tầng, Poco 97/100) | 97 | 69/97 = 71.1% | 66.7% |
+| M8 (tầng) | 100 | 83/100 = 83.0% | 82.1% |
+| **Gộp** | 197 | **152/197 = 77.2%** | **≈74%** |
+
+Hai mẫu Poco lệch nhau 12 điểm. Kiểm tra xem có phải do **nhãn trôi** không: bốc lại 15 unit Poco của M7-B,
+đọc mới hoàn toàn (không mở file nhãn cũ), rồi so — **14/15 trùng**. Không phải trôi nhãn. Nguyên nhân là
+**cụm theo file**: unit trong một file phụ thuộc nhau (`SQLExecutor.cpp` một mình có hàng chục method
+cùng `_pSession->`), nên hiệu dụng cỡ mẫu thấp hơn n. Bootstrap theo file cho đúng độ rộng đó (bảng trên).
+Vì vậy con số công bố cho Poco là **77.2% (95% ~66–86)**, không phải 71.0% của một lần bốc.
+
+### 20 ca false-A — 13 do kiểu, 7 do cú pháp thiếu luật
+
+| Nhóm | Ca | Ví dụ |
+|---|---|---|
+| Kiểu: typedef handle / member khai báo nơi khác | 13 | `SQLHSTMT`, `SQLPOINTER`, `XML_Parser`, `Event::tryWait`, `Object::Ptr`, `RemoteObject::Ptr`, `NameVecPtr`, `_pSession->`, `_pOstr->`, `_pStreamSocketImpl->`, `_pNames->`, `const Var&`, `std::function` member, `external_advance(result_type&)` |
+| Cú pháp: `asm` khối | 4 | `rotr()` trong `pcg_extras.hpp` — asm không có trong bảng luật nào |
+| Cú pháp: POSIX gọi **không** `::` | 1 | `read()`/`write()` trần trong `spew.cpp` (luật đòi `::read`) |
+| Cú pháp: `new` trong **thân class** | 1 | `createRequestHandler() { return new TestRequestHandler(); }` — unit là cả class, không phải hàm |
+| Cú pháp: API Win32 | 1 | `WideCharToMultiByte` |
+
+Nếu tính `asm` là A (thay vì C), pcg lên 96/100 (96.0%), precision 96.2%, gộp 89.7%. Tôi **không** sửa: mẫu đã
+nhìn rồi, thêm luật bây giờ là overfit — đúng D18. Hai luật ứng viên cho một `v7` *trong tương lai* (nếu có ai
+đo lại từ đầu): `asm` và POSIX không `::`. Đừng thêm rồi trích lại chính mẫu này.
+
+### Đọc số — và số nào thay số nào
+
+1. **`A%` hiệu chỉnh của toàn bộ C++ là ≈49%, không phải 43%.** M7 (hai mẫu toàn-Poco) cho 43.7%; mẫu tầng
+   cho Poco 54.9%, và gộp hai mẫu Poco cho precision 0.74 ⇒ **49–50%**. Khoảng tin cậy thật của con số này
+   rộng (±5 điểm), nên viết “**≈49%**”, đừng viết 49.1%.
+2. **Zane 32.4% và pcg 82.6% giờ là số đo, không phải suy ra.** M7 từng phải nhân hệ số chung cho Zane;
+   giờ có 100 unit: Zane precision 93.9% (dụng cụ đúng trên phần lớn code nó gặp — vì 26/100 unit là stub
+   `temporal_rs_*` rỗng, và cả class `http` thiên về giá trị), nhưng `A%` thô đã thấp sẵn (34.5%).
+3. **pcg 82.6% là corpus duy nhất “gần như sạch”, và nó là thư viện số học.** Đừng dùng nó để nói C++ nói chung.
+4. **Dụng cụ tốt hơn ở chỗ khó hơn ta tưởng, và tệ hơn ở chỗ dễ hơn ta tưởng.** Trên Poco nó sai 1/5 số unit
+   nó gọi A; trên Zane/pcg sai 1/15. Nghĩa là: chất lượng phán quyết phụ thuộc vào *loại* code (handle OS,
+   container thư viện, template số học), đúng như D10.
+
+### Cái M8 không chứng minh
+
+1. **pcg lấy 100/130 unit**, không phải điều tra toàn bộ — nên vẫn có sai số lấy mẫu dù nhỏ.
+2. **Zane có cụm 26 stub rỗng** (`temporal_shims.cpp`) — code thật, nhưng làm mẫu “dễ” hơn corpus Zane thật.
+   Nếu loại chúng, Zane agreement tụt về **89.2%** (66/74).
+3. **Nhãn vẫn do người viết dụng cụ dán** (đã kiểm 15 unit: 14/15 ổn định, nhưng đó là tự kiểm, không độc lập).
+4. **Cùng thước với M7**, tức thước *ngữ nghĩa*, không phải “Heimdall có bắt được bug không” — đo ở M9.

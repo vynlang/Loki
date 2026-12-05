@@ -1,0 +1,5 @@
+// handle handed to a callee with unknown effect (v8-qualified) — same shape, the single missing check restored
+//@ case: ok
+void f() {
+    store(get());
+}

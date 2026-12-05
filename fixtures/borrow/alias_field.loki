@@ -1,0 +1,11 @@
+//@ expect: reject
+//@ expect-error: L0120 @ 9:5
+//@ expect-box: A
+//@ rules: R1, R5
+struct Rect { int32 w; int32 h; };
+
+void grow(Rect& r) {
+    int32& w = r.w;
+    int32& w2 = r.w;
+    w = w + 1;
+}

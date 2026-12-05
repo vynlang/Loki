@@ -1,0 +1,8 @@
+// two whole-object borrows from one place
+//@ case: bug
+//@ bug: two whole-object borrows from one place
+void f(Rect& r) {
+    Rect& a = r;
+    Rect& b = r;
+    a.w = 1;
+}

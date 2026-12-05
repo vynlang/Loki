@@ -1,0 +1,12 @@
+// fixtures/borrow/callback_this.loki
+//@ expect: ok
+//@ expect-box: B
+//@ rules: R3, Q2
+struct Button {
+    void (*onClick)(Button&);
+    void click() { this.onClick(this); }
+};
+
+void install(Button& b) {
+    b.onClick = &save;
+}

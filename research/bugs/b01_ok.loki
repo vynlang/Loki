@@ -1,0 +1,6 @@
+// two whole-object borrows from one place — same shape, the single missing check restored
+//@ case: ok
+void f(Rect& r) {
+    Rect& a = r;
+    a.w = 1;
+}

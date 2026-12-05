@@ -1,0 +1,7 @@
+// borrow a field while the whole is mutably borrowed — same shape, the single missing check restored
+//@ case: ok
+void f(Rect& r) {
+    int32& w = r.w;
+    int32& h = r.h;
+    w = 1;
+}

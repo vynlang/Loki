@@ -1,0 +1,7 @@
+// fixtures/borrow/receiver_two_phase.loki
+//@ expect: ok
+//@ expect-box: A
+//@ rules: R6
+void sink(vector<Item>& v) {
+    v.push(v[0]);
+}

@@ -1,0 +1,7 @@
+// handle stored into a struct field — same shape, the single missing check restored
+//@ case: ok
+struct Holder { Local<Value> h; };
+
+void f(Holder& holder) {
+    holder.h = get();
+}

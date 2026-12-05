@@ -1,0 +1,101 @@
+# id box note   (blind: written before seeing the tool's box)
+1 C FastMutex::ScopedLock + Object::Ptr (relabelled after span fix)
+2 A no boundary in body (relabelled: earlier snippet was misplaced)
+3 A parse port, throw
+4 C extern C + raw byte pointer + reinterpret_cast
+5 A empty body
+6 A filesystem + value types
+7 C raw Test* param, test->toString()
+8 A const refs, string concat, throw
+9 C unsigned char* input/output buffers
+10 A destructor calls member cleanup, no boundary token
+11 C _pSession->/_pExecutor-> raw handle members
+12 C returns FastMutex& (thread sync)
+13 A throws NotImplemented
+14 A string building only in window (truncated)
+15 A forwards call
+16 C atomic store memory_order (thread sync)
+17 A forwards Any cast
+18 C raw new returns Ptr
+19 B inline method of a B class (inherits)
+20 A reads member
+21 B AbstractBinder::Ptr shared handle
+22 C new RowIterator(this) stored raw
+23 A throws NotImplemented
+24 A Session/Statement values, no boundary in window
+25 C manual new, even into an owner handle
+26 C void* param + ScopedLockWithUnlock
+27 C mutex ScopedLock
+28 A returns false
+29 C delete _pDelegate
+30 B returns reference into tuple
+31 A reference parameter taken in (view not escaping)
+32 C pthread_rwlock_* FFI
+33 B returns const Value& into table
+34 A returns bool
+35 A arithmetic on member
+36 A empty destructor
+37 A empty destructor
+38 C POSIX open/fstat/close/errno FFI
+39 A string slicing
+40 C member Event constructed (thread sync)
+41 C reinterpret_cast + GetProcAddress
+42 B returns a reference out of the signature
+43 A string building
+44 C unsigned char* param deref
+45 A constructor
+46 C Observer stored here but the unit also does new Notification
+47 C atomic load/fetch_add in loop
+48 A empty teardown
+49 A constructor
+50 A lambda [&] run immediately, not stored
+51 C returns raw const PrivateKeyFactory*
+52 C sockets + char buffer + thread run
+53 C TCP connection class: thread run + char buffer
+54 C _pSocket-> raw impl pointer
+55 A member buffers, interior pointer passed as (ptr,len)
+56 A resets member, forwards
+57 B returns const string& member
+58 A returns true
+59 A empty destructor
+60 C hostent* FFI struct, char** walking
+61 B reference member _socket
+62 A throws InvalidAccess
+63 C sockets, sendBytes(ptr,len)
+64 A handler class, declarations clean
+65 A ctor with value members
+66 C HPDF_* C API handle _page
+67 C _pDocument-> raw pointer member
+68 A helper calls, strings and vectors
+69 A vector size
+70 A strings and streams
+71 A RemotingNG reference chain
+72 B ref member + stream over external &data[0]
+73 A forwards to serializeData
+74 A empty body
+75 C unused raw pointer parameter (signature is the boundary)
+76 A string building
+77 C returns const char* into buffer, pointer arithmetic
+78 A filters characters
+79 C returns new raw Proxy*
+80 C _pProxy-> raw member pointer
+81 C manual new
+82 A RemotingNG reference chain
+83 A RemotingNG reference chain
+84 A empty setUp
+85 A template of typedef only
+86 C new TestSuite into raw Test* returned
+87 B returns const string& member
+88 A forwards then sets content
+89 A empty destructor
+90 C _engine = new ParserEngine raw member
+91 C const char* param + _pParent->
+92 A returns false
+93 A copy ctor with value members
+94 C returns through _pGroup-> raw pointer
+95 A ctor init list of values
+96 B Cipher::Ptr shared handle + ->
+97 C std::function param + raw EventLoop* + [this] lambda
+98 C Brotli C API handles p_enc/p_dec
+99 C v8::FunctionCallbackInfo FFI
+100 A rotate via intrinsic

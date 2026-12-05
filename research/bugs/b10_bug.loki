@@ -1,0 +1,9 @@
+// handle stored into a struct field
+//@ case: bug
+//@ bug: handle stored into a struct field
+struct Holder { Local<Value> h; };
+
+void f(Holder& holder) {
+    Local<Value> v = get();
+    holder.h = v;
+}

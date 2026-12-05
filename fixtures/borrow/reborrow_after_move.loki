@@ -1,0 +1,14 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: 5.2
+struct Node { int32 v; };
+
+void take(Node& n) { }
+
+void f() {
+    Node n = make();
+    Node m = move(n);
+    take(m);
+    n = make();
+    take(n);
+}

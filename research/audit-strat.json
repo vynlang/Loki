@@ -1,0 +1,5590 @@
+{
+ "seed": 777,
+ "n": 300,
+ "frame": 36614,
+ "mode": "per-corpus",
+ "per_corpus": 100,
+ "corpora": {
+  "Zane": 1029,
+  "Poco": 35455,
+  "pcg": 130
+ },
+ "items": [
+  {
+   "id": 1,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\Server\\src\\Fixtures.cpp",
+   "line": 76,
+   "name": "textContent",
+   "kind": "func",
+   "code": [
+    "}",
+    "Poco::JSON::Object::Ptr textContent(const std::string& contentText)",
+    "{",
+    "Poco::JSON::Object::Ptr pContent = new Poco::JSON::Object;",
+    "pContent->set(\"type\", \"text\");",
+    "pContent->set(\"text\", contentText);",
+    "return pContent;",
+    "}"
+   ]
+  },
+  {
+   "id": 2,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\testsuite\\src\\EnvelopeTest.cpp",
+   "line": 178,
+   "name": "EnvelopeTest::testValidIds",
+   "kind": "func",
+   "code": [
+    "}",
+    "void EnvelopeTest::testValidIds()",
+    "{",
+    "using Poco::AI::MCP::isValidId;",
+    "assertTrue(isValidId(Id(1)));",
+    "assertTrue(isValidId(Id(Poco::Int64(-5))));",
+    "assertTrue(isValidId(Id(std::string(\"a\"))));",
+    "assertTrue(isValidId(Id(std::string())));",
+    "assertTrue(!isValidId(Id()));",
+    "assertTrue(!isValidId(Id(true)));",
+    "assertTrue(!isValidId(Id(1.5)));",
+    "assertTrue(!isValidId(Id(Object::Ptr(new Object))));",
+    "assertTrue(!isValidId(Id(Poco::JSON::Array::Ptr(new Poco::JSON::Array))));",
+    "}"
+   ]
+  },
+  {
+   "id": 3,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\testsuite\\src\\FeaturesTest.cpp",
+   "line": 240,
+   "name": "FeaturesTest::testResourceReadBlob",
+   "kind": "func",
+   "code": [
+    "}",
+    "void FeaturesTest::testResourceReadBlob()",
+    "{",
+    "Server server;",
+    "buildServer(server);",
+    "Object::Ptr pContents = result(read(server, 1, std::string(\"test://logo\")))->getArray(\"contents\")->getObject(0);",
+    "assertEqual(std::string(\"iVBORw0KGgo=\"), pContents->getValue<std::string>(\"blob\"));",
+    "assertEqual(std::string(\"image/png\"), pContents->getValue<std::string>(\"mimeType\"));",
+    "assertTrue(!pContents->has(\"text\"));",
+    "}"
+   ]
+  },
+  {
+   "id": 4,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\testsuite\\src\\StreamClientTest.cpp",
+   "line": 776,
+   "name": "StreamClientTest::testDiscoverChecksVersion",
+   "kind": "func",
+   "code": [
+    "}",
+    "void StreamClientTest::testDiscoverChecksVersion()",
+    "{",
+    "std::istringstream in(reply(1, \"{\\\"resultType\\\":\\\"complete\\\",\\\"supportedVersions\\\":[\\\"2025-11-25\\\"],\\\"capabilities\\\":{\\\"tools\\\":{}},\\\"ttlMs\\\":0,\\\"cacheScope\\\":\\",
+    "std::ostringstream out;",
+    "StreamClient client(in, out);",
+    "try",
+    "{",
+    "(void) client.discover();",
+    "fail(\"a server without this client's revision must throw\");",
+    "}",
+    "catch (const MCPException& exc)",
+    "{",
+    "assertEqual(static_cast<int>(ErrorCode::UNSUPPORTED_PROTOCOL_VERSION), exc.code());",
+    "    ... (14 line body)"
+   ]
+  },
+  {
+   "id": 5,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\CodeGeneration\\src\\GeneratorEngine.cpp",
+   "line": 416,
+   "name": "GeneratorEngine::emptyCodeGen",
+   "kind": "func",
+   "code": [
+    "}",
+    "void GeneratorEngine::emptyCodeGen(const Poco::CppParser::Function*, const Poco::CppParser::Struct*, CodeGenerator&, void*)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 6,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\CppUnit\\include\\CppUnit\\CppUnitException.h",
+   "line": 131,
+   "name": "CppUnitException::fileName",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline const std::string& CppUnitException::fileName() const",
+    "{",
+    "return _fileName;",
+    "}"
+   ]
+  },
+  {
+   "id": 7,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Crypto\\src\\ECKeyImpl.cpp",
+   "line": 188,
+   "name": "ECKeyImpl::safeCheckEC",
+   "kind": "func",
+   "code": [
+    "}",
+    "void ECKeyImpl::safeCheckEC(const std::string& method, const std::string& func)",
+    "{",
+    "try",
+    "{",
+    "checkEC(method, func);",
+    "}",
+    "catch (...)",
+    "{",
+    "freeEC();",
+    "throw;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 8,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\MySQL\\src\\Binder.cpp",
+   "line": 213,
+   "name": "Binder::bind",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Binder::bind(std::size_t pos, const UUID& val, Direction dir)",
+    "{",
+    "bind(pos, toString(val), dir);",
+    "}"
+   ]
+  },
+  {
+   "id": 9,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\MySQL\\src\\Binder.cpp",
+   "line": 575,
+   "name": "Binder::bind",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Binder::bind(std::size_t pos, const std::deque<Poco::Data::Date>& val, Direction dir)",
+    "{",
+    "throw NotImplementedException();",
+    "}"
+   ]
+  },
+  {
+   "id": 10,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\MySQL\\testsuite\\src\\SQLExecutor.cpp",
+   "line": 62,
+   "name": "Person",
+   "kind": "func",
+   "code": [
+    "Person(){age = 0;}",
+    "Person(const std::string& ln, const std::string& fn, const std::string& adr, int a):lastName(ln), firstName(fn), address(adr), age(a)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 11,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\ODBC\\include\\Poco\\Data\\ODBC\\Binder.h",
+   "line": 1345,
+   "name": "Binder::bind",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline void Binder::bind(std::size_t pos, const std::deque<Poco::UInt16>& val, Direction dir)",
+    "{",
+    "bindImplContainer(pos, val, SQL_C_USHORT, dir);",
+    "}"
+   ]
+  },
+  {
+   "id": 12,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\ODBC\\include\\Poco\\Data\\ODBC\\Diagnostics.h",
+   "line": 53,
+   "name": "DiagnosticFields",
+   "kind": "type",
+   "code": [
+    "inline static const std::string  DATA_TRUNCATED;",
+    "struct DiagnosticFields",
+    "{",
+    "SQLCHAR    _sqlState[SQL_STATE_SIZE];",
+    "SQLCHAR    _message[SQL_MESSAGE_LENGTH];",
+    "SQLINTEGER _nativeError;",
+    "};"
+   ]
+  },
+  {
+   "id": 13,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\ODBC\\include\\Poco\\Data\\ODBC\\Preparator.h",
+   "line": 1301,
+   "name": "Preparator::boundType",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline MetaColumn::ColumnDataType Preparator::boundType(std::size_t pos) const",
+    "{",
+    "return _boundTypes.at(pos);",
+    "}"
+   ]
+  },
+  {
+   "id": 14,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\ODBC\\src\\Unicode_UNIXODBC.cpp",
+   "line": 614,
+   "name": "SQLSetConnectOption",
+   "kind": "func",
+   "code": [
+    "}",
+    "SQLRETURN SQLSetConnectOption(SQLHDBC hdbc,",
+    "SQLUSMALLINT fOption,",
+    "SQLULEN      vParam)",
+    "{",
+    "throw NotImplementedException();",
+    "}"
+   ]
+  },
+  {
+   "id": 15,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\ODBC\\testsuite\\src\\ODBCMySQLTest.cpp",
+   "line": 268,
+   "name": "ODBCMySQLTest::recreateNullableStringTable",
+   "kind": "func",
+   "code": [
+    "}",
+    "void ODBCMySQLTest::recreateNullableStringTable()",
+    "{",
+    "dropObject(\"TABLE\", \"NullableStringTest\");",
+    "try { *_pSession << \"CREATE TABLE NullableStringTest (Id INTEGER, Address VARCHAR(30), Age INTEGER)\", now; }",
+    "catch(ConnectionException& ce){ std::cout << ce.toString() << std::endl; fail (\"recreateNullableStringTable()\"); }",
+    "catch(StatementException& se){ std::cout << se.toString() << std::endl; fail (\"recreateNullableStringTable()\"); }",
+    "}"
+   ]
+  },
+  {
+   "id": 16,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\PostgreSQL\\src\\BinaryExtractor.cpp",
+   "line": 964,
+   "name": "BinaryExtractor::extract",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool BinaryExtractor::extract(std::size_t, std::vector<Poco::UInt64>&)",
+    "{",
+    "throw NotImplementedException(\"std::vector extractor must be implemented.\");",
+    "}"
+   ]
+  },
+  {
+   "id": 17,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\PostgreSQL\\testsuite\\src\\PostgreSQLTest.cpp",
+   "line": 493,
+   "name": "PostgreSQLTest::testSetComplexUnique",
+   "kind": "func",
+   "code": [
+    "}",
+    "void PostgreSQLTest::testSetComplexUnique()",
+    "{",
+    "if (!_pSession) fail (\"Test not available.\");",
+    "recreatePersonTable();",
+    "_pExecutor->setComplexUnique();",
+    "}"
+   ]
+  },
+  {
+   "id": 18,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\SQLite\\include\\Poco\\Data\\SQLite\\Notifier.h",
+   "line": 219,
+   "name": "Notifier::setTable",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline void Notifier::setTable(const std::string& table)",
+    "{",
+    "_table = table;",
+    "}"
+   ]
+  },
+  {
+   "id": 19,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\SQLite\\src\\MemoryDB.cpp",
+   "line": 2724,
+   "name": "MemoryDB::doFlush",
+   "kind": "func",
+   "code": [
+    "}",
+    "void MemoryDB::doFlush(bool allowSeal)",
+    "{",
+    "checkSession();",
+    "bool expected = false;",
+    "if (!_flushing.compare_exchange_strong(expected, true))",
+    "return;",
+    "struct Releaser",
+    "{",
+    "std::atomic<bool>& flag;"
+   ]
+  },
+  {
+   "id": 20,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\include\\Poco\\Data\\AbstractExtraction.h",
+   "line": 300,
+   "name": "AbstractExtraction::isValueNull",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline bool AbstractExtraction::isValueNull(const Poco::UTF16String& str, bool deflt)",
+    "{",
+    "return isStringNull(str, deflt);",
+    "}"
+   ]
+  },
+  {
+   "id": 21,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\src\\AbstractPreparator.cpp",
+   "line": 427,
+   "name": "AbstractPreparator::prepare",
+   "kind": "func",
+   "code": [
+    "}",
+    "void AbstractPreparator::prepare(std::size_t pos, const std::vector<UUID>& val)",
+    "{",
+    "throw NotImplementedException(poco_src_loc);",
+    "}"
+   ]
+  },
+  {
+   "id": 22,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\src\\SessionPool.cpp",
+   "line": 174,
+   "name": "SessionPool::available",
+   "kind": "func",
+   "code": [
+    "}",
+    "int SessionPool::available() const",
+    "{",
+    "if (_shutdown) return 0;",
+    "return _maxSessions - used();",
+    "}"
+   ]
+  },
+  {
+   "id": 23,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\testsuite\\src\\DataTest.cpp",
+   "line": 102,
+   "name": "DataTest::~DataTest",
+   "kind": "func",
+   "code": [
+    "}",
+    "DataTest::~DataTest()",
+    "{",
+    "Poco::Data::Test::Connector::removeFromFactory();",
+    "}"
+   ]
+  },
+  {
+   "id": 24,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\testsuite\\src\\Extractor.cpp",
+   "line": 670,
+   "name": "Extractor::extract",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool Extractor::extract(std::size_t pos, std::vector<Poco::Data::Time>& val)",
+    "{",
+    "return true;",
+    "}"
+   ]
+  },
+  {
+   "id": 25,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\Any.h",
+   "line": 165,
+   "name": "destruct",
+   "kind": "func",
+   "code": [
+    "}",
+    "void destruct(bool clear)",
+    "{",
+    "const auto allocation {holder[SizeV]};",
+    "switch (allocation)",
+    "{",
+    "case Allocation::POCO_ANY_EMPTY:",
+    "break;",
+    "case Allocation::POCO_ANY_LOCAL:",
+    "{",
+    "auto* h { reinterpret_cast<PlaceholderT*>(holder) };",
+    "h->~PlaceholderT();",
+    "}",
+    "break;",
+    "case Allocation::POCO_ANY_EXTERNAL:"
+   ]
+  },
+  {
+   "id": 26,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\ByteOrder.h",
+   "line": 176,
+   "name": "ByteOrder::flipBytes",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline UInt32 ByteOrder::flipBytes(UInt32 value)",
+    "{",
+    "#if defined(POCO_HAVE_MSC_BYTESWAP)",
+    "return _byteswap_ulong(value);",
+    "#elif defined(POCO_HAVE_GCC_BYTESWAP)",
+    "return __builtin_bswap32(value);",
+    "#else",
+    "return ((value >> 24) & 0x000000FF) | ((value >> 8) & 0x0000FF00)",
+    "| ((value << 8) & 0x00FF0000) | ((value << 24) & 0xFF000000);",
+    "#endif",
+    "}"
+   ]
+  },
+  {
+   "id": 27,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\Dynamic\\VarHolder.h",
+   "line": 1946,
+   "name": "convert",
+   "kind": "func",
+   "code": [
+    "}",
+    "void convert(UInt16& val) const override",
+    "{",
+    "val = _val;",
+    "}"
+   ]
+  },
+  {
+   "id": 28,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\Dynamic\\VarHolder.h",
+   "line": 4357,
+   "name": "isArray",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool isArray() const override",
+    "{",
+    "return false;",
+    "}"
+   ]
+  },
+  {
+   "id": 29,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\FIFOBuffer.h",
+   "line": 126,
+   "name": "resize",
+   "kind": "func",
+   "code": [
+    "BasicFIFOBuffer& operator=(const BasicFIFOBuffer&) = delete;",
+    "void resize(std::size_t newSize, bool preserveContent = true)",
+    "{",
+    "Mutex::ScopedLock lock(_mutex);",
+    "if (preserveContent && (newSize < _used))",
+    "throw InvalidAccessException(\"Can not resize FIFO without data loss.\");",
+    "std::size_t usedBefore = _used;",
+    "_buffer.resize(newSize, preserveContent);",
+    "if (!preserveContent) _used = 0;",
+    "if (_notify) notify(usedBefore);",
+    "}"
+   ]
+  },
+  {
+   "id": 30,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\MemoryStream.h",
+   "line": 153,
+   "name": "sync",
+   "kind": "func",
+   "code": [
+    "}",
+    "int sync() override",
+    "{",
+    "return 0;",
+    "}"
+   ]
+  },
+  {
+   "id": 31,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\NamedTuple.h",
+   "line": 2954,
+   "name": "getName",
+   "kind": "func",
+   "code": [
+    "}",
+    "[[nodiscard]] const std::string& getName(std::size_t index)",
+    "{",
+    "if (index >= _pNames->size())",
+    "throw InvalidArgumentException(format(\"Invalid index: %z\", index));",
+    "return (*_pNames)[index];",
+    "}"
+   ]
+  },
+  {
+   "id": 32,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\NamedTuple.h",
+   "line": 4284,
+   "name": "NamedTuple",
+   "kind": "func",
+   "code": [
+    "}",
+    "NamedTuple(const NameVecPtr& rNames)",
+    "{",
+    "if (rNames->size() != TupleType::length)",
+    "throw InvalidArgumentException(\"Wrong names vector length.\");",
+    "_pNames = rNames;",
+    "}"
+   ]
+  },
+  {
+   "id": 33,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\SHA2Engine.h",
+   "line": 115,
+   "name": "SHA2Engine384",
+   "kind": "func",
+   "code": [
+    "};",
+    "SHA2Engine384(): Poco::SHA2Engine(Poco::SHA2Engine::ALGORITHM::SHA_384)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 34,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\Debugger.cpp",
+   "line": 104,
+   "name": "Debugger::enter",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Debugger::enter(const std::string& msg)",
+    "{",
+    "#if defined(_DEBUG)",
+    "message(msg);",
+    "enter();",
+    "#endif",
+    "}"
+   ]
+  },
+  {
+   "id": 35,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\File.cpp",
+   "line": 283,
+   "name": "File::setLastModified",
+   "kind": "func",
+   "code": [
+    "}",
+    "File& File::setLastModified(const Timestamp& ts)",
+    "{",
+    "setLastModifiedImpl(ts);",
+    "return *this;",
+    "}"
+   ]
+  },
+  {
+   "id": 36,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\File_UNIX.cpp",
+   "line": 416,
+   "name": "FileImpl::getSizeImpl",
+   "kind": "func",
+   "code": [
+    "}",
+    "FileImpl::FileSizeImpl FileImpl::getSizeImpl() const",
+    "{",
+    "poco_assert (!_path.empty());",
+    "struct stat st;",
+    "if (::stat(_path.c_str(), &st) == 0)",
+    "return st.st_size;",
+    "else",
+    "handleLastErrorImpl(_path);",
+    "return 0;",
+    "}"
+   ]
+  },
+  {
+   "id": 37,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\InflatingStream.cpp",
+   "line": 308,
+   "name": "InflatingStreamBuf::sync",
+   "kind": "func",
+   "code": [
+    "}",
+    "int InflatingStreamBuf::sync()",
+    "{",
+    "int n = BufferedStreamBuf::sync();",
+    "if (!n && _pOstr) _pOstr->flush();",
+    "return n;",
+    "}"
+   ]
+  },
+  {
+   "id": 38,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\RegularExpression.cpp",
+   "line": 359,
+   "name": "RegularExpression::compileOptions",
+   "kind": "func",
+   "code": [
+    "}",
+    "int RegularExpression::compileOptions(int options)",
+    "{",
+    "int pcreOptions = 0;",
+    "if (options & RE_CASELESS)",
+    "pcreOptions |= PCRE2_CASELESS;",
+    "if (options & RE_MULTILINE)",
+    "pcreOptions |= PCRE2_MULTILINE;",
+    "if (options & RE_DOTALL)",
+    "pcreOptions |= PCRE2_DOTALL;",
+    "if (options & RE_EXTENDED)",
+    "pcreOptions |= PCRE2_EXTENDED;",
+    "if (options & RE_ANCHORED)",
+    "pcreOptions |= PCRE2_ANCHORED;",
+    "if (options & RE_DOLLAR_ENDONLY)"
+   ]
+  },
+  {
+   "id": 39,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\LoggingRegistryTest.cpp",
+   "line": 111,
+   "name": "LoggingRegistryTest::testUnregister",
+   "kind": "func",
+   "code": [
+    "}",
+    "void LoggingRegistryTest::testUnregister()",
+    "{",
+    "LoggingRegistry& reg = LoggingRegistry::defaultRegistry();",
+    "reg.clear();",
+    "Channel::Ptr pC1 = new ConsoleChannel();",
+    "Channel::Ptr pC2 = new ConsoleChannel();",
+    "AutoPtr<Formatter> pF1 = new PatternFormatter(\"\");",
+    "AutoPtr<Formatter> pF2 = new PatternFormatter(\"\");",
+    "reg.registerChannel(\"c1\", pC1);",
+    "reg.registerChannel(\"c2\", pC2);",
+    "reg.registerFormatter(\"f1\", pF1);",
+    "reg.registerFormatter(\"f2\", pF2);"
+   ]
+  },
+  {
+   "id": 40,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\MutexTest.cpp",
+   "line": 115,
+   "name": "MutexTest::~MutexTest",
+   "kind": "func",
+   "code": [
+    "}",
+    "MutexTest::~MutexTest()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 41,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\NotificationCenterTest.cpp",
+   "line": 38,
+   "name": "TestNotification",
+   "kind": "func",
+   "code": [
+    "{",
+    "public:",
+    "TestNotification()",
+    "{}"
+   ]
+  },
+  {
+   "id": 42,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\TextIteratorTest.cpp",
+   "line": 232,
+   "name": "TextIteratorTest::testSwap",
+   "kind": "func",
+   "code": [
+    "}",
+    "void TextIteratorTest::testSwap()",
+    "{",
+    "Latin1Encoding encoding;",
+    "std::string text(\"x\");",
+    "TextIterator it1(text, encoding);",
+    "TextIterator it2(text, encoding);",
+    "TextIterator end(text);",
+    "assertTrue (it1 == it2);",
+    "it2.swap(end);",
+    "assertTrue (it1 != it2);",
+    "it2.swap(end);",
+    "assertTrue (it1 == it2);",
+    "}"
+   ]
+  },
+  {
+   "id": 43,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\TimestampTest.cpp",
+   "line": 89,
+   "name": "TimestampTest::tearDown",
+   "kind": "func",
+   "code": [
+    "}",
+    "void TimestampTest::tearDown()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 44,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\TuplesTest.cpp",
+   "line": 258,
+   "name": "TuplesTest::testTuple9",
+   "kind": "func",
+   "code": [
+    "}",
+    "void TuplesTest::testTuple9()",
+    "{",
+    "Tuple<std::string, int, bool, float, char, long, double, short, std::string> aTuple;",
+    "assertTrue (aTuple.length == 9);",
+    "Tuple<std::string, int, bool, float, char, long, double, short, std::string>",
+    "aTuple2(\"1\", 1, true, 3.14f, 'c', 999, 33.14, 32700, \"2\");",
+    "assertTrue (aTuple != aTuple2);",
+    "aTuple = aTuple2;",
+    "assertTrue (aTuple == aTuple2);",
+    "aTuple2.get<1>()++;",
+    "assertTrue (aTuple < aTuple2);",
+    "}"
+   ]
+  },
+  {
+   "id": 45,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\ZLibTest.cpp",
+   "line": 178,
+   "name": "ZLibTest::testGzip3",
+   "kind": "func",
+   "code": [
+    "}",
+    "void ZLibTest::testGzip3()",
+    "{",
+    "std::stringstream buffer;",
+    "DeflatingOutputStream deflater1(buffer, DeflatingStreamBuf::STREAM_GZIP);",
+    "deflater1 << \"abcdefabcdefabcdefabcdefabcdefabcdef\" << std::endl;",
+    "deflater1 << \"abcdefabcdefabcdefabcdefabcdefabcdef\" << std::endl;",
+    "deflater1.close();",
+    "DeflatingOutputStream deflater2(buffer, DeflatingStreamBuf::STREAM_GZIP);",
+    "deflater2 << \"bcdefabcdefabcdefabcdefabcdefabcdefa\" << std::endl;",
+    "deflater2 << \"bcdefabcdefabcdefabcdefabcdefabcdefa\" << std::endl;",
+    "deflater2.close();",
+    "InflatingInputStream inflater(buffer, InflatingStreamBuf::STREAM_GZIP);",
+    "std::string data;",
+    "    ... (25 line body)"
+   ]
+  },
+  {
+   "id": 46,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Geo\\src\\Angle.cpp",
+   "line": 103,
+   "name": "Angle::normalizedLatitude",
+   "kind": "func",
+   "code": [
+    "}",
+    "Angle Angle::normalizedLatitude() const",
+    "{",
+    "return fromDegrees(normalizedDegreesLatitude(_degrees));",
+    "}"
+   ]
+  },
+  {
+   "id": 47,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\JSON\\src\\ParserImpl.cpp",
+   "line": 133,
+   "name": "ParserImpl::parseImpl",
+   "kind": "func",
+   "code": [
+    "}",
+    "Dynamic::Var ParserImpl::parseImpl(std::istream& json)",
+    "{",
+    "if (_allowComments || !_allowNullByte)",
+    "{",
+    "std::string str;",
+    "Poco::StreamCopier::copyToString(json, str);",
+    "if (_allowComments)",
+    "{",
+    "stripComments(str);",
+    "}",
+    "handle(str);",
+    "}",
+    "else",
+    "    ... (17 line body)"
+   ]
+  },
+  {
+   "id": 48,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\JWT\\src\\Token.cpp",
+   "line": 70,
+   "name": "Token::Token",
+   "kind": "func",
+   "code": [
+    "}",
+    "Token::Token(const std::string& header, const std::string& payload, const std::string& signature)",
+    "{",
+    "assign(header, payload, signature);",
+    "}"
+   ]
+  },
+  {
+   "id": 49,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\JWT\\testsuite\\src\\SignerTest.cpp",
+   "line": 678,
+   "name": "SignerTest::suite",
+   "kind": "func",
+   "code": [
+    "}",
+    "CppUnit::Test* SignerTest::suite()",
+    "{",
+    "CppUnit::TestSuite* pSuite = new CppUnit::TestSuite(\"SignerTest\");",
+    "CppUnit_addTest(pSuite, SignerTest, testSignHS256);",
+    "CppUnit_addTest(pSuite, SignerTest, testSignHS384);",
+    "CppUnit_addTest(pSuite, SignerTest, testSignHS512);",
+    "CppUnit_addTest(pSuite, SignerTest, testVerifyHS256);",
+    "CppUnit_addTest(pSuite, SignerTest, testVerifyHS384);",
+    "CppUnit_addTest(pSuite, SignerTest, testVerifyHS512);",
+    "CppUnit_addTest(pSuite, SignerTest, testVerifyFailSignature);",
+    "CppUnit_addTest(pSuite, SignerTest, testVerifyFailKey);",
+    "CppUnit_addTest(pSuite, SignerTest, testSignRS256);",
+    "CppUnit_addTest(pSuite, SignerTest, testSignRS384);",
+    "CppUnit_addTest(pSuite, SignerTest, testSignRS512);"
+   ]
+  },
+  {
+   "id": 50,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\MongoDB\\include\\Poco\\MongoDB\\Message.h",
+   "line": 64,
+   "name": "Message::messageLength",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline void Message::messageLength(Poco::Int32 length)",
+    "{",
+    "poco_assert(length > 0);",
+    "_header.setMessageLength(length);",
+    "}"
+   ]
+  },
+  {
+   "id": 51,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\MongoDB\\src\\OpMsgMessage.cpp",
+   "line": 132,
+   "name": "OpMsgMessage::OpMsgMessage",
+   "kind": "func",
+   "code": [
+    "}",
+    "OpMsgMessage::OpMsgMessage() :",
+    "Message(MessageHeader::OP_MSG)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 52,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\MongoDB\\src\\ReplicaSet.cpp",
+   "line": 483,
+   "name": "ReplicaSet::createConnection",
+   "kind": "func",
+   "code": [
+    "}",
+    "Connection::Ptr ReplicaSet::createConnection(const Net::SocketAddress& address)",
+    "{",
+    "Connection::SocketFactory* factory = nullptr;",
+    "unsigned int connectTimeoutSec = 0;",
+    "unsigned int socketTimeoutSec = 0;",
+    "{",
+    "std::lock_guard<std::mutex> lock(_mutex);",
+    "factory = _config.socketFactory;",
+    "connectTimeoutSec = _config.connectTimeoutSeconds;",
+    "socketTimeoutSec = _config.socketTimeoutSeconds;",
+    "}",
+    "Connection::Ptr conn = new Connection();"
+   ]
+  },
+  {
+   "id": 53,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_OpenSSL\\src\\SecureRemoteSyslogChannel.cpp",
+   "line": 110,
+   "name": "SecureRemoteSyslogChannel::defaultPort",
+   "kind": "func",
+   "code": [
+    "}",
+    "Poco::UInt16 SecureRemoteSyslogChannel::defaultPort() const",
+    "{",
+    "return SYSLOG_TLS_PORT;",
+    "}"
+   ]
+  },
+  {
+   "id": 54,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_OpenSSL\\testsuite\\src\\HTTPSClientSessionTest.cpp",
+   "line": 83,
+   "name": "TestRequestHandlerFactory",
+   "kind": "type",
+   "code": [
+    "};",
+    "class TestRequestHandlerFactory: public HTTPRequestHandlerFactory",
+    "{",
+    "public:",
+    "TestRequestHandlerFactory()",
+    "{",
+    "}",
+    "HTTPRequestHandler* createRequestHandler(const HTTPServerRequest& request)",
+    "{",
+    "return new TestRequestHandler();",
+    "}",
+    "};"
+   ]
+  },
+  {
+   "id": 55,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_Win\\src\\RejectCertificateHandler.cpp",
+   "line": 27,
+   "name": "RejectCertificateHandler::~RejectCertificateHandler",
+   "kind": "func",
+   "code": [
+    "}",
+    "RejectCertificateHandler::~RejectCertificateHandler()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 56,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\include\\Poco\\Net\\SocketReactor.h",
+   "line": 509,
+   "name": "ScopedSocketReactor::reactor",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline SocketReactor& ScopedSocketReactor::reactor()",
+    "{",
+    "return *_pReactor;",
+    "}"
+   ]
+  },
+  {
+   "id": 57,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\DialogSocket.cpp",
+   "line": 219,
+   "name": "DialogSocket::synch",
+   "kind": "func",
+   "code": [
+    "}",
+    "void DialogSocket::synch()",
+    "{",
+    "sendUrgent(TELNET_DM);",
+    "}"
+   ]
+  },
+  {
+   "id": 58,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\HTTPClientSessionPool.cpp",
+   "line": 216,
+   "name": "HTTPClientSessionPool::removeExpired",
+   "kind": "func",
+   "code": [
+    "}",
+    "void HTTPClientSessionPool::removeExpired(const Poco::Timestamp& now, SessionList& expired)",
+    "{",
+    "if (now < _nextSweep) return;",
+    "_nextSweep = now + SWEEP_INTERVAL;",
+    "for (auto it = _idleSessions.begin(); it != _idleSessions.end();)",
+    "{",
+    "removeExpired(it->second, now, expired);",
+    "if (it->second.empty())",
+    "it = _idleSessions.erase(it);",
+    "else",
+    "++it;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 59,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\MailMessage.cpp",
+   "line": 535,
+   "name": "MailMessage::write",
+   "kind": "func",
+   "code": [
+    "}",
+    "void MailMessage::write(std::ostream& ostr) const",
+    "{",
+    "MessageHeader header(*this);",
+    "header.erase(HEADER_BCC);",
+    "if (_recipientsChanged) setRecipientHeaders(header);",
+    "checkFields(header, true);",
+    "encodeFields(header);",
+    "if (isMultipart())",
+    "{",
+    "writeMultipart(header, ostr);",
+    "}",
+    "else",
+    "{"
+   ]
+  },
+  {
+   "id": 60,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\NetworkInterface.cpp",
+   "line": 486,
+   "name": "NetworkInterfaceImpl::setFlags",
+   "kind": "func",
+   "code": [
+    "}",
+    "#else",
+    "void NetworkInterfaceImpl::setFlags(short flags)",
+    "{",
+    "#ifdef POCO_OS_FAMILY_UNIX",
+    "_broadcast = ((flags & IFF_BROADCAST) != 0);",
+    "_loopback = ((flags & IFF_LOOPBACK) != 0);",
+    "_multicast = ((flags & IFF_MULTICAST) != 0);",
+    "_pointToPoint = ((flags & IFF_POINTOPOINT) != 0);",
+    "_running = ((flags & IFF_RUNNING) != 0);",
+    "_up = ((flags & IFF_UP) != 0);",
+    "#endif",
+    "}"
+   ]
+  },
+  {
+   "id": 61,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\RemoteSyslogListener.cpp",
+   "line": 1088,
+   "name": "RemoteSyslogListener::waitForQueueRoom",
+   "kind": "func",
+   "code": [
+    "}",
+    "void RemoteSyslogListener::waitForQueueRoom()",
+    "{",
+    "while (!_closing && _queueBound > 0 && _queue.size() >= _queueBound)",
+    "{",
+    "_queueRoom.tryWait(100);",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 62,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\WebSocketImpl.cpp",
+   "line": 752,
+   "name": "WebSocketImpl::setSendTimeout",
+   "kind": "func",
+   "code": [
+    "}",
+    "void WebSocketImpl::setSendTimeout(const Poco::Timespan& timeout)",
+    "{",
+    "_pStreamSocketImpl->setSendTimeout(timeout);",
+    "}"
+   ]
+  },
+  {
+   "id": 63,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\testsuite\\src\\FTPClientSessionTest.cpp",
+   "line": 474,
+   "name": "FTPClientSessionTest::testCommandWithCRLF",
+   "kind": "func",
+   "code": [
+    "}",
+    "void FTPClientSessionTest::testCommandWithCRLF()",
+    "{",
+    "DialogServer server;",
+    "server.addResponse(\"220 localhost FTP ready\");",
+    "FTPClientSession session(\"127.0.0.1\", server.port());",
+    "session.setTimeout(Poco::Timespan(5, 0));",
+    "login(server, session);",
+    "server.addResponse(\"250 CWD OK\");",
+    "try",
+    "{",
+    "session.setWorkingDirectory(\"pub\\r\\nDELE f\");",
+    "fail(\"CR LF in path - must throw\");",
+    "}",
+    "catch (InvalidArgumentException&)"
+   ]
+  },
+  {
+   "id": 64,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\testsuite\\src\\HTTPClientSessionTest.cpp",
+   "line": 734,
+   "name": "HTTPClientSessionTest::testProxyRequestPrefix",
+   "kind": "func",
+   "code": [
+    "}",
+    "void HTTPClientSessionTest::testProxyRequestPrefix()",
+    "{",
+    "HTTPTestServer srv;",
+    "HTTPClientSession s1(\"www.somehost.com\", 80);",
+    "s1.setProxy(\"127.0.0.1\", srv.port());",
+    "HTTPRequest request1(HTTPRequest::HTTP_GET, \"/large\");",
+    "s1.sendRequest(request1);",
+    "HTTPResponse response1;",
+    "std::istream& rs1 = s1.receiveResponse(response1);",
+    "std::ostringstream ostr1;",
+    "StreamCopier::copyStream(rs1, ostr1);",
+    "std::string r1 = srv.lastRequest();",
+    "assertTrue (r1.find(\"GET http://www.somehost.com/large\") != std::string::npos);"
+   ]
+  },
+  {
+   "id": 65,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\testsuite\\src\\SocketReactorTest.cpp",
+   "line": 630,
+   "name": "SocketReactorTest::testSocketConnectorFail",
+   "kind": "func",
+   "code": [
+    "}",
+    "void SocketReactorTest::testSocketConnectorFail()",
+    "{",
+    "SocketReactor reactor;",
+    "reactor.setTimeout(Poco::Timespan(3, 0));",
+    "SocketAddress sa(\"192.0.2.1\", 12345);",
+    "FailConnector connector(sa, reactor);",
+    "assertTrue (!connector.failed());",
+    "assertTrue (!connector.shutdown());",
+    "reactor.run();",
+    "assertTrue (connector.failed());",
+    "assertTrue (connector.shutdown());",
+    "}"
+   ]
+  },
+  {
+   "id": 66,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\testsuite\\src\\SyslogTest.cpp",
+   "line": 307,
+   "name": "hostName",
+   "kind": "func",
+   "code": [
+    "}",
+    "const std::string& hostName() const",
+    "{",
+    "return _hostName;",
+    "}"
+   ]
+  },
+  {
+   "id": 67,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\PDF\\src\\Page.cpp",
+   "line": 48,
+   "name": "Page::Page",
+   "kind": "func",
+   "code": [
+    "static_assert(static_cast<int>(Page::TextAlignment::TEXT_ALIGN_JUSTIFY) == HPDF_TALIGN_JUSTIFY, \"Text alignment value mismatch\");",
+    "Page::Page(Document* pDocument, const HPDF_Page& page, Size pageSize, Orientation orientation)",
+    ": _pDocument(pDocument)",
+    ", _page(page)",
+    ", _size(pageSize)",
+    ", _orientation(orientation)",
+    ", _pCurrentFont(nullptr)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 68,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\PageCompiler\\src\\CodeWriter.cpp",
+   "line": 335,
+   "name": "CodeWriter::writeForm",
+   "kind": "func",
+   "code": [
+    "}",
+    "void CodeWriter::writeForm(std::ostream& ostr)",
+    "{",
+    "if (_page.getBool(\"page.form\", true))",
+    "{",
+    "std::string partHandler(_page.get(\"page.formPartHandler\", \"\"));",
+    "if (!partHandler.empty())",
+    "{",
+    "ostr << \"\\t\" << partHandler << \" cpspPartHandler(*this);\\n\";",
+    "}",
+    "ostr << \"\\tPoco::Net::HTMLForm form(request, request.stream()\";",
+    "if (!partHandler.empty())",
+    "{",
+    "ostr << \", cpspPartHandler\";",
+    "    ... (15 line body)"
+   ]
+  },
+  {
+   "id": 69,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\PageCompiler\\src\\PageReader.cpp",
+   "line": 292,
+   "name": "PageReader::nextToken",
+   "kind": "func",
+   "code": [
+    "}",
+    "void PageReader::nextToken(std::istream& istr, std::string& token)",
+    "{",
+    "token.clear();",
+    "int ch = istr.get();",
+    "if (ch != -1)",
+    "{",
+    "if (ch == '<' && istr.peek() == '%')",
+    "{",
+    "token += \"<%\";",
+    "istr.get();",
+    "ch = istr.peek();",
+    "switch (ch)",
+    "{",
+    "    ... (45 line body)"
+   ]
+  },
+  {
+   "id": 70,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\PocoDoc\\src\\DocWriter.cpp",
+   "line": 681,
+   "name": "DocWriter::writeHeader",
+   "kind": "func",
+   "code": [
+    "}",
+    "void DocWriter::writeHeader(std::ostream& ostr, const std::string& title, const std::string& extraScript, int options)",
+    "{",
+    "Application& app = Application::instance();",
+    "std::string company(app.config().getString(\"PocoDoc.company\", \"Applied Informatics\"));",
+    "std::string charset(app.config().getString(\"PocoDoc.charset\", \"utf-8\"));",
+    "DateTime now;",
+    "ostr << \"<!DOCTYPE html>\" << std::endl;",
+    "ostr << \"<html>\" << std::endl;",
+    "ostr << \"<head>\" << std::endl;",
+    "ostr << \"<title>\" << htmlize(title) << \"</title>\" << std::endl;",
+    "ostr << \"<meta http-equiv=\\\"content-type\\\" content=\\\"text/html; charset=\" << charset << \"\\\"/>\" << std::endl;",
+    "ostr << \"<meta name=\\\"author\\\" content=\\\"\" << htmlize(company) << \"\\\"/>\" << std::endl;",
+    "ostr << \"<meta name=\\\"generator\\\" content=\\\"\" << app.config().getString(\"PocoDoc.generator\", \"PocoDoc\") << \"\\\"/>\" << std::endl;",
+    "    ... (33 line body)"
+   ]
+  },
+  {
+   "id": 71,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Redis\\src\\Error.cpp",
+   "line": 24,
+   "name": "Error::Error",
+   "kind": "func",
+   "code": [
+    "namespace Poco::Redis {",
+    "Error::Error()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 72,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\HTTP\\testsuite\\src\\RemotingTest.cpp",
+   "line": 60,
+   "name": "HTTPAuthRequestHandlerFactory",
+   "kind": "type",
+   "code": [
+    "};",
+    "class HTTPAuthRequestHandlerFactory: public Poco::Net::HTTPRequestHandlerFactory",
+    "{",
+    "public:",
+    "HTTPAuthRequestHandlerFactory(Poco::RemotingNG::HTTP::Listener& listener):",
+    "_listener(listener)",
+    "{",
+    "}",
+    "Poco::Net::HTTPRequestHandler* createRequestHandler(const Poco::Net::HTTPServerRequest& request) override",
+    "{",
+    "if (request.hasCredentials())",
+    "{",
+    "Poco::Net::HTTPBasicCredentials creds(request);",
+    "if (creds.getUsername() == \"user\" && creds.getPassword() == \"s3cr3t\")",
+    "{"
+   ]
+  },
+  {
+   "id": 73,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\JSONRPC\\src\\Listener.cpp",
+   "line": 41,
+   "name": "Listener::Listener",
+   "kind": "func",
+   "code": [
+    "}",
+    "Listener::Listener(const std::string& endPoint, Poco::Net::HTTPServerParams::Ptr pParams):",
+    "Poco::RemotingNG::Listener(endPoint),",
+    "_secure(false),",
+    "_enableChunkedTransferEncoding(true),",
+    "_enableCompression(true),",
+    "_enableCORS(false)",
+    "{",
+    "Poco::Net::SocketAddress addr(endPoint);",
+    "Poco::Net::ServerSocket socket(addr);",
+    "_pHTTPServer = new Poco::Net::HTTPServer(new JSONRPCRequestHandlerFactory(*this), socket, pParams);",
+    "}"
+   ]
+  },
+  {
+   "id": 74,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\REST\\src\\JSONDeserializer.cpp",
+   "line": 478,
+   "name": "JSONDeserializer::resetImpl",
+   "kind": "func",
+   "code": [
+    "}",
+    "void JSONDeserializer::resetImpl()",
+    "{",
+    "_objectStack.clear();",
+    "_indexStack.clear();",
+    "_objectDepth = 0;",
+    "}"
+   ]
+  },
+  {
+   "id": 75,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\REST\\testsuite\\src\\PathDeserializerTest.cpp",
+   "line": 103,
+   "name": "PathDeserializerTest::testAlternationMultiple",
+   "kind": "func",
+   "code": [
+    "}",
+    "void PathDeserializerTest::testAlternationMultiple()",
+    "{",
+    "Poco::Net::HTTPRequest request(Poco::Net::HTTPRequest::HTTP_GET, \"/devs/sql/query/1234\");",
+    "PathDeserializer deserializer(\"/devs/sql/{endpoint:(query|databases|config)}/{id}\", request);",
+    "std::string endpoint;",
+    "bool ok = deserializer.deserialize(\"endpoint\", true, endpoint);",
+    "assert (ok);",
+    "assert (endpoint == \"query\");",
+    "int id;",
+    "ok = deserializer.deserialize(\"id\", true, id);",
+    "assert (ok);",
+    "assert (id == 1234);"
+   ]
+  },
+  {
+   "id": 76,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\RemoteGen\\src\\DeserializerGenerator.cpp",
+   "line": 212,
+   "name": "DeserializerGenerator::deserializeCodeGen",
+   "kind": "func",
+   "code": [
+    "}",
+    "void DeserializerGenerator::deserializeCodeGen(const Poco::CppParser::Function* /*pFunc*/, const Poco::CppParser::Struct* /*pStruct*/, CodeGenerator& gen, void*",
+    "{",
+    "if (addParam == nullptr)",
+    "return;",
+    "AbstractGenerator* pAGen = reinterpret_cast<AbstractGenerator*>(addParam);",
+    "DeserializerGenerator* pDeser = dynamic_cast<DeserializerGenerator*>(pAGen);",
+    "if (pDeser == nullptr)",
+    "return;",
+    "const Poco::CppParser::Struct* pDataType = pDeser->_pStructIn; // returns the data type for which pStruct was generated",
+    "poco_assert(pDataType);",
+    "gen.writeMethodImplementation(\"using namespace std::string_literals;\\n\");"
+   ]
+  },
+  {
+   "id": 77,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\RemoteGen\\src\\GenUtility.cpp",
+   "line": 494,
+   "name": "GenUtility::parentsHaveEvents",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool GenUtility::parentsHaveEvents(const Poco::CppParser::Struct* pStruct)",
+    "{",
+    "if (!pStruct)",
+    "return false;",
+    "Poco::CppParser::Struct::BaseIterator itB = pStruct->baseBegin();",
+    "Poco::CppParser::Struct::BaseIterator itBEnd = pStruct->baseEnd();",
+    "for (; itB != itBEnd; ++itB)",
+    "{",
+    "if (itB->pClass != nullptr && Poco::CodeGeneration::Utility::hasAnyRemoteProperty(itB->pClass))",
+    "{",
+    "if (GenUtility::hasEvents(itB->pClass))",
+    "return true;",
+    "}"
+   ]
+  },
+  {
+   "id": 78,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\RemoteGen\\src\\WSDLGenerator.h",
+   "line": 168,
+   "name": "WSDLGenerator::newClassName",
+   "kind": "func",
+   "code": [
+    "};",
+    "inline std::string WSDLGenerator::newClassName(const Poco::CppParser::Struct* pStruct)",
+    "{",
+    "return pStruct->name();",
+    "}"
+   ]
+  },
+  {
+   "id": 79,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\SOAP\\src\\Deserializer.cpp",
+   "line": 540,
+   "name": "Deserializer::deserialize",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool Deserializer::deserialize(const std::string& name, bool isMandatory, bool& val)",
+    "{",
+    "bool ret = false;",
+    "const std::string& strVal = getData(name, isMandatory, ret);",
+    "if (ret)",
+    "{",
+    "if (strVal == Serializer::VAL_FALSE || strVal == \"0\")",
+    "val = false;",
+    "else if (strVal == Serializer::VAL_TRUE || strVal == \"1\")",
+    "val = true;",
+    "else",
+    "{",
+    "reset();",
+    "throw Poco::RemotingNG::DeserializerException(\"Illegal bool value \", strVal);"
+   ]
+  },
+  {
+   "id": 80,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\include\\Poco\\RemotingNG\\TCP\\Frame.h",
+   "line": 274,
+   "name": "Frame::getPayloadSize",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline Poco::UInt16 Frame::getPayloadSize() const",
+    "{",
+    "return Poco::ByteOrder::fromNetwork(*reinterpret_cast<const Poco::UInt16*>(_buffer.begin() + FRAME_OFFSET_SIZE));",
+    "}"
+   ]
+  },
+  {
+   "id": 81,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\src\\ChannelStream.cpp",
+   "line": 116,
+   "name": "ChannelStreamBuf::writeToDevice",
+   "kind": "func",
+   "code": [
+    "}",
+    "std::streamsize ChannelStreamBuf::writeToDevice(const char* buffer, std::streamsize length)",
+    "{",
+    "poco_assert (length <= _pFrame->maxPayloadSize());",
+    "std::memcpy(_pFrame->payloadBegin(), buffer, static_cast<std::size_t>(length));",
+    "_pFrame->setPayloadSize(static_cast<Poco::UInt16>(length));",
+    "_pConnection->sendFrame(_pFrame);",
+    "_pFrame->updateFlags(_pFrame->flags() | Frame::FRAME_FLAG_CONT);",
+    "return static_cast<std::streamsize>(length);",
+    "}"
+   ]
+  },
+  {
+   "id": 82,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\testsuite\\src\\RemotingTest.cpp",
+   "line": 2019,
+   "name": "RemotingTest::testEventUnsubscribeNoThread",
+   "kind": "func",
+   "code": [
+    "}",
+    "void RemotingTest::testEventUnsubscribeNoThread()",
+    "{",
+    "Poco::RemotingNG::TCP::Listener::Ptr pEventListener = new Poco::RemotingNG::TCP::Listener;",
+    "TesterServerHelper::enableEvents(_objectURI, \"tcp\");",
+    "ITester::Ptr pTester = createProxy(_objectURI);",
+    "Poco::AutoPtr<TesterProxy> pProxy = pTester.cast<TesterProxy>();",
+    "pProxy->remoting__enableEvents(pEventListener);",
+    "pTester->testEvent += Poco::delegate(this, &RemotingTest::onEventHeld);"
+   ]
+  },
+  {
+   "id": 83,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\testsuite\\src\\TesterSkeleton.cpp",
+   "line": 1413,
+   "name": "invoke",
+   "kind": "func",
+   "code": [
+    "{",
+    "public:",
+    "void invoke(Poco::RemotingNG::ServerTransport& remoting__trans, Poco::RemotingNG::Deserializer& remoting__deser, Poco::RemotingNG::RemoteObject::Ptr remoting__p",
+    "{",
+    "using namespace std::string_literals;",
+    "static const std::string REMOTING__NAMES[] = {\"testStruct42\"s,\"s1\"s};",
+    "bool remoting__requestSucceeded = false;",
+    "try",
+    "{",
+    "Struct4 s1;",
+    "remoting__deser.pushProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, TesterSkeleton::DEFAULT_NS);",
+    "remoting__deser.deserializeMessageBegin(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "Poco::RemotingNG::TypeDeserializer<Struct4>::deserialize(REMOTING__NAMES[1], true, remoting__deser, s1);",
+    "remoting__deser.deserializeMessageEnd(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "    ... (31 line body)"
+   ]
+  },
+  {
+   "id": 84,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\include\\Poco\\RemotingNG\\EventFilter.h",
+   "line": 362,
+   "name": "HysteresisFilter",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename T>",
+    "class HysteresisFilter: public EventFilter<T>",
+    "{",
+    "enum State",
+    "{",
+    "STATE_INITIAL, /// initial state, before current value is known",
+    "STATE_ON,      /// i.e. temperature below lower threshold, turn heating on",
+    "STATE_OFF      /// i.e. temperature above upper threshold, turn heating off",
+    "};",
+    "public:",
+    "HysteresisFilter(const T& lowerThreshold, const T& upperThreshold):",
+    "_lowerThreshold(lowerThreshold),",
+    "_upperThreshold(upperThreshold),",
+    "    ... (72 line body)"
+   ]
+  },
+  {
+   "id": 85,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\testsuite\\src\\RemotingTest.cpp",
+   "line": 260,
+   "name": "beginRequest",
+   "kind": "func",
+   "code": [
+    "}",
+    "Poco::RemotingNG::Serializer& beginRequest(const Poco::RemotingNG::Identifiable::ObjectId& /*oid*/, const Poco::RemotingNG::Identifiable::TypeId& /*tid*/, const",
+    "{",
+    "_pRequestStream = new std::stringstream;",
+    "_serializer.setup(*_pRequestStream);",
+    "return _serializer;",
+    "}"
+   ]
+  },
+  {
+   "id": 86,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\testsuite\\src\\Tester.h",
+   "line": 127,
+   "name": "Struct6",
+   "kind": "type",
+   "code": [
+    "};",
+    "struct Struct6",
+    "{",
+    "Poco::Array<int, 4> arr;",
+    "};"
+   ]
+  },
+  {
+   "id": 87,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\testsuite\\src\\TesterSkeleton.cpp",
+   "line": 938,
+   "name": "TesterTestPocoOptionalMethodHandler",
+   "kind": "type",
+   "code": [
+    "};",
+    "class TesterTestPocoOptionalMethodHandler final: public Poco::RemotingNG::MethodHandler",
+    "{",
+    "public:",
+    "void invoke(Poco::RemotingNG::ServerTransport& remoting__trans, Poco::RemotingNG::Deserializer& remoting__deser, Poco::RemotingNG::RemoteObject::Ptr remoting__p",
+    "{",
+    "using namespace std::string_literals;",
+    "static const std::string REMOTING__NAMES[] = {\"testPocoOptional\"s,\"value\"s};",
+    "bool remoting__requestSucceeded = false;",
+    "try",
+    "{",
+    "Poco::Optional<std::string> value;",
+    "remoting__deser.pushProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, TesterSkeleton::DEFAULT_NS);",
+    "remoting__deser.deserializeMessageBegin(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "Poco::RemotingNG::TypeDeserializer<Poco::Optional<std::string>>::deserialize(REMOTING__NAMES[1], true, remoting__deser, value);"
+   ]
+  },
+  {
+   "id": 88,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\SSH\\testsuite\\src\\SSHTest.cpp",
+   "line": 1003,
+   "name": "SSHTest::testClientConnect",
+   "kind": "func",
+   "code": [
+    "}",
+    "void SSHTest::testClientConnect()",
+    "{",
+    "SSHServerConfig cfg = makeTestConfig(_testDir);",
+    "SSHServer server(cfg, [](ssh_session s, const SSHServerConfig& c, SSHServer& srv) -> SSHSession*",
+    "{",
+    "return new EchoSession(s, c, srv);",
+    "});",
+    "server.start();",
+    "const Poco::UInt16 port = server.port();",
+    "{",
+    "SSHClient client;",
+    "setClassicalKex(client.session());",
+    "client.connect(\"127.0.0.1\", port);"
+   ]
+  },
+  {
+   "id": 89,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Util\\src\\Timer.cpp",
+   "line": 328,
+   "name": "Timer::scheduleAtFixedRate",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Timer::scheduleAtFixedRate(TimerTask::Ptr pTask, Poco::Clock clock, long interval)",
+    "{",
+    "validateTask(pTask);",
+    "_queue.enqueueNotification(new FixedRateTaskNotification(_queue, pTask, interval, clock), clock);",
+    "}"
+   ]
+  },
+  {
+   "id": 90,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Util\\src\\XMLConfiguration.cpp",
+   "line": 132,
+   "name": "XMLConfiguration::load",
+   "kind": "func",
+   "code": [
+    "}",
+    "void XMLConfiguration::load(const Node* pNode)",
+    "{",
+    "poco_check_ptr (pNode);",
+    "if (pNode->nodeType() == Node::DOCUMENT_NODE)",
+    "{",
+    "load(static_cast<const Document*>(pNode));",
+    "}",
+    "else",
+    "{",
+    "AbstractConfiguration::ScopedLock lock(*this);",
+    "_pDocument = Poco::XML::AutoPtr<Document>(pNode->ownerDocument(), true);",
+    "_pRoot     = Poco::XML::AutoPtr<Node>(const_cast<Node*>(pNode), true);",
+    "}"
+   ]
+  },
+  {
+   "id": 91,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Util\\src\\XMLConfiguration.cpp",
+   "line": 301,
+   "name": "XMLConfiguration::findNode",
+   "kind": "func",
+   "code": [
+    "}",
+    "const XMLConfiguration::Node* XMLConfiguration::findNode(const std::string& key) const",
+    "{",
+    "auto it = key.begin();",
+    "auto* const pRoot = const_cast<Node*>(_pRoot.get());",
+    "return findNode(it, key.end(), pRoot);",
+    "}"
+   ]
+  },
+  {
+   "id": 92,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\include\\Poco\\XML\\Content.h",
+   "line": 50,
+   "name": "value",
+   "kind": "func",
+   "code": [
+    "}",
+    "[[nodiscard]] operator value() const",
+    "{",
+    "return _v;",
+    "}"
+   ]
+  },
+  {
+   "id": 93,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\include\\Poco\\XML\\XMLStreamParser.h",
+   "line": 501,
+   "name": "XMLStreamParser::nextExpect",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline void XMLStreamParser::nextExpect(EventType e, const QName& qn)",
+    "{",
+    "nextExpect(e, qn.namespaceURI(), qn.localName());",
+    "}"
+   ]
+  },
+  {
+   "id": 94,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\include\\Poco\\XML\\XMLStreamParser.h",
+   "line": 566,
+   "name": "XMLStreamParser::element",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename T>",
+    "inline T XMLStreamParser::element(const QName& qn)",
+    "{",
+    "return ValueTraits < T > ::parse(element(qn), *this);",
+    "}"
+   ]
+  },
+  {
+   "id": 95,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\include\\Poco\\XML\\XMLString.h",
+   "line": 69,
+   "name": "fromXMLString",
+   "kind": "func",
+   "code": [
+    "using XMLString = std::string;",
+    "[[nodiscard]] inline const std::string& fromXMLString(const XMLString& str)",
+    "{",
+    "return str;",
+    "}"
+   ]
+  },
+  {
+   "id": 96,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\src\\ParserEngine.cpp",
+   "line": 42,
+   "name": "ContextLocator",
+   "kind": "type",
+   "code": [
+    "namespace Poco::XML {",
+    "class ContextLocator: public Locator",
+    "{",
+    "public:",
+    "ContextLocator(XML_Parser parser, const XMLString& publicId, const XMLString& systemId):",
+    "_parser(parser),",
+    "_publicId(publicId),",
+    "_systemId(systemId)",
+    "{",
+    "}",
+    "~ContextLocator()",
+    "{",
+    "}",
+    "XMLString getPublicId() const"
+   ]
+  },
+  {
+   "id": 97,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\src\\XMLString.cpp",
+   "line": 30,
+   "name": "fromXMLString",
+   "kind": "func",
+   "code": [
+    "namespace Poco::XML {",
+    "#if defined(XML_UNICODE_WCHAR_T)",
+    "std::string fromXMLString(const XMLString& str)",
+    "{",
+    "std::string result;",
+    "result.reserve(str.size());",
+    "for (auto xc: str)",
+    "{",
+    "char c;",
+    "wctomb(&c, xc);",
+    "result += c;",
+    "}",
+    "return result;",
+    "}"
+   ]
+  },
+  {
+   "id": 98,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XSD\\CodeGen\\src\\CppGen.cpp",
+   "line": 204,
+   "name": "CppGen::visit",
+   "kind": "func",
+   "code": [
+    "}",
+    "void CppGen::visit(const Poco::XSD::Types::Documentation& /*doc*/)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 99,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XSD\\CodeGen\\src\\CppGen.cpp",
+   "line": 1485,
+   "name": "CppGen::classInfo",
+   "kind": "func",
+   "code": [
+    "}",
+    "ClassInfo& CppGen::classInfo(const std::string& ns, const std::string& name)",
+    "{",
+    "CppGen::Classes& classes = schema(ns);",
+    "auto it = classes.find(name);",
+    "if (it == classes.end())",
+    "throw Poco::NotFoundException(\"Class\", ns + \"::\" + name);",
+    "return it->second;",
+    "}"
+   ]
+  },
+  {
+   "id": 100,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Zip\\testsuite\\src\\ZipTest.cpp",
+   "line": 490,
+   "name": "ZipTest::testCrcAndSizeAfterDataWithArchive",
+   "kind": "func",
+   "code": [
+    "}",
+    "void ZipTest::testCrcAndSizeAfterDataWithArchive()",
+    "{",
+    "std::string testFile = getTestFile(\"data\", \"data.zip\");",
+    "Poco::FileInputStream inp(testFile);",
+    "assertTrue (inp.good());",
+    "Poco::Zip::ZipArchive zip(inp);",
+    "inp.clear();",
+    "inp.seekg(0);",
+    "Poco::Zip::ZipArchive::FileHeaders::const_iterator it = zip.headerBegin();",
+    "for ( ; it!=zip.headerEnd(); ++it)",
+    "{",
+    "Poco::Zip::ZipInputStream zipis(inp,it->second);",
+    "Poco::Path path(it->second.getFileName());",
+    "    ... (18 line body)"
+   ]
+  },
+  {
+   "id": 101,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http2.cpp",
+   "line": 83,
+   "name": "HuffmanDecodeNode",
+   "kind": "type",
+   "code": [
+    "};",
+    "struct HuffmanDecodeNode {",
+    "int16_t m_next[2]; // child indices, -1 = none",
+    "uint8_t m_value;",
+    "bool m_is_leaf;",
+    "};"
+   ]
+  },
+  {
+   "id": 102,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http2.cpp",
+   "line": 341,
+   "name": "HPACK::addToDynamicTable",
+   "kind": "func",
+   "code": [
+    "}",
+    "void HPACK::addToDynamicTable(const std::string& name, const std::string& value) {",
+    "uint32_t entry_size = static_cast<uint32_t>(name.size() + value.size() + 32);",
+    "evictToFit(entry_size);",
+    "if (entry_size > m_max_table_size) {",
+    "return;",
+    "}",
+    "m_dynamic_table.insert(m_dynamic_table.begin(), HeaderEntry{name, value});",
+    "m_dynamic_table_size += entry_size;",
+    "}"
+   ]
+  },
+  {
+   "id": 103,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http2.hpp",
+   "line": 17,
+   "name": "FrameType",
+   "kind": "type",
+   "code": [
+    "namespace http2 {",
+    "enum class FrameType : uint8_t {",
+    "DATA = 0,",
+    "HEADERS = 1,",
+    "PRIORITY = 2,",
+    "RST_STREAM = 3,",
+    "SETTINGS = 4,",
+    "PUSH_PROMISE = 5,",
+    "PING = 6,",
+    "GOAWAY = 7,",
+    "WINDOW_UPDATE = 8,",
+    "CONTINUATION = 9",
+    "};"
+   ]
+  },
+  {
+   "id": 104,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http2.hpp",
+   "line": 112,
+   "name": "maxTableSize",
+   "kind": "func",
+   "code": [
+    "void setMaxTableSize(uint32_t size);",
+    "uint32_t maxTableSize() const { return m_max_table_size; }"
+   ]
+  },
+  {
+   "id": 105,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http3.cpp",
+   "line": 505,
+   "name": "QPACK::findTableEntry",
+   "kind": "func",
+   "code": [
+    "}",
+    "int32_t QPACK::findTableEntry(const std::string& name,",
+    "const std::string& value) const {",
+    "for (int32_t i = 0; i < 61; ++i) {",
+    "if (name == kQPACKStaticTable[i].p_name &&",
+    "kQPACKStaticTable[i].m_has_value && value == kQPACKStaticTable[i].p_value) {",
+    "return i + 1;",
+    "}",
+    "}",
+    "for (size_t i = 0; i < m_dynamic_table.size(); ++i) {",
+    "if (name == m_dynamic_table[i].m_name &&",
+    "value == m_dynamic_table[i].m_value) {",
+    "return static_cast<int32_t>(62 + i);",
+    "}",
+    "    ... (14 line body)"
+   ]
+  },
+  {
+   "id": 106,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http3.cpp",
+   "line": 814,
+   "name": "Connection::feedStream",
+   "kind": "func",
+   "code": [
+    "}",
+    "int32_t Connection::feedStream(",
+    "uint64_t stream_id,",
+    "const uint8_t* p_data, size_t size, bool fin,",
+    "std::function<void(uint64_t, const FrameHeader&, const uint8_t*)> on_frame,",
+    "std::function<void(ErrorCode)> on_error) {",
+    "if (size == 0) {",
+    "if (fin && on_frame) {",
+    "FrameHeader hdr{static_cast<FrameType>(0), 0};",
+    "on_frame(stream_id, hdr, nullptr);",
+    "}"
+   ]
+  },
+  {
+   "id": 107,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http3.cpp",
+   "line": 880,
+   "name": "Connection::processFrames",
+   "kind": "func",
+   "code": [
+    "}",
+    "int32_t Connection::processFrames(",
+    "uint64_t stream_id,",
+    "const uint8_t* p_data, size_t size, bool fin,",
+    "std::function<void(uint64_t, const FrameHeader&, const uint8_t*)> on_frame,",
+    "std::function<void(ErrorCode)> on_error) {",
+    "FrameReader reader;",
+    "size_t pos = 0;",
+    "while (pos < size) {",
+    "FrameHeader hdr;",
+    "const uint8_t* p_payload = nullptr;",
+    "int32_t res = reader.readFrame(p_data + pos, size - pos,",
+    "hdr, p_payload);",
+    "if (res < 0) {",
+    "    ... (36 line body)"
+   ]
+  },
+  {
+   "id": 108,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http3.hpp",
+   "line": 125,
+   "name": "FrameWriter",
+   "kind": "type",
+   "code": [
+    "};",
+    "class FrameWriter {",
+    "public:",
+    "FrameWriter() = default;",
+    "void beginFrame(FrameType type);",
+    "void writePayload(const uint8_t* p_data, size_t size);",
+    "std::vector<uint8_t> endFrame();"
+   ]
+  },
+  {
+   "id": 109,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http3.hpp",
+   "line": 271,
+   "name": "initialized",
+   "kind": "func",
+   "code": [
+    "std::vector<uint8_t> buildGoaway(uint64_t last_stream_id);",
+    "bool initialized() const { return m_initialized; }"
+   ]
+  },
+  {
+   "id": 110,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http_parser.hpp",
+   "line": 45,
+   "name": "isComplete",
+   "kind": "func",
+   "code": [
+    "int32_t execute(const char* p_data, size_t len);",
+    "bool isComplete() const { return m_state == ParseState::ST_COMPLETE; }"
+   ]
+  },
+  {
+   "id": 111,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http_parser.hpp",
+   "line": 54,
+   "name": "result",
+   "kind": "func",
+   "code": [
+    "const std::string& errorMessage() const { return m_error_msg; }",
+    "const Request& result() const { return m_request; }"
+   ]
+  },
+  {
+   "id": 112,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\libs\\http\\http_parser.hpp",
+   "line": 246,
+   "name": "buildChunkEnd",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline std::string buildChunkEnd() {",
+    "return std::string(\"0\\r\\n\\r\\n\", 5);",
+    "}"
+   ]
+  },
+  {
+   "id": 113,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\main.cpp",
+   "line": 231,
+   "name": "eSyntheticModule",
+   "kind": "func",
+   "code": [
+    "auto module = v8::Module::CreateSyntheticModule(",
+    "p_isolate,",
+    "v8::String::NewFromUtf8Literal(p_isolate, \"node:path\"),",
+    "v8::MemorySpan<const v8::Local<v8::String>>(export_names.data(), export_names.size()),",
+    "[](v8::Local<v8::Context> context, v8::Local<v8::Module> module) -> v8::MaybeLocal<v8::Value> {",
+    "v8::Isolate* p_isolate = v8::Isolate::GetCurrent();",
+    "v8::Local<v8::ObjectTemplate> path_template = zane::module::Path::createTemplate(p_isolate);",
+    "v8::Local<v8::Object> path_obj = path_template->NewInstance(context).ToLocalChecked();",
+    "module",
+    "->SetSyntheticModuleExport(",
+    "p_isolate, v8::String::NewFromUtf8Literal(p_isolate, \"default\"), path_obj)",
+    ".Check();",
+    "v8::Local<v8::Array> prop_names = path_obj->GetPropertyNames(context).ToLocalChecked();",
+    "for (uint32_t i = 0; i < prop_names->Length(); ++i) {",
+    "    ... (15 line body)"
+   ]
+  },
+  {
+   "id": 114,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\main.cpp",
+   "line": 327,
+   "name": "eSyntheticModule",
+   "kind": "func",
+   "code": [
+    "auto module = v8::Module::CreateSyntheticModule(",
+    "p_isolate,",
+    "v8::String::NewFromUtf8Literal(p_isolate, \"node:util\"),",
+    "v8::MemorySpan<const v8::Local<v8::String>>(export_names.data(), export_names.size()),",
+    "[](v8::Local<v8::Context> context, v8::Local<v8::Module> module) -> v8::MaybeLocal<v8::Value> {",
+    "v8::Isolate* p_isolate = v8::Isolate::GetCurrent();",
+    "v8::Local<v8::ObjectTemplate> util_template = zane::module::Util::createTemplate(p_isolate);",
+    "v8::Local<v8::Object> util_obj = util_template->NewInstance(context).ToLocalChecked();",
+    "module",
+    "->SetSyntheticModuleExport(",
+    "p_isolate, v8::String::NewFromUtf8Literal(p_isolate, \"default\"), util_obj)",
+    ".Check();",
+    "v8::Local<v8::Array> prop_names = util_obj->GetPropertyNames(context).ToLocalChecked();",
+    "for (uint32_t i = 0; i < prop_names->Length(); ++i) {",
+    "    ... (15 line body)"
+   ]
+  },
+  {
+   "id": 115,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\main.cpp",
+   "line": 397,
+   "name": "eSyntheticModule",
+   "kind": "func",
+   "code": [
+    "auto module = v8::Module::CreateSyntheticModule(",
+    "p_isolate,",
+    "v8::String::NewFromUtf8Literal(p_isolate, \"node:events\"),",
+    "v8::MemorySpan<const v8::Local<v8::String>>(export_names.data(), export_names.size()),",
+    "[](v8::Local<v8::Context> context, v8::Local<v8::Module> module) -> v8::MaybeLocal<v8::Value> {",
+    "v8::Isolate* p_isolate = v8::Isolate::GetCurrent();",
+    "v8::Local<v8::ObjectTemplate> events_template = zane::module::Events::createTemplate(p_isolate);",
+    "v8::Local<v8::Object> events_obj = events_template->NewInstance(context).ToLocalChecked();",
+    "v8::Local<v8::Value> default_val = events_obj->Get(context, v8::String::NewFromUtf8Literal(p_isolate, \"default\")).ToLocalChecked();",
+    "module->SetSyntheticModuleExport(p_isolate, v8::String::NewFromUtf8Literal(p_isolate, \"default\"), default_val).Check();",
+    "v8::Local<v8::Array> prop_names = events_obj->GetPropertyNames(context).ToLocalChecked();",
+    "for (uint32_t i = 0; i < prop_names->Length(); ++i) {",
+    "v8::Local<v8::String> name = prop_names->Get(context, i).ToLocalChecked().As<v8::String>();",
+    "if (name->StrictEquals(v8::String::NewFromUtf8Literal(p_isolate, \"default\"))) continue;",
+    "    ... (18 line body)"
+   ]
+  },
+  {
+   "id": 116,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\builtin\\main_thread_dispatch.cpp",
+   "line": 17,
+   "name": "queueMutex",
+   "kind": "func",
+   "code": [
+    "using Thunk = std::function<void(v8::Isolate*, v8::Local<v8::Context>)>;",
+    "std::mutex& queueMutex() {",
+    "static std::mutex s_mutex;",
+    "return s_mutex;",
+    "}"
+   ]
+  },
+  {
+   "id": 117,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\builtin\\server\\request.cpp",
+   "line": 204,
+   "name": "Request::jsonMethod",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Request::jsonMethod(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "Request* p_req = unwrap(args.This());",
+    "if (!p_req) return;",
+    "args.GetReturnValue().Set(p_req->json(args.GetIsolate(), args.GetIsolate()->GetCurrentContext()));",
+    "}"
+   ]
+  },
+  {
+   "id": 118,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\builtin\\server\\request.hpp",
+   "line": 20,
+   "name": "url",
+   "kind": "func",
+   "code": [
+    "auto method() const -> const std::string& { return m_method; }",
+    "auto url() const -> const std::string& { return m_path; }"
+   ]
+  },
+  {
+   "id": 119,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\builtin\\server\\response.cpp",
+   "line": 31,
+   "name": "m_send_cb",
+   "kind": "func",
+   "code": [
+    "WriteHeadCallback write_head_cb,",
+    "WriteChunkCallback write_chunk_cb,",
+    "EndChunkedCallback end_chunked_cb)",
+    ": m_send_cb(std::move(send_cb)),",
+    "m_write_head_cb(std::move(write_head_cb)),",
+    "m_write_chunk_cb(std::move(write_chunk_cb)),",
+    "m_end_chunked_cb(std::move(end_chunked_cb)) {}"
+   ]
+  },
+  {
+   "id": 120,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\builtin\\server\\response.cpp",
+   "line": 230,
+   "name": "Response::wrap",
+   "kind": "func",
+   "code": [
+    "}",
+    "v8::Local<v8::Object> Response::wrap(v8::Isolate* p_isolate, v8::Local<v8::Context> context) {",
+    "v8::EscapableHandleScope handle_scope(p_isolate);",
+    "v8::Local<v8::ObjectTemplate> tpl = createTemplate(p_isolate);",
+    "v8::Local<v8::Object> obj = tpl->NewInstance(context).ToLocalChecked();",
+    "obj->SetInternalField(0, v8::External::New(p_isolate, this));"
+   ]
+  },
+  {
+   "id": 121,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\builtin\\server\\response_queue.hpp",
+   "line": 30,
+   "name": "closing",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool closing() const { return m_closing; }"
+   ]
+  },
+  {
+   "id": 122,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\builtin\\server\\server.cpp",
+   "line": 321,
+   "name": "Server::stop",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Server::stop(std::function<void()> on_stop) {",
+    "if (!m_running) return;",
+    "m_on_stop = std::move(on_stop);",
+    "if (up_tcp_server) {",
+    "trantor::EventLoop* p_loop = up_tcp_server->getLoop();",
+    "if (p_loop) {",
+    "p_loop->runInLoop([this, p_loop]() {",
+    "up_tcp_server->stop();",
+    "p_loop->quit();",
+    "});",
+    "}"
+   ]
+  },
+  {
+   "id": 123,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\buffer\\buffer.cpp",
+   "line": 306,
+   "name": "Buffer::allocUnsafe",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Buffer::allocUnsafe(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "alloc(args);",
+    "}"
+   ]
+  },
+  {
+   "id": 124,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\buffer\\buffer.cpp",
+   "line": 790,
+   "name": "Buffer::byteLength",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Buffer::byteLength(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "if (args.Length() < 1) {",
+    "args.GetReturnValue().Set(v8::Integer::New(p_isolate, 0));",
+    "return;",
+    "}",
+    "if (args[0]->IsString()) {",
+    "std::string enc = \"utf8\";",
+    "if (args.Length() > 1 && args[1]->IsString()) {",
+    "v8::String::Utf8Value e(p_isolate, args[1]);",
+    "enc = *e;",
+    "}",
+    "if (enc == \"hex\") {",
+    "v8::String::Utf8Value str(p_isolate, args[0]);"
+   ]
+  },
+  {
+   "id": 125,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\buffer\\buffer.cpp",
+   "line": 983,
+   "name": "Buffer::includes",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Buffer::includes(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "indexOf(args);",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Value> idx_val = args.GetReturnValue().Get();",
+    "int32_t idx = idx_val->Int32Value(p_isolate->GetCurrentContext()).FromMaybe(-1);",
+    "args.GetReturnValue().Set(v8::Boolean::New(p_isolate, idx >= 0));",
+    "}"
+   ]
+  },
+  {
+   "id": 126,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\buffer\\buffer.cpp",
+   "line": 1114,
+   "name": "Buffer::readUInt32BE",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Buffer::readUInt32BE(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "uint8_t* p_data = getBufData(args); size_t off = getOffset(args);",
+    "size_t len = args.This().As<v8::Uint8Array>()->ByteLength();",
+    "CHECK_OFFSET(off, 4, len);",
+    "uint32_t val = (static_cast<uint32_t>(p_data[off])<<24)|(static_cast<uint32_t>(p_data[off+1])<<16)|(static_cast<uint32_t>(p_data[off+2])<<8)|p_data[off+3];",
+    "args.GetReturnValue().Set(v8::Integer::NewFromUnsigned(args.GetIsolate(), val));",
+    "}"
+   ]
+  },
+  {
+   "id": 127,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\buffer\\buffer.cpp",
+   "line": 1121,
+   "name": "Buffer::readUInt32LE",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Buffer::readUInt32LE(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "uint8_t* p_data = getBufData(args); size_t off = getOffset(args);",
+    "size_t len = args.This().As<v8::Uint8Array>()->ByteLength();",
+    "CHECK_OFFSET(off, 4, len);",
+    "uint32_t val = (static_cast<uint32_t>(p_data[off+3])<<24)|(static_cast<uint32_t>(p_data[off+2])<<16)|(static_cast<uint32_t>(p_data[off+1])<<8)|p_data[off];",
+    "args.GetReturnValue().Set(v8::Integer::NewFromUnsigned(args.GetIsolate(), val));",
+    "}"
+   ]
+  },
+  {
+   "id": 128,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\buffer\\buffer.cpp",
+   "line": 1266,
+   "name": "Buffer::writeUInt32LE",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Buffer::writeUInt32LE(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "if (args.Length() < 1) return;",
+    "GET_WRITE_OFFSET(args, 4);",
+    "uint32_t val = args[0]->Uint32Value(args.GetIsolate()->GetCurrentContext()).FromMaybe(0);",
+    "p_w[off]=static_cast<uint8_t>(val); p_w[off+1]=static_cast<uint8_t>(val>>8);",
+    "p_w[off+2]=static_cast<uint8_t>(val>>16); p_w[off+3]=static_cast<uint8_t>(val>>24);",
+    "args.GetReturnValue().Set(v8::Integer::New(args.GetIsolate(), static_cast<int32_t>(off + 4)));",
+    "}"
+   ]
+  },
+  {
+   "id": 129,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\buffer\\buffer.cpp",
+   "line": 1314,
+   "name": "Buffer::writeDoubleLE",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Buffer::writeDoubleLE(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "if (args.Length() < 1) return;",
+    "GET_WRITE_OFFSET(args, 8);",
+    "double val = args[0]->NumberValue(args.GetIsolate()->GetCurrentContext()).FromMaybe(0.0);",
+    "memcpy(p_w + off, &val, 8);",
+    "args.GetReturnValue().Set(v8::Integer::New(args.GetIsolate(), static_cast<int32_t>(off + 8)));",
+    "}"
+   ]
+  },
+  {
+   "id": 130,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\buffer\\buffer.cpp",
+   "line": 1400,
+   "name": "Buffer::readUIntLE",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Buffer::readUIntLE(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "if (args.Length() < 2) { p_isolate->ThrowException(v8::Exception::RangeError(v8::String::NewFromUtf8Literal(p_isolate, \"Missing offset or byteLength\"))); return",
+    "size_t off = static_cast<size_t>(args[0]->IntegerValue(context).FromMaybe(0));",
+    "size_t byte_local_len = static_cast<size_t>(args[1]->IntegerValue(context).FromMaybe(0));",
+    "size_t buf_len = args.This().As<v8::Uint8Array>()->ByteLength();",
+    "CHECK_OFFSET(off, byte_local_len, buf_len);",
+    "uint8_t* p_data = getBufData(args);",
+    "uint64_t val = 0;",
+    "for (int32_t i = static_cast<int32_t>(byte_local_len) - 1; i >= 0; i--) val = (val << 8) | p_data[off + i];",
+    "args.GetReturnValue().Set(v8::Number::New(p_isolate, static_cast<double>(val)));",
+    "}"
+   ]
+  },
+  {
+   "id": 131,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\events\\events.cpp",
+   "line": 150,
+   "name": "ListenerTaskData",
+   "kind": "func",
+   "code": [
+    "std::vector<v8::Global<v8::Value>> m_argv;",
+    "ListenerTaskData(v8::Isolate* p_isolate, v8::Local<v8::Object> emitter, v8::Local<v8::Function> listener, const std::vector<v8::Local<v8::Value>>& argv)",
+    ": m_emitter(p_isolate, emitter), m_listener(p_isolate, listener) {",
+    "for (const auto& arg : argv) {",
+    "m_argv.emplace_back(p_isolate, arg);",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 132,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\events\\events.cpp",
+   "line": 224,
+   "name": "Events::createEventEmitterAsyncResourceTemplate",
+   "kind": "func",
+   "code": [
+    "}",
+    "v8::Local<v8::FunctionTemplate> Events::createEventEmitterAsyncResourceTemplate(v8::Isolate* p_isolate, v8::Local<v8::FunctionTemplate> ee_tmpl) {",
+    "v8::Local<v8::FunctionTemplate> tmpl = v8::FunctionTemplate::New(p_isolate, eeAsyncResourceConstructor);",
+    "tmpl->SetClassName(v8::String::NewFromUtf8Literal(p_isolate, \"EventEmitterAsyncResource\"));",
+    "tmpl->Inherit(ee_tmpl);",
+    "return tmpl;",
+    "}"
+   ]
+  },
+  {
+   "id": 133,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\events\\events.cpp",
+   "line": 467,
+   "name": "Events::eeEmit",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Events::eeEmit(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "if (args.Length() < 1) {",
+    "args.GetReturnValue().Set(false);",
+    "return;",
+    "}",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::Value> event_name = args[0];",
+    "v8::Local<v8::Value> events_val;",
+    "if (!self->Get(context, v8::String::NewFromUtf8Literal(p_isolate, \"_events\")).ToLocal(&events_val) || !events_val->IsObject()) {"
+   ]
+  },
+  {
+   "id": 134,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\events\\events.cpp",
+   "line": 1551,
+   "name": "Events::createEventTargetTemplate",
+   "kind": "func",
+   "code": [
+    "}",
+    "v8::Local<v8::FunctionTemplate> Events::createEventTargetTemplate(v8::Isolate* p_isolate) {",
+    "v8::Local<v8::FunctionTemplate> tmpl = v8::FunctionTemplate::New(p_isolate, [](const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "if (!args.IsConstructCall()) return;",
+    "args.This()->Set(args.GetIsolate()->GetCurrentContext(),",
+    "v8::String::NewFromUtf8Literal(args.GetIsolate(), \"_listeners\"),",
+    "v8::Object::New(args.GetIsolate())).Check();",
+    "});",
+    "tmpl->SetClassName(v8::String::NewFromUtf8Literal(p_isolate, \"EventTarget\"));",
+    "v8::Local<v8::ObjectTemplate> proto = tmpl->PrototypeTemplate();",
+    "proto->Set(v8::String::NewFromUtf8Literal(p_isolate, \"addEventListener\"), v8::FunctionTemplate::New(p_isolate, [](const v8::FunctionCallbackInfo<v8::Value>& arg",
+    "if (args.Length() < 2) return;",
+    "v8::Isolate* p_isolate = args.GetIsolate();"
+   ]
+  },
+  {
+   "id": 135,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\events\\events.cpp",
+   "line": 1962,
+   "name": "Events::getEventEmitterTemplate",
+   "kind": "func",
+   "code": [
+    "}",
+    "v8::Local<v8::FunctionTemplate> Events::getEventEmitterTemplate(v8::Isolate* p_isolate) {",
+    "if (m_ee_tmpl.IsEmpty()) {",
+    "m_ee_tmpl.Reset(p_isolate, createEventEmitterTemplate(p_isolate));",
+    "}",
+    "return m_ee_tmpl.Get(p_isolate);",
+    "}"
+   ]
+  },
+  {
+   "id": 136,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\os\\os.cpp",
+   "line": 26,
+   "name": "wstringToString",
+   "kind": "func",
+   "code": [
+    "namespace module {",
+    "#ifdef _WIN32",
+    "static std::string wstringToString(const std::wstring& wstr) {",
+    "if (wstr.empty())",
+    "return \"\";",
+    "int32_t size_needed = WideCharToMultiByte(CP_UTF8, 0, &wstr[0], static_cast<int32_t>(wstr.size()), nullptr, 0, nullptr, nullptr);",
+    "std::string str_to(size_needed, 0);",
+    "WideCharToMultiByte(CP_UTF8, 0, &wstr[0], static_cast<int32_t>(wstr.size()), &str_to[0], size_needed, nullptr, nullptr);",
+    "return str_to;",
+    "}"
+   ]
+  },
+  {
+   "id": 137,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\os\\os.cpp",
+   "line": 143,
+   "name": "OS::arch",
+   "kind": "func",
+   "code": [
+    "}",
+    "void OS::arch(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "SYSTEM_INFO sys_info;",
+    "GetSystemInfo(&sys_info);",
+    "const char* p_arch_str = \"unknown\";",
+    "switch (sys_info.wProcessorArchitecture) {",
+    "case PROCESSOR_ARCHITECTURE_AMD64:",
+    "p_arch_str = \"x64\";",
+    "break;",
+    "case PROCESSOR_ARCHITECTURE_ARM64:",
+    "p_arch_str = \"arm64\";",
+    "break;",
+    "case PROCESSOR_ARCHITECTURE_INTEL:"
+   ]
+  },
+  {
+   "id": 138,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\path\\path.cpp",
+   "line": 91,
+   "name": "Path::createTemplate",
+   "kind": "func",
+   "code": [
+    "} // namespace",
+    "v8::Local<v8::ObjectTemplate> Path::createTemplate(v8::Isolate* p_isolate) {",
+    "v8::Local<v8::ObjectTemplate> tmpl = v8::ObjectTemplate::New(p_isolate);",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"resolve\"), v8::FunctionTemplate::New(p_isolate, resolve));",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"join\"), v8::FunctionTemplate::New(p_isolate, join));",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"normalize\"), v8::FunctionTemplate::New(p_isolate, normalize));",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"isAbsolute\"),",
+    "v8::FunctionTemplate::New(p_isolate, isAbsolute));",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"relative\"), v8::FunctionTemplate::New(p_isolate, relative));",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"dirname\"), v8::FunctionTemplate::New(p_isolate, dirname));",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"basename\"), v8::FunctionTemplate::New(p_isolate, basename));",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"extname\"), v8::FunctionTemplate::New(p_isolate, extname));",
+    "tmpl->Set(v8::String::NewFromUtf8Literal(p_isolate, \"parse\"), v8::FunctionTemplate::New(p_isolate, parse));"
+   ]
+  },
+  {
+   "id": 139,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\path\\path.cpp",
+   "line": 657,
+   "name": "Path::normalizeWin32",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Path::normalizeWin32(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "normalize(args);",
+    "}"
+   ]
+  },
+  {
+   "id": 140,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\path\\path.cpp",
+   "line": 678,
+   "name": "Path::formatWin32",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Path::formatWin32(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "format(args);",
+    "}"
+   ]
+  },
+  {
+   "id": 141,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\process\\process.cpp",
+   "line": 75,
+   "name": "Process::createObject",
+   "kind": "func",
+   "code": [
+    "}",
+    "v8::Local<v8::Object> Process::createObject(v8::Isolate* p_isolate, v8::Local<v8::Context> context) {",
+    "v8::Local<v8::ObjectTemplate> tmpl = createTemplate(p_isolate);",
+    "v8::Local<v8::Object> obj = tmpl->NewInstance(context).ToLocalChecked();",
+    "obj->SetNativeDataProperty(context,",
+    "v8::String::NewFromUtf8Literal(p_isolate, \"title\"),",
+    "getTitle,",
+    "setTitle).Check();",
+    "obj->Set(context, v8::String::NewFromUtf8Literal(p_isolate, \"env\"), createEnvObject(p_isolate, context)).Check();"
+   ]
+  },
+  {
+   "id": 142,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\process\\process.cpp",
+   "line": 342,
+   "name": "Process::hrtimeBigInt",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Process::hrtimeBigInt(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "auto now = std::chrono::high_resolution_clock::now();",
+    "uint64_t nanos = std::chrono::duration_cast<std::chrono::nanoseconds>(now.time_since_epoch()).count();",
+    "args.GetReturnValue().Set(v8::BigInt::NewFromUnsigned(args.GetIsolate(), nanos));",
+    "}"
+   ]
+  },
+  {
+   "id": 143,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 75,
+   "name": "Stream::getDuplexTemplate",
+   "kind": "func",
+   "code": [
+    "}",
+    "v8::Local<v8::FunctionTemplate> Stream::getDuplexTemplate(v8::Isolate* p_isolate) {",
+    "if (m_duplex_tmpl.IsEmpty()) {",
+    "v8::Local<v8::FunctionTemplate> readable_tmpl = getReadableTemplate(p_isolate);",
+    "v8::Local<v8::FunctionTemplate> writable_tmpl = getWritableTemplate(p_isolate);",
+    "m_duplex_tmpl.Reset(p_isolate, createDuplexTemplate(p_isolate, readable_tmpl, writable_tmpl));",
+    "}",
+    "return m_duplex_tmpl.Get(p_isolate);",
+    "}"
+   ]
+  },
+  {
+   "id": 144,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 469,
+   "name": "Stream::readableDestroy",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::readableDestroy(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::External> ext = self->GetInternalField(0).As<v8::External>();",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "p_internal->m_destroyed = true;",
+    "p_internal->m_closed = true;",
+    "if (args.Length() > 0 && !args[0]->IsUndefined() && !args[0]->IsNull()) {",
+    "p_internal->m_errored = true;",
+    "v8::Local<v8::Value> emit_val;"
+   ]
+  },
+  {
+   "id": 145,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 687,
+   "name": "Stream::writableDestroy",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::writableDestroy(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::External> ext = self->GetInternalField(0).As<v8::External>();",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "p_internal->m_destroyed = true;",
+    "p_internal->m_closed = true;",
+    "if (args.Length() > 0 && !args[0]->IsUndefined() && !args[0]->IsNull()) {",
+    "p_internal->m_errored = true;",
+    "v8::Local<v8::Value> emit_val;"
+   ]
+  },
+  {
+   "id": 146,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 1356,
+   "name": "Stream::getWritableEnded",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::getWritableEnded(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::External> ext = self->GetInternalField(0).As<v8::External>();",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "args.GetReturnValue().Set(p_internal->m_ended);",
+    "}"
+   ]
+  },
+  {
+   "id": 147,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 1659,
+   "name": "Stream::setDefaultHighWaterMark",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::setDefaultHighWaterMark(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "if (args.Length() < 1 || !args[0]->IsNumber()) {",
+    "p_isolate->ThrowException(v8::Exception::TypeError(",
+    "v8::String::NewFromUtf8Literal(p_isolate, \"value argument required and must be a number\")));",
+    "return;",
+    "}",
+    "uint32_t val = args[0]->Uint32Value(p_isolate->GetCurrentContext()).FromMaybe(16384);",
+    "bool object_mode = false;",
+    "if (args.Length() > 1) {",
+    "object_mode = args[1]->BooleanValue(p_isolate);",
+    "}",
+    "if (object_mode) {"
+   ]
+  },
+  {
+   "id": 148,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 1682,
+   "name": "Stream::isErrored",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::isErrored(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "if (args.Length() < 1 || !args[0]->IsObject()) {",
+    "args.GetReturnValue().Set(false);",
+    "return;",
+    "}",
+    "v8::Local<v8::Object> obj = args[0].As<v8::Object>();",
+    "if (obj->InternalFieldCount() > 0) {",
+    "v8::Local<v8::External> ext = obj->GetInternalField(0).As<v8::External>();",
+    "if (!ext.IsEmpty() && ext->Value()) {",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "args.GetReturnValue().Set(p_internal->m_errored);",
+    "return;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 149,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 1718,
+   "name": "Stream::isDisturbed",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::isDisturbed(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "if (args.Length() < 1 || !args[0]->IsObject()) {",
+    "args.GetReturnValue().Set(false);",
+    "return;",
+    "}",
+    "v8::Local<v8::Object> obj = args[0].As<v8::Object>();",
+    "if (obj->InternalFieldCount() > 0) {",
+    "v8::Local<v8::External> ext = obj->GetInternalField(0).As<v8::External>();",
+    "if (!ext.IsEmpty() && ext->Value()) {",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "args.GetReturnValue().Set(p_internal->m_flowing || p_internal->m_bytes_read > 0 || p_internal->m_ended || p_internal->m_closed);",
+    "return;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 150,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 1887,
+   "name": "Stream::getReadableDestroyed",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::getReadableDestroyed(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::External> ext = self->GetInternalField(0).As<v8::External>();",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "args.GetReturnValue().Set(p_internal->m_destroyed);",
+    "}"
+   ]
+  },
+  {
+   "id": 151,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 1894,
+   "name": "Stream::getReadableErrored",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::getReadableErrored(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::External> ext = self->GetInternalField(0).As<v8::External>();",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "args.GetReturnValue().Set(p_internal->m_errored ? v8::True(p_isolate) : v8::Null(p_isolate));",
+    "}"
+   ]
+  },
+  {
+   "id": 152,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 1902,
+   "name": "Stream::getWritableClosed",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::getWritableClosed(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::External> ext = self->GetInternalField(0).As<v8::External>();",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "args.GetReturnValue().Set(p_internal->m_closed);",
+    "}"
+   ]
+  },
+  {
+   "id": 153,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 2227,
+   "name": "Stream::readableToArray",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::readableToArray(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::Promise::Resolver> resolver;",
+    "if (!v8::Promise::Resolver::New(context).ToLocal(&resolver)) {",
+    "return;",
+    "}",
+    "v8::Local<v8::Object> state = v8::Object::New(p_isolate);",
+    "(void)state->Set(context, v8::String::NewFromUtf8Literal(p_isolate, \"chunks\"), v8::Array::New(p_isolate));"
+   ]
+  },
+  {
+   "id": 154,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 3004,
+   "name": "Stream::readableReduce",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::readableReduce(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "if (args.Length() < 1 || !args[0]->IsFunction()) {",
+    "p_isolate->ThrowException(v8::Exception::TypeError(",
+    "v8::String::NewFromUtf8Literal(p_isolate, \"Callback function required\")));",
+    "return;",
+    "}",
+    "v8::Local<v8::Function> fn = args[0].As<v8::Function>();",
+    "v8::Local<v8::Object> self = args.This();"
+   ]
+  },
+  {
+   "id": 155,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 3123,
+   "name": "Stream::getWritableAborted",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::getWritableAborted(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::External> ext = self->GetInternalField(0).As<v8::External>();",
+    "StreamInternal* p_internal = static_cast<StreamInternal*>(ext->Value());",
+    "args.GetReturnValue().Set(p_internal->m_aborted);",
+    "}"
+   ]
+  },
+  {
+   "id": 156,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 3507,
+   "name": "Stream::writableAsyncDispose",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::writableAsyncDispose(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::Promise::Resolver> resolver = v8::Promise::Resolver::New(context).ToLocalChecked();",
+    "v8::Local<v8::Value> end_fn_val;",
+    "if (self->Get(context, v8::String::NewFromUtf8Literal(p_isolate, \"end\")).ToLocal(&end_fn_val) && end_fn_val->IsFunction()) {",
+    "v8::Local<v8::Function> finish_cb = v8::Function::New(context, [](const v8::FunctionCallbackInfo<v8::Value>& cb_args) {",
+    "v8::Local<v8::Promise::Resolver> local_resolver = cb_args.Data().As<v8::Promise::Resolver>();",
+    "(void)local_resolver->Resolve(cb_args.GetIsolate()->GetCurrentContext(), v8::Undefined(cb_args.GetIsolate()));",
+    "}, resolver).ToLocalChecked();"
+   ]
+  },
+  {
+   "id": 157,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 3702,
+   "name": "Stream::webWritableStreamGetWriter",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::webWritableStreamGetWriter(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::Object> writer = v8::Object::New(p_isolate);",
+    "(void)writer->Set(context, v8::String::NewFromUtf8Literal(p_isolate, \"_stream\"), self);",
+    "auto write_fn = [](const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "v8::Local<v8::Object> writer = args.This();",
+    "v8::Local<v8::Value> stream_val;"
+   ]
+  },
+  {
+   "id": 158,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 3766,
+   "name": "Stream::createWebWritableStreamTemplate",
+   "kind": "func",
+   "code": [
+    "}",
+    "v8::Local<v8::FunctionTemplate> Stream::createWebWritableStreamTemplate(v8::Isolate* p_isolate) {",
+    "if (!m_web_writable_tmpl.IsEmpty()) {",
+    "return m_web_writable_tmpl.Get(p_isolate);",
+    "}",
+    "v8::Local<v8::FunctionTemplate> tmpl = v8::FunctionTemplate::New(p_isolate, webWritableStreamConstructor);",
+    "tmpl->SetClassName(v8::String::NewFromUtf8Literal(p_isolate, \"WritableStream\"));",
+    "v8::Local<v8::ObjectTemplate> proto = tmpl->PrototypeTemplate();",
+    "proto->Set(v8::String::NewFromUtf8Literal(p_isolate, \"getWriter\"), v8::FunctionTemplate::New(p_isolate, webWritableStreamGetWriter));",
+    "m_web_writable_tmpl.Reset(p_isolate, tmpl);",
+    "return tmpl;",
+    "}"
+   ]
+  },
+  {
+   "id": 159,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\stream\\stream.cpp",
+   "line": 3858,
+   "name": "Stream::readableToWeb",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Stream::readableToWeb(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::Object> options = v8::Object::New(p_isolate);",
+    "(void)options->Set(context, v8::String::NewFromUtf8Literal(p_isolate, \"_underlying\"), self);",
+    "v8::Local<v8::Function> web_rs_ctor = createWebReadableStreamTemplate(p_isolate)->GetFunction(context).ToLocalChecked();",
+    "v8::Local<v8::Value> web_rs_argv[] = { options };",
+    "v8::Local<v8::Object> web_rs;",
+    "if (web_rs_ctor->NewInstance(context, 1, web_rs_argv).ToLocal(&web_rs)) {",
+    "args.GetReturnValue().Set(web_rs);",
+    "}"
+   ]
+  },
+  {
+   "id": 160,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\util\\util.cpp",
+   "line": 447,
+   "name": "Util::shouldLogWithColors",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool Util::shouldLogWithColors(FILE* p_stream) {",
+    "static std::map<FILE*, bool> cache;",
+    "auto it = cache.find(p_stream);",
+    "if (it != cache.end())",
+    "return it->second;",
+    "bool result = true;",
+    "if (!isatty(fileno(p_stream)))",
+    "result = false;",
+    "else {",
+    "const char* p_no_color = getenv(\"NO_COLOR\");",
+    "if (p_no_color != nullptr && strlen(p_no_color) > 0)",
+    "result = false;",
+    "else {"
+   ]
+  },
+  {
+   "id": 161,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\util\\util.cpp",
+   "line": 503,
+   "name": "Util::isDataView",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Util::isDataView(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "args.GetReturnValue().Set(v8::Boolean::New(args.GetIsolate(), args.Length() > 0 && args[0]->IsDataView()));",
+    "}"
+   ]
+  },
+  {
+   "id": 162,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\util\\util.cpp",
+   "line": 543,
+   "name": "Util::isNativeError",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Util::isNativeError(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "args.GetReturnValue().Set(v8::Boolean::New(args.GetIsolate(), args.Length() > 0 && args[0]->IsNativeError()));",
+    "}"
+   ]
+  },
+  {
+   "id": 163,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\util\\util.cpp",
+   "line": 567,
+   "name": "Util::isStringObject",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Util::isStringObject(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "args.GetReturnValue().Set(v8::Boolean::New(args.GetIsolate(), args.Length() > 0 && args[0]->IsStringObject()));",
+    "}"
+   ]
+  },
+  {
+   "id": 164,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 315,
+   "name": "getInput",
+   "kind": "func",
+   "code": [
+    "}",
+    "static bool getInput(const v8::FunctionCallbackInfo<v8::Value>& args, uint8_t** p_data, size_t* length, std::vector<uint8_t>& storage) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "if (args.Length() < 1) {",
+    "p_isolate->ThrowException(v8::Exception::TypeError(",
+    "v8::String::NewFromUtf8Literal(p_isolate, \"Argument required\")));",
+    "return false;",
+    "}",
+    "if (args[0]->IsString()) {",
+    "v8::String::Utf8Value str(p_isolate, args[0]);",
+    "storage.assign(reinterpret_cast<uint8_t*>(*str), reinterpret_cast<uint8_t*>(*str) + str.length());",
+    "return true;"
+   ]
+  },
+  {
+   "id": 165,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 1159,
+   "name": "Zlib::gzip",
+   "kind": "func",
+   "code": [
+    "void Zlib::inflateRaw(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, -15, false, false, false, false); }",
+    "void Zlib::gzip(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, 15 + 16, true, false, false, false); }"
+   ]
+  },
+  {
+   "id": 166,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 1161,
+   "name": "Zlib::unzip",
+   "kind": "func",
+   "code": [
+    "void Zlib::gunzip(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, 15 + 16, false, false, false, false); }",
+    "void Zlib::unzip(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, 15 + 32, false, false, false, false); }"
+   ]
+  },
+  {
+   "id": 167,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 1167,
+   "name": "Zlib::gzipPromise",
+   "kind": "func",
+   "code": [
+    "void Zlib::inflateRawPromise(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, -15, false, true, false, false); }",
+    "void Zlib::gzipPromise(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, 15 + 16, true, true, false, false); }"
+   ]
+  },
+  {
+   "id": 168,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 1169,
+   "name": "Zlib::unzipPromise",
+   "kind": "func",
+   "code": [
+    "void Zlib::gunzipPromise(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, 15 + 16, false, true, false, false); }",
+    "void Zlib::unzipPromise(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, 15 + 32, false, true, false, false); }"
+   ]
+  },
+  {
+   "id": 169,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 1174,
+   "name": "Zlib::brotliDecompressPromise",
+   "kind": "func",
+   "code": [
+    "void Zlib::brotliCompressPromise(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, 0, true, true, true, false); }",
+    "void Zlib::brotliDecompressPromise(const v8::FunctionCallbackInfo<v8::Value>& args) { doZlibAsync(args, 0, false, true, true, false); }"
+   ]
+  },
+  {
+   "id": 170,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 1600,
+   "name": "streamClose",
+   "kind": "func",
+   "code": [
+    "}",
+    "static void streamClose(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::Data> internal_data = self->GetInternalField(0);",
+    "if (internal_data.IsEmpty() || !internal_data.As<v8::Value>()->IsExternal()) return;",
+    "ZlibStreamObject* p_obj = static_cast<ZlibStreamObject*>(internal_data.As<v8::External>()->Value());",
+    "if (p_obj->m_initialized) {",
+    "if (p_obj->m_is_deflate) {",
+    "deflateEnd(&p_obj->m_strm);",
+    "} else {",
+    "inflateEnd(&p_obj->m_strm);",
+    "}",
+    "p_obj->m_initialized = false;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 171,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 1632,
+   "name": "streamParams",
+   "kind": "func",
+   "code": [
+    "}",
+    "static void streamParams(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "v8::Isolate* p_isolate = args.GetIsolate();",
+    "v8::Local<v8::Context> context = p_isolate->GetCurrentContext();",
+    "v8::Local<v8::Object> self = args.This();",
+    "v8::Local<v8::Data> internal_data = self->GetInternalField(0);",
+    "if (internal_data.IsEmpty() || !internal_data.As<v8::Value>()->IsExternal()) return;",
+    "ZlibStreamObject* p_obj = static_cast<ZlibStreamObject*>(internal_data.As<v8::External>()->Value());",
+    "if (p_obj->m_initialized && p_obj->m_is_deflate) {",
+    "int32_t level = Z_DEFAULT_COMPRESSION;",
+    "int32_t strategy = Z_DEFAULT_STRATEGY;",
+    "if (args.Length() >= 1 && args[0]->IsNumber()) {",
+    "level = args[0]->Int32Value(context).FromMaybe(level);",
+    "}"
+   ]
+  },
+  {
+   "id": 172,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\task_queue.hpp",
+   "line": 40,
+   "name": "dequeue",
+   "kind": "func",
+   "code": [
+    "}",
+    "Task* dequeue() {",
+    "std::unique_lock<std::mutex> lock(m_mutex);",
+    "if (m_queue.empty())",
+    "return nullptr;",
+    "Task* p_task = m_queue.front();",
+    "m_queue.pop();",
+    "return p_task;",
+    "}"
+   ]
+  },
+  {
+   "id": 173,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\task_queue.hpp",
+   "line": 71,
+   "name": "notify",
+   "kind": "func",
+   "code": [
+    "}",
+    "void notify() {",
+    "std::unique_lock<std::mutex> lock(m_mutex);",
+    "m_notified = true;",
+    "m_condition.notify_one();",
+    "}"
+   ]
+  },
+  {
+   "id": 174,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 12,
+   "name": "temporal_rs_Duration_add",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_Duration_add() {",
+    "}"
+   ]
+  },
+  {
+   "id": 175,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 26,
+   "name": "temporal_rs_Duration_from_utf16",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_Duration_from_utf16() {",
+    "}"
+   ]
+  },
+  {
+   "id": 176,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 72,
+   "name": "temporal_rs_Instant_epoch_nanoseconds",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_Instant_epoch_nanoseconds() {",
+    "}"
+   ]
+  },
+  {
+   "id": 177,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 130,
+   "name": "temporal_rs_PlainDateTime_compare",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDateTime_compare() {",
+    "}"
+   ]
+  },
+  {
+   "id": 178,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 146,
+   "name": "temporal_rs_PlainDateTime_equals",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDateTime_equals() {",
+    "}"
+   ]
+  },
+  {
+   "id": 179,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 152,
+   "name": "temporal_rs_PlainDateTime_from_parsed",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDateTime_from_parsed() {",
+    "}"
+   ]
+  },
+  {
+   "id": 180,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 168,
+   "name": "temporal_rs_PlainDateTime_month_code",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDateTime_month_code() {",
+    "}"
+   ]
+  },
+  {
+   "id": 181,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 192,
+   "name": "temporal_rs_PlainDateTime_until",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDateTime_until() {",
+    "}"
+   ]
+  },
+  {
+   "id": 182,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 198,
+   "name": "temporal_rs_PlainDateTime_with_calendar",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDateTime_with_calendar() {",
+    "}"
+   ]
+  },
+  {
+   "id": 183,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 240,
+   "name": "temporal_rs_PlainDate_month",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDate_month() {",
+    "}"
+   ]
+  },
+  {
+   "id": 184,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 264,
+   "name": "temporal_rs_PlainDate_week_of_year",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDate_week_of_year() {",
+    "}"
+   ]
+  },
+  {
+   "id": 185,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 268,
+   "name": "temporal_rs_PlainDate_with_calendar",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainDate_with_calendar() {",
+    "}"
+   ]
+  },
+  {
+   "id": 186,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 280,
+   "name": "temporal_rs_PlainMonthDay_destroy",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainMonthDay_destroy() {",
+    "}"
+   ]
+  },
+  {
+   "id": 187,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 300,
+   "name": "temporal_rs_PlainTime_add",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainTime_add() {",
+    "}"
+   ]
+  },
+  {
+   "id": 188,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 304,
+   "name": "temporal_rs_PlainTime_compare",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainTime_compare() {",
+    "}"
+   ]
+  },
+  {
+   "id": 189,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 310,
+   "name": "temporal_rs_PlainTime_from_partial",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainTime_from_partial() {",
+    "}"
+   ]
+  },
+  {
+   "id": 190,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 312,
+   "name": "temporal_rs_PlainTime_from_utf16",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainTime_from_utf16() {",
+    "}"
+   ]
+  },
+  {
+   "id": 191,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 354,
+   "name": "temporal_rs_PlainYearMonth_destroy",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainYearMonth_destroy() {",
+    "}"
+   ]
+  },
+  {
+   "id": 192,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 374,
+   "name": "temporal_rs_PlainYearMonth_months_in_year",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainYearMonth_months_in_year() {",
+    "}"
+   ]
+  },
+  {
+   "id": 193,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 388,
+   "name": "temporal_rs_PlainYearMonth_with",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_PlainYearMonth_with() {",
+    "}"
+   ]
+  },
+  {
+   "id": 194,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 396,
+   "name": "temporal_rs_Provider_new_zoneinfo64",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_Provider_new_zoneinfo64() {",
+    "}"
+   ]
+  },
+  {
+   "id": 195,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 406,
+   "name": "temporal_rs_TimeZone_utc_with_provider",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_TimeZone_utc_with_provider() {",
+    "}"
+   ]
+  },
+  {
+   "id": 196,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 422,
+   "name": "temporal_rs_ZonedDateTime_day_of_year",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_ZonedDateTime_day_of_year() {",
+    "}"
+   ]
+  },
+  {
+   "id": 197,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 436,
+   "name": "temporal_rs_ZonedDateTime_equals_with_provider",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_ZonedDateTime_equals_with_provider() {",
+    "}"
+   ]
+  },
+  {
+   "id": 198,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 446,
+   "name": "temporal_rs_ZonedDateTime_get_time_zone_transition_with_provider",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_ZonedDateTime_get_time_zone_transition_with_provider() {",
+    "}"
+   ]
+  },
+  {
+   "id": 199,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\temporal_shims.cpp",
+   "line": 474,
+   "name": "temporal_rs_ZonedDateTime_second",
+   "kind": "func",
+   "code": [
+    "}",
+    "void temporal_rs_ZonedDateTime_second() {",
+    "}"
+   ]
+  },
+  {
+   "id": 200,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\thread_pool.hpp",
+   "line": 46,
+   "name": "ThreadPool",
+   "kind": "func",
+   "code": [
+    "}",
+    "private:",
+    "ThreadPool(size_t threads) : m_stop(false), m_active_tasks(0) {",
+    "for (size_t i = 0; i < threads; ++i)",
+    "m_workers.emplace_back([this] {",
+    "for (;;) {",
+    "std::function<void()> task;",
+    "{",
+    "std::unique_lock<std::mutex> lock(this->m_queue_mutex);",
+    "this->m_condition.wait(lock, [this] { return this->m_stop || !this->m_tasks.empty(); });",
+    "if (this->m_stop && this->m_tasks.empty())",
+    "return;",
+    "task = std::move(this->m_tasks.front());",
+    "this->m_tasks.pop();",
+    "    ... (21 line body)"
+   ]
+  },
+  {
+   "id": 201,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 166,
+   "name": "setf",
+   "kind": "func",
+   "code": [
+    "}",
+    "auto oldflags = out.setf(decltype(desired_base){}, out.showbase);"
+   ]
+  },
+  {
+   "id": 202,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 293,
+   "name": "unxorshift",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename itype>",
+    "inline itype unxorshift(itype x, bitcount_t bits, bitcount_t shift)",
+    "{",
+    "do {",
+    "x ^= x >> shift;",
+    "shift *= 2u;",
+    "} while(shift < bits);",
+    "return x;",
+    "}"
+   ]
+  },
+  {
+   "id": 203,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 312,
+   "name": "rotl",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename itype>",
+    "inline itype rotl(itype value, bitcount_t rot)",
+    "{",
+    "#if PCG_BIT_SUPPORT",
+    "if constexpr (std::is_integral_v<itype> && std::is_unsigned_v<itype>) {",
+    "return std::rotl(value, (int)rot);",
+    "}",
+    "#endif",
+    "constexpr bitcount_t bits = sizeof(itype) * 8;",
+    "constexpr bitcount_t mask = bits - 1;",
+    "#if PCG_USE_ZEROCHECK_ROTATE_IDIOM",
+    "return rot ? (value << rot) | (value >> (bits - rot)) : value;",
+    "#else",
+    "    ... (13 line body)"
+   ]
+  },
+  {
+   "id": 204,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 354,
+   "name": "rotr",
+   "kind": "func",
+   "code": [
+    "}",
+    "#if PCG_USE_INLINE_ASM && __GNUC__ && (__x86_64__  || __i386__)",
+    "inline uint8_t rotr(uint8_t value, bitcount_t rot)",
+    "{",
+    "asm (\"rorb   %%cl, %0\" : \"=r\" (value) : \"0\" (value), \"c\" (rot));",
+    "return value;",
+    "}"
+   ]
+  },
+  {
+   "id": 205,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 360,
+   "name": "rotr",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline uint16_t rotr(uint16_t value, bitcount_t rot)",
+    "{",
+    "asm (\"rorw   %%cl, %0\" : \"=r\" (value) : \"0\" (value), \"c\" (rot));",
+    "return value;",
+    "}"
+   ]
+  },
+  {
+   "id": 206,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 366,
+   "name": "rotr",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline uint32_t rotr(uint32_t value, bitcount_t rot)",
+    "{",
+    "asm (\"rorl   %%cl, %0\" : \"=r\" (value) : \"0\" (value), \"c\" (rot));",
+    "return value;",
+    "}"
+   ]
+  },
+  {
+   "id": 207,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 373,
+   "name": "rotr",
+   "kind": "func",
+   "code": [
+    "}",
+    "#if __x86_64__",
+    "inline uint64_t rotr(uint64_t value, bitcount_t rot)",
+    "{",
+    "asm (\"rorq   %%cl, %0\" : \"=r\" (value) : \"0\" (value), \"c\" (rot));",
+    "return value;",
+    "}"
+   ]
+  },
+  {
+   "id": 208,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 385,
+   "name": "rotr",
+   "kind": "func",
+   "code": [
+    "}",
+    "#endif // __x86_64__",
+    "#elif defined(_MSC_VER)",
+    "#pragma intrinsic(_rotr, _rotr64, _rotr8, _rotr16)",
+    "inline uint8_t rotr(uint8_t value, bitcount_t rot)",
+    "{",
+    "return _rotr8(value, rot);",
+    "}"
+   ]
+  },
+  {
+   "id": 209,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 390,
+   "name": "rotr",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline uint16_t rotr(uint16_t value, bitcount_t rot)",
+    "{",
+    "return _rotr16(value, rot);",
+    "}"
+   ]
+  },
+  {
+   "id": 210,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 438,
+   "name": "uneven_copy_impl",
+   "kind": "func",
+   "code": [
+    "}",
+    "#endif // PCG_USE_INLINE_ASM",
+    "template<class SrcIter, class DestIter>",
+    "SrcIter uneven_copy_impl(",
+    "SrcIter src_first, DestIter dest_first, DestIter dest_last,",
+    "std::true_type)",
+    "{",
+    "using src_t = typename std::iterator_traits<SrcIter>::value_type;",
+    "using dest_t = typename std::iterator_traits<DestIter>::value_type;",
+    "constexpr size_t SRC_SIZE  = sizeof(src_t);",
+    "constexpr size_t DEST_SIZE = sizeof(dest_t);",
+    "constexpr bitcount_t DEST_BITS = bitcount_t(DEST_SIZE * 8);",
+    "constexpr size_t SCALE     = SRC_SIZE / DEST_SIZE;",
+    "size_t count = 0;",
+    "    ... (21 line body)"
+   ]
+  },
+  {
+   "id": 211,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 467,
+   "name": "uneven_copy_impl",
+   "kind": "func",
+   "code": [
+    "}",
+    "template<class SrcIter, class DestIter>",
+    "SrcIter uneven_copy_impl(",
+    "SrcIter src_first, DestIter dest_first, DestIter dest_last,",
+    "std::false_type)",
+    "{",
+    "using src_t = typename std::iterator_traits<SrcIter>::value_type;",
+    "using dest_t = typename std::iterator_traits<DestIter>::value_type;",
+    "constexpr auto SRC_SIZE  = sizeof(src_t);",
+    "constexpr auto SRC_BITS  = SRC_SIZE * 8;",
+    "constexpr auto DEST_SIZE = sizeof(dest_t);",
+    "constexpr auto SCALE     = (DEST_SIZE+SRC_SIZE-1) / SRC_SIZE;",
+    "while (dest_first != dest_last) {",
+    "dest_t value(0UL);",
+    "    ... (21 line body)"
+   ]
+  },
+  {
+   "id": 212,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 495,
+   "name": "uneven_copy",
+   "kind": "func",
+   "code": [
+    "}",
+    "template<class SrcIter, class DestIter>",
+    "inline SrcIter uneven_copy(SrcIter src_first,",
+    "DestIter dest_first, DestIter dest_last)",
+    "{",
+    "using src_t = typename std::iterator_traits<SrcIter>::value_type;",
+    "using dest_t = typename std::iterator_traits<DestIter>::value_type;",
+    "constexpr bool DEST_IS_SMALLER = sizeof(dest_t) < sizeof(src_t);",
+    "return uneven_copy_impl(src_first, dest_first, dest_last,",
+    "std::integral_constant<bool, DEST_IS_SMALLER>{});",
+    "}"
+   ]
+  },
+  {
+   "id": 213,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 512,
+   "name": "generate_to_impl",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <size_t size, typename SeedSeq, typename DestIter>",
+    "inline void generate_to_impl(SeedSeq&& generator, DestIter dest,",
+    "std::true_type)",
+    "{",
+    "generator.generate(dest, dest+size);",
+    "}"
+   ]
+  },
+  {
+   "id": 214,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 519,
+   "name": "generate_to_impl",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <size_t size, typename SeedSeq, typename DestIter>",
+    "void generate_to_impl(SeedSeq&& generator, DestIter dest,",
+    "std::false_type)",
+    "{",
+    "using dest_t = typename std::iterator_traits<DestIter>::value_type;",
+    "constexpr auto DEST_SIZE = sizeof(dest_t);",
+    "constexpr auto GEN_SIZE  = sizeof(uint32_t);",
+    "constexpr bool GEN_IS_SMALLER = GEN_SIZE < DEST_SIZE;",
+    "constexpr size_t FROM_ELEMS =",
+    "GEN_IS_SMALLER",
+    "? size * ((DEST_SIZE+GEN_SIZE-1) / GEN_SIZE)",
+    ": (size + (GEN_SIZE / DEST_SIZE) - 1)",
+    "/ ((GEN_SIZE / DEST_SIZE) + GEN_IS_SMALLER);"
+   ]
+  },
+  {
+   "id": 215,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 547,
+   "name": "generate_to",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <size_t size, typename SeedSeq, typename DestIter>",
+    "inline void generate_to(SeedSeq&& generator, DestIter dest)",
+    "{",
+    "using dest_t = typename std::iterator_traits<DestIter>::value_type;",
+    "constexpr bool IS_32BIT = sizeof(dest_t) == sizeof(uint32_t);",
+    "generate_to_impl<size>(std::forward<SeedSeq>(generator), dest,",
+    "std::integral_constant<bool, IS_32BIT>{});",
+    "}"
+   ]
+  },
+  {
+   "id": 216,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 562,
+   "name": "generate_one",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename UInt, size_t i = 0UL, size_t N = i+1UL, typename SeedSeq>",
+    "PCG_NODISCARD inline UInt generate_one(SeedSeq&& generator)",
+    "{",
+    "UInt result[N];",
+    "generate_to<N>(std::forward<SeedSeq>(generator), result);",
+    "return result[i];",
+    "}"
+   ]
+  },
+  {
+   "id": 217,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 571,
+   "name": "bounded_rand",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename RngType>",
+    "PCG_NODISCARD auto bounded_rand(RngType& rng, typename RngType::result_type upper_bound)",
+    "-> typename RngType::result_type",
+    "{",
+    "using rtype = typename RngType::result_type;",
+    "rtype threshold = (RngType::max() - RngType::min() + rtype(1) - upper_bound)",
+    "% upper_bound;",
+    "for (;;) {",
+    "rtype r = rng() - RngType::min();",
+    "if (r >= threshold)",
+    "return r % upper_bound;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 218,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 584,
+   "name": "shuffle",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename Iter, typename RandType>",
+    "void shuffle(Iter from, Iter to, RandType&& rng)",
+    "{",
+    "using delta_t = typename std::iterator_traits<Iter>::difference_type;",
+    "using result_t = typename std::remove_reference<RandType>::type::result_type;",
+    "auto count = to - from;",
+    "while (count > 1) {",
+    "delta_t chosen = delta_t(bounded_rand(rng, result_t(count)));",
+    "--count;",
+    "--to;",
+    "using std::swap;",
+    "swap(*(from + chosen), *to);",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 219,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 610,
+   "name": "seed_seq_from",
+   "kind": "type",
+   "code": [
+    "}",
+    "template <typename RngType>",
+    "class seed_seq_from {",
+    "private:",
+    "RngType rng_;",
+    "public:",
+    "using result_type = uint_least32_t;",
+    "template<typename... Args>",
+    "seed_seq_from(Args&&... args) :",
+    "rng_(std::forward<Args>(args)...)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 220,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 621,
+   "name": "seed_seq_from",
+   "kind": "func",
+   "code": [
+    "using result_type = uint_least32_t;",
+    "template<typename... Args>",
+    "seed_seq_from(Args&&... args) :",
+    "rng_(std::forward<Args>(args)...)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 221,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 627,
+   "name": "generate",
+   "kind": "func",
+   "code": [
+    "}",
+    "template<typename Iter>",
+    "void generate(Iter start, Iter finish)",
+    "{",
+    "for (auto i = start; i != finish; ++i)",
+    "}"
+   ]
+  },
+  {
+   "id": 222,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 633,
+   "name": "size",
+   "kind": "func",
+   "code": [
+    "}",
+    "constexpr size_t size() const",
+    "{",
+    "return (sizeof(typename RngType::result_type) > sizeof(result_type)",
+    "&& RngType::max() > ~size_t(0UL))",
+    "? ~size_t(0UL)",
+    ": size_t(RngType::max());",
+    "}"
+   ]
+  },
+  {
+   "id": 223,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 649,
+   "name": "static_arbitrary_seed",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename IntType>",
+    "struct static_arbitrary_seed {",
+    "private:",
+    "static constexpr IntType fnv(IntType hash, const char* pos) {",
+    "return *pos == '\\0'",
+    "? hash",
+    ": fnv((hash * IntType(16777619U)) ^ *pos, (pos+1));",
+    "}",
+    "public:",
+    "static constexpr IntType value = fnv(IntType(2166136261U ^ sizeof(IntType)),",
+    "__DATE__ __TIME__ __FILE__);",
+    "static_arbitrary_seed() = delete;"
+   ]
+  },
+  {
+   "id": 224,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 158,
+   "name": "default_increment",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename T>",
+    "struct default_increment {",
+    "};"
+   ]
+  },
+  {
+   "id": 225,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 196,
+   "name": "multiplier",
+   "kind": "func",
+   "code": [
+    "struct cheap_multiplier<pcg128_t> {",
+    "static constexpr uint64_t multiplier() {",
+    "return 0xda942042e4dd58b5ULL;",
+    "}"
+   ]
+  },
+  {
+   "id": 226,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 227,
+   "name": "unique_stream",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename itype>",
+    "class unique_stream {",
+    "protected:",
+    "static constexpr bool is_mcg = false;",
+    "void set_stream(...)",
+    "{",
+    "abort();",
+    "}",
+    "public:",
+    "using state_type = itype;",
+    "constexpr itype increment() const {"
+   ]
+  },
+  {
+   "id": 227,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 240,
+   "name": "increment",
+   "kind": "func",
+   "code": [
+    "using state_type = itype;",
+    "constexpr itype increment() const {",
+    "return itype(reinterpret_cast<uintptr_t>(this) | 1);",
+    "}"
+   ]
+  },
+  {
+   "id": 228,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 245,
+   "name": "stream",
+   "kind": "func",
+   "code": [
+    "}",
+    "constexpr itype stream() const",
+    "{",
+    "return increment() >> 1;",
+    "}"
+   ]
+  },
+  {
+   "id": 229,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 252,
+   "name": "streams_pow2",
+   "kind": "func",
+   "code": [
+    "static constexpr bool can_specify_stream = false;",
+    "static constexpr size_t streams_pow2()",
+    "{",
+    "return (sizeof(itype) < sizeof(size_t) ? sizeof(itype)",
+    ": sizeof(size_t))*8 - 1u;",
+    "}"
+   ]
+  },
+  {
+   "id": 230,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 267,
+   "name": "no_stream",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename itype>",
+    "class no_stream {",
+    "protected:",
+    "static constexpr bool is_mcg = true;",
+    "void set_stream(...)",
+    "{",
+    "abort();",
+    "}",
+    "public:",
+    "using state_type = itype;",
+    "static constexpr itype increment() {"
+   ]
+  },
+  {
+   "id": 231,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 287,
+   "name": "streams_pow2",
+   "kind": "func",
+   "code": [
+    "static constexpr bool can_specify_stream = false;",
+    "static constexpr size_t streams_pow2()",
+    "{",
+    "return 0u;",
+    "}"
+   ]
+  },
+  {
+   "id": 232,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 301,
+   "name": "oneseq_stream",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename itype>",
+    "class oneseq_stream : public default_increment<itype> {",
+    "protected:",
+    "static constexpr bool is_mcg = false;",
+    "void set_stream(...)",
+    "{",
+    "abort();",
+    "}",
+    "public:",
+    "using state_type = itype;",
+    "static constexpr itype stream()"
+   ]
+  },
+  {
+   "id": 233,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 315,
+   "name": "stream",
+   "kind": "func",
+   "code": [
+    "using state_type = itype;",
+    "static constexpr itype stream()",
+    "{",
+    "return default_increment<itype>::increment() >> 1;",
+    "}"
+   ]
+  },
+  {
+   "id": 234,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 322,
+   "name": "streams_pow2",
+   "kind": "func",
+   "code": [
+    "static constexpr bool can_specify_stream = false;",
+    "static constexpr size_t streams_pow2()",
+    "{",
+    "return 0u;",
+    "}"
+   ]
+  },
+  {
+   "id": 235,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 336,
+   "name": "specific_stream",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename itype>",
+    "class specific_stream {",
+    "protected:",
+    "static constexpr bool is_mcg = false;",
+    "itype inc_ = default_increment<itype>::increment();",
+    "public:",
+    "using state_type = itype;",
+    "using stream_state = itype;",
+    "constexpr itype increment() const {",
+    "return inc_;",
+    "}"
+   ]
+  },
+  {
+   "id": 236,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 346,
+   "name": "increment",
+   "kind": "func",
+   "code": [
+    "using stream_state = itype;",
+    "constexpr itype increment() const {",
+    "return inc_;",
+    "}"
+   ]
+  },
+  {
+   "id": 237,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 351,
+   "name": "stream",
+   "kind": "func",
+   "code": [
+    "}",
+    "itype stream()",
+    "{",
+    "return inc_ >> 1;",
+    "}"
+   ]
+  },
+  {
+   "id": 238,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 356,
+   "name": "set_stream",
+   "kind": "func",
+   "code": [
+    "}",
+    "void set_stream(itype specific_seq)",
+    "{",
+    "inc_ = (specific_seq << 1) | itype(1U);",
+    "}"
+   ]
+  },
+  {
+   "id": 239,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 372,
+   "name": "specific_stream",
+   "kind": "func",
+   "code": [
+    "specific_stream() = default;",
+    "specific_stream(itype specific_seq)",
+    ": inc_(itype(specific_seq << 1) | itype(1U))",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 240,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 405,
+   "name": "can_specify_stream_tag",
+   "kind": "type",
+   "code": [
+    "itype state_;",
+    "struct can_specify_stream_tag {};"
+   ]
+  },
+  {
+   "id": 241,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 406,
+   "name": "no_specifiable_stream_tag",
+   "kind": "type",
+   "code": [
+    "struct can_specify_stream_tag {};",
+    "struct no_specifiable_stream_tag {};"
+   ]
+  },
+  {
+   "id": 242,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 416,
+   "name": "period_pow2",
+   "kind": "func",
+   "code": [
+    "using state_type = itype;",
+    "static constexpr size_t period_pow2()",
+    "{",
+    "return sizeof(state_type)*8 - 2*stream_mixin::is_mcg;",
+    "}"
+   ]
+  },
+  {
+   "id": 243,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 424,
+   "name": "min",
+   "kind": "func",
+   "code": [
+    "}",
+    "PCG_NODISCARD static constexpr result_type min()",
+    "{",
+    "return result_type(0UL);",
+    "}"
+   ]
+  },
+  {
+   "id": 244,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 429,
+   "name": "max",
+   "kind": "func",
+   "code": [
+    "}",
+    "PCG_NODISCARD static constexpr result_type max()",
+    "{",
+    "return result_type(~result_type(0UL));",
+    "}"
+   ]
+  },
+  {
+   "id": 245,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 435,
+   "name": "bump",
+   "kind": "func",
+   "code": [
+    "}",
+    "protected:",
+    "itype bump(itype state)",
+    "{",
+    "return state * multiplier() + increment();",
+    "}"
+   ]
+  },
+  {
+   "id": 246,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 440,
+   "name": "base_generate",
+   "kind": "func",
+   "code": [
+    "}",
+    "itype base_generate()",
+    "{",
+    "return state_ = bump(state_);",
+    "}"
+   ]
+  },
+  {
+   "id": 247,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 445,
+   "name": "base_generate0",
+   "kind": "func",
+   "code": [
+    "}",
+    "itype base_generate0()",
+    "{",
+    "itype old_state = state_;",
+    "state_ = bump(state_);",
+    "return old_state;",
+    "}"
+   ]
+  },
+  {
+   "id": 248,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 453,
+   "name": "operator",
+   "kind": "func",
+   "code": [
+    "}",
+    "public:",
+    "PCG_NODISCARD result_type operator()()",
+    "{",
+    "if (output_previous)",
+    "return this->output(base_generate0());",
+    "else",
+    "return this->output(base_generate());",
+    "}"
+   ]
+  },
+  {
+   "id": 249,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 461,
+   "name": "operator",
+   "kind": "func",
+   "code": [
+    "}",
+    "PCG_NODISCARD result_type operator()(result_type upper_bound)",
+    "{",
+    "return bounded_rand(*this, upper_bound);",
+    "}"
+   ]
+  },
+  {
+   "id": 250,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 473,
+   "name": "distance",
+   "kind": "func",
+   "code": [
+    "itype cur_plus, itype mask = ~itype(0U));",
+    "itype distance(itype newstate, itype mask = itype(~itype(0U))) const",
+    "{",
+    "return distance(state_, newstate, multiplier(), increment(), mask);",
+    "}"
+   ]
+  },
+  {
+   "id": 251,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 484,
+   "name": "backstep",
+   "kind": "func",
+   "code": [
+    "}",
+    "void backstep(itype delta)",
+    "{",
+    "advance(-delta);",
+    "}"
+   ]
+  },
+  {
+   "id": 252,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 489,
+   "name": "discard",
+   "kind": "func",
+   "code": [
+    "}",
+    "void discard(itype delta)",
+    "{",
+    "advance(delta);",
+    "}"
+   ]
+  },
+  {
+   "id": 253,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 494,
+   "name": "wrapped",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool wrapped()",
+    "{",
+    "if (stream_mixin::is_mcg) {",
+    "return state_ == 3;",
+    "} else {",
+    "return state_ == 0;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 254,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 508,
+   "name": "engine",
+   "kind": "func",
+   "code": [
+    "}",
+    "engine(itype state = itype(0xcafef00dd15ea5e5ULL))",
+    ": state_(this->is_mcg ? state|state_type(3U)",
+    ": bump(state + this->increment()))",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 255,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 520,
+   "name": "engine",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename sm = stream_mixin>",
+    "engine(itype state, typename sm::stream_state stream_seed)",
+    ": stream_mixin(stream_seed),",
+    "state_(this->is_mcg ? state|state_type(3U)",
+    ": bump(state + this->increment()))",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 256,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 531,
+   "name": "engine",
+   "kind": "func",
+   "code": [
+    "no_specifiable_stream_tag>::type = {})",
+    ": engine(generate_one<itype>(std::forward<SeedSeq>(seedSeq)))",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 257,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 698,
+   "name": "distance",
+   "kind": "func",
+   "code": [
+    "template <typename xtype, typename itype,",
+    "typename output_mixin, bool output_previous,",
+    "typename stream_mixin, typename multiplier_mixin>",
+    "itype engine<xtype,itype,output_mixin,output_previous,stream_mixin,",
+    "multiplier_mixin>::distance(",
+    "itype cur_state, itype newstate, itype cur_mult, itype cur_plus, itype mask)",
+    "{",
+    "constexpr itype ONE  = 1u;  // itype could be weird, so use constant",
+    "bool is_mcg_internal = cur_plus == itype(0);",
+    "itype the_bit = is_mcg_internal ? itype(4u) : itype(1u);",
+    "itype distance = 0u;",
+    "while ((cur_state & mask) != (newstate & mask)) {",
+    "if ((cur_state & the_bit) != (newstate & the_bit)) {",
+    "cur_state = cur_state * cur_mult + cur_plus;",
+    "    ... (16 line body)"
+   ]
+  },
+  {
+   "id": 258,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 833,
+   "name": "xsh_rs_mixin",
+   "kind": "type",
+   "code": [
+    "multiplier_mixin<itype> >;",
+    "template <typename xtype, typename itype>",
+    "struct xsh_rs_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t bits        = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t xtypebits   = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t sparebits   = bits - xtypebits;",
+    "constexpr bitcount_t opbits =",
+    "sparebits-5 >= 64 ? 5",
+    ": sparebits-4 >= 32 ? 4",
+    ": sparebits-3 >= 16 ? 3",
+    ": sparebits-2 >= 4  ? 2",
+    ": sparebits-1 >= 1  ? 1",
+    "    ... (24 line body)"
+   ]
+  },
+  {
+   "id": 259,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 835,
+   "name": "output",
+   "kind": "func",
+   "code": [
+    "struct xsh_rs_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t bits        = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t xtypebits   = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t sparebits   = bits - xtypebits;",
+    "constexpr bitcount_t opbits =",
+    "sparebits-5 >= 64 ? 5",
+    ": sparebits-4 >= 32 ? 4",
+    ": sparebits-3 >= 16 ? 3",
+    ": sparebits-2 >= 4  ? 2",
+    ": sparebits-1 >= 1  ? 1",
+    ":                     0;",
+    "constexpr bitcount_t mask = (1 << opbits) - 1;",
+    "    ... (21 line body)"
+   ]
+  },
+  {
+   "id": 260,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 866,
+   "name": "xsh_rr_mixin",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename xtype, typename itype>",
+    "struct xsh_rr_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t bits        = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t xtypebits   = bitcount_t(sizeof(xtype)*8);",
+    "constexpr bitcount_t sparebits   = bits - xtypebits;",
+    "constexpr bitcount_t wantedopbits =",
+    "xtypebits >= 128 ? 7",
+    ": xtypebits >=  64 ? 6",
+    ": xtypebits >=  32 ? 5",
+    ": xtypebits >=  16 ? 4",
+    ":                    3;",
+    "    ... (28 line body)"
+   ]
+  },
+  {
+   "id": 261,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 868,
+   "name": "output",
+   "kind": "func",
+   "code": [
+    "struct xsh_rr_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t bits        = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t xtypebits   = bitcount_t(sizeof(xtype)*8);",
+    "constexpr bitcount_t sparebits   = bits - xtypebits;",
+    "constexpr bitcount_t wantedopbits =",
+    "xtypebits >= 128 ? 7",
+    ": xtypebits >=  64 ? 6",
+    ": xtypebits >=  32 ? 5",
+    ": xtypebits >=  16 ? 4",
+    ":                    3;",
+    "constexpr bitcount_t opbits =",
+    "sparebits >= wantedopbits ? wantedopbits",
+    "    ... (25 line body)"
+   ]
+  },
+  {
+   "id": 262,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 901,
+   "name": "rxs_mixin",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename xtype, typename itype>",
+    "struct rxs_mixin {",
+    "static xtype output_rxs(itype internal)",
+    "{",
+    "constexpr bitcount_t bits        = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t xtypebits   = bitcount_t(sizeof(xtype)*8);",
+    "constexpr bitcount_t shift       = bits - xtypebits;",
+    "constexpr bitcount_t extrashift  = (xtypebits - shift)/2;",
+    "bitcount_t rshift = shift > 64+8 ? (internal >> (bits - 6)) & 63",
+    ": shift > 32+4 ? (internal >> (bits - 5)) & 31",
+    ": shift > 16+2 ? (internal >> (bits - 4)) & 15",
+    ": shift >  8+1 ? (internal >> (bits - 3)) & 7",
+    ": shift >  4+1 ? (internal >> (bits - 2)) & 3",
+    "    ... (18 line body)"
+   ]
+  },
+  {
+   "id": 263,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 903,
+   "name": "output_rxs",
+   "kind": "func",
+   "code": [
+    "struct rxs_mixin {",
+    "static xtype output_rxs(itype internal)",
+    "{",
+    "constexpr bitcount_t bits        = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t xtypebits   = bitcount_t(sizeof(xtype)*8);",
+    "constexpr bitcount_t shift       = bits - xtypebits;",
+    "constexpr bitcount_t extrashift  = (xtypebits - shift)/2;",
+    "bitcount_t rshift = shift > 64+8 ? (internal >> (bits - 6)) & 63",
+    ": shift > 32+4 ? (internal >> (bits - 5)) & 31",
+    ": shift > 16+2 ? (internal >> (bits - 4)) & 15",
+    ": shift >  8+1 ? (internal >> (bits - 3)) & 7",
+    ": shift >  4+1 ? (internal >> (bits - 2)) & 3",
+    ": shift >  2+1 ? (internal >> (bits - 1)) & 1",
+    ":              0;",
+    "    ... (15 line body)"
+   ]
+  },
+  {
+   "id": 264,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 944,
+   "name": "mcg_unmultiplier",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename T>",
+    "struct mcg_unmultiplier {",
+    "};"
+   ]
+  },
+  {
+   "id": 265,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 967,
+   "name": "rxs_m_xs_mixin",
+   "kind": "type",
+   "code": [
+    "PCG_DEFINE_CONSTANT(pcg128_t, mcg, multiplier,",
+    "PCG_128BIT_CONSTANT(17766728186571221404ULL, 12605985483714917081ULL))",
+    "PCG_DEFINE_CONSTANT(pcg128_t, mcg, unmultiplier,",
+    "PCG_128BIT_CONSTANT(14422606686972528997ULL, 15009553638781119849ULL))",
+    "template <typename xtype, typename itype>",
+    "struct rxs_m_xs_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t bits = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t opbits = xtypebits >= 128 ? 6",
+    ": xtypebits >=  64 ? 5",
+    ": xtypebits >=  32 ? 4",
+    ": xtypebits >=  16 ? 3",
+    "    ... (40 line body)"
+   ]
+  },
+  {
+   "id": 266,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 969,
+   "name": "output",
+   "kind": "func",
+   "code": [
+    "struct rxs_m_xs_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t bits = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t opbits = xtypebits >= 128 ? 6",
+    ": xtypebits >=  64 ? 5",
+    ": xtypebits >=  32 ? 4",
+    ": xtypebits >=  16 ? 3",
+    ":                    2;",
+    "constexpr bitcount_t shift = bits - xtypebits;",
+    "constexpr bitcount_t mask = (1 << opbits) - 1;",
+    "bitcount_t rshift =",
+    "opbits ? bitcount_t(internal >> (bits - opbits)) & mask : 0;",
+    "    ... (17 line body)"
+   ]
+  },
+  {
+   "id": 267,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 989,
+   "name": "unoutput",
+   "kind": "func",
+   "code": [
+    "}",
+    "static itype unoutput(itype internal)",
+    "{",
+    "constexpr bitcount_t bits = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t opbits = bits >= 128 ? 6",
+    ": bits >=  64 ? 5",
+    ": bits >=  32 ? 4",
+    ": bits >=  16 ? 3",
+    ":               2;",
+    "constexpr bitcount_t mask = (1 << opbits) - 1;",
+    "internal = unxorshift(internal, bits, (2U*bits+2U)/3U);",
+    "internal *= mcg_unmultiplier<itype>::unmultiplier();",
+    "bitcount_t rshift = opbits ? (internal >> (bits - opbits)) & mask : 0;"
+   ]
+  },
+  {
+   "id": 268,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1053,
+   "name": "dxsm_mixin",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename xtype, typename itype>",
+    "struct dxsm_mixin {",
+    "inline xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t itypebits = bitcount_t(sizeof(itype) * 8);",
+    "static_assert(xtypebits <= itypebits/2,",
+    "\"Output type must be half the size of the state type.\");",
+    "xtype hi = xtype(internal >> (itypebits - xtypebits));",
+    "xtype lo = xtype(internal);",
+    "lo |= 1;",
+    "hi ^= hi >> (xtypebits/2);",
+    "hi *= xtype(cheap_multiplier<itype>::multiplier());"
+   ]
+  },
+  {
+   "id": 269,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1055,
+   "name": "output",
+   "kind": "func",
+   "code": [
+    "struct dxsm_mixin {",
+    "inline xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t itypebits = bitcount_t(sizeof(itype) * 8);",
+    "static_assert(xtypebits <= itypebits/2,",
+    "\"Output type must be half the size of the state type.\");",
+    "xtype hi = xtype(internal >> (itypebits - xtypebits));",
+    "xtype lo = xtype(internal);",
+    "lo |= 1;",
+    "hi ^= hi >> (xtypebits/2);",
+    "hi *= xtype(cheap_multiplier<itype>::multiplier());",
+    "hi ^= hi >> (3*(xtypebits/4));",
+    "hi *= lo;"
+   ]
+  },
+  {
+   "id": 270,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1081,
+   "name": "xsl_rr_mixin",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename xtype, typename itype>",
+    "struct xsl_rr_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t bits = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t sparebits = bits - xtypebits;",
+    "constexpr bitcount_t wantedopbits = xtypebits >= 128 ? 7",
+    ": xtypebits >=  64 ? 6",
+    ": xtypebits >=  32 ? 5",
+    ": xtypebits >=  16 ? 4",
+    ":                    3;",
+    "constexpr bitcount_t opbits = sparebits >= wantedopbits ? wantedopbits",
+    "    ... (27 line body)"
+   ]
+  },
+  {
+   "id": 271,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1083,
+   "name": "output",
+   "kind": "func",
+   "code": [
+    "struct xsl_rr_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t bits = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t sparebits = bits - xtypebits;",
+    "constexpr bitcount_t wantedopbits = xtypebits >= 128 ? 7",
+    ": xtypebits >=  64 ? 6",
+    ": xtypebits >=  32 ? 5",
+    ": xtypebits >=  16 ? 4",
+    ":                    3;",
+    "constexpr bitcount_t opbits = sparebits >= wantedopbits ? wantedopbits",
+    ": sparebits;",
+    "constexpr bitcount_t amplifier = wantedopbits - opbits;",
+    "    ... (24 line body)"
+   ]
+  },
+  {
+   "id": 272,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1118,
+   "name": "halfsize_trait",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename T> struct halfsize_trait {};"
+   ]
+  },
+  {
+   "id": 273,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1125,
+   "name": "xsl_rr_rr_mixin",
+   "kind": "type",
+   "code": [
+    "template <> struct halfsize_trait<uint16_t>  { using type = uint8_t;  };",
+    "template <typename xtype, typename itype>",
+    "struct xsl_rr_rr_mixin {",
+    "using htype = typename halfsize_trait<itype>::type;",
+    "static itype output(itype internal)",
+    "{",
+    "constexpr bitcount_t htypebits = bitcount_t(sizeof(htype) * 8);",
+    "constexpr bitcount_t bits      = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t sparebits = bits - htypebits;",
+    "constexpr bitcount_t wantedopbits = htypebits >= 128 ? 7",
+    ": htypebits >=  64 ? 6",
+    ": htypebits >=  32 ? 5",
+    ": htypebits >=  16 ? 4",
+    ":                    3;",
+    "constexpr bitcount_t opbits = sparebits >= wantedopbits ? wantedopbits"
+   ]
+  },
+  {
+   "id": 274,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1129,
+   "name": "output",
+   "kind": "func",
+   "code": [
+    "using htype = typename halfsize_trait<itype>::type;",
+    "static itype output(itype internal)",
+    "{",
+    "constexpr bitcount_t htypebits = bitcount_t(sizeof(htype) * 8);",
+    "constexpr bitcount_t bits      = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t sparebits = bits - htypebits;",
+    "constexpr bitcount_t wantedopbits = htypebits >= 128 ? 7",
+    ": htypebits >=  64 ? 6",
+    ": htypebits >=  32 ? 5",
+    ": htypebits >=  16 ? 4",
+    ":                    3;",
+    "constexpr bitcount_t opbits = sparebits >= wantedopbits ? wantedopbits",
+    ": sparebits;",
+    "constexpr bitcount_t amplifier = wantedopbits - opbits;",
+    "    ... (27 line body)"
+   ]
+  },
+  {
+   "id": 275,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1169,
+   "name": "output",
+   "kind": "func",
+   "code": [
+    "struct xsh_mixin {",
+    "static xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t bits = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t sparebits = bits - xtypebits;",
+    "constexpr bitcount_t topspare = 0;",
+    "constexpr bitcount_t bottomspare = sparebits - topspare;",
+    "constexpr bitcount_t xshift = (topspare + xtypebits) / 2;",
+    "internal ^= internal >> xshift;",
+    "xtype result = internal >> bottomspare;",
+    "return result;",
+    "}"
+   ]
+  },
+  {
+   "id": 276,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1190,
+   "name": "xsl_mixin",
+   "kind": "type",
+   "code": [
+    "};",
+    "template <typename xtype, typename itype>",
+    "struct xsl_mixin {",
+    "inline xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t bits = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t sparebits = bits - xtypebits;",
+    "constexpr bitcount_t topspare = sparebits;",
+    "constexpr bitcount_t bottomspare = sparebits - topspare;",
+    "constexpr bitcount_t xshift = (topspare + xtypebits) / 2;",
+    "internal ^= internal >> xshift;",
+    "xtype result = internal >> bottomspare;",
+    "return result;",
+    "}"
+   ]
+  },
+  {
+   "id": 277,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1192,
+   "name": "output",
+   "kind": "func",
+   "code": [
+    "struct xsl_mixin {",
+    "inline xtype output(itype internal)",
+    "{",
+    "constexpr bitcount_t xtypebits = bitcount_t(sizeof(xtype) * 8);",
+    "constexpr bitcount_t bits = bitcount_t(sizeof(itype) * 8);",
+    "constexpr bitcount_t sparebits = bits - xtypebits;",
+    "constexpr bitcount_t topspare = sparebits;",
+    "constexpr bitcount_t bottomspare = sparebits - topspare;",
+    "constexpr bitcount_t xshift = (topspare + xtypebits) / 2;",
+    "internal ^= internal >> xshift;",
+    "xtype result = internal >> bottomspare;",
+    "return result;",
+    "}"
+   ]
+  },
+  {
+   "id": 278,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1233,
+   "name": "external_advance",
+   "kind": "func",
+   "code": [
+    "}",
+    "static bool external_advance(result_type& randval, size_t i,",
+    "result_type delta, bool forwards = true)",
+    "{",
+    "state_type state = baseclass::unoutput(randval);",
+    "state_type mult  = baseclass::multiplier();",
+    "state_type inc   = baseclass::increment() + state_type(i*2);",
+    "state_type zero =",
+    "baseclass::is_mcg ? state & state_type(3U) : state_type(0U);",
+    "state_type dist_to_zero = baseclass::distance(state, zero, mult, inc);",
+    "bool crosses_zero =",
+    "forwards ? dist_to_zero <= delta",
+    ": (-dist_to_zero) <= delta;",
+    "if (!forwards)",
+    "    ... (15 line body)"
+   ]
+  },
+  {
+   "id": 279,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1288,
+   "name": "get_extended_value",
+   "kind": "func",
+   "code": [
+    "PCG_NOINLINE void advance_table(state_type delta, bool isForwards = true);",
+    "result_type& get_extended_value()",
+    "{",
+    "state_type state = this->state_;",
+    "if (kdd && baseclass::is_mcg) {",
+    "state >>= 2;",
+    "}",
+    "size_t index       = kdd ? state &  table_mask",
+    ": state >> table_shift;",
+    "if (may_tick) {",
+    "bool tick = kdd ? (state & tick_mask) == state_type(0u)",
+    ": (state >> tick_shift) == state_type(0u);",
+    "if (tick)",
+    "advance_table();"
+   ]
+  },
+  {
+   "id": 280,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1313,
+   "name": "period_pow2",
+   "kind": "func",
+   "code": [
+    "}",
+    "public:",
+    "static constexpr size_t period_pow2()",
+    "{",
+    "return baseclass::period_pow2() + table_size*extvalclass::period_pow2();",
+    "}"
+   ]
+  },
+  {
+   "id": 281,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1345,
+   "name": "extended",
+   "kind": "func",
+   "code": [
+    "}",
+    "extended(const result_type* data)",
+    ": baseclass()",
+    "{",
+    "datainit(data);",
+    "}"
+   ]
+  },
+  {
+   "id": 282,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1351,
+   "name": "extended",
+   "kind": "func",
+   "code": [
+    "}",
+    "extended(const result_type* data, state_type seed)",
+    ": baseclass(seed)",
+    "{",
+    "datainit(data);",
+    "}"
+   ]
+  },
+  {
+   "id": 283,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1362,
+   "name": "extended",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename bc = baseclass>",
+    "extended(const result_type* data, state_type seed,",
+    "typename bc::stream_state stream_seed)",
+    ": baseclass(seed, stream_seed)",
+    "{",
+    "datainit(data);",
+    "}"
+   ]
+  },
+  {
+   "id": 284,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1384,
+   "name": "extended",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename bc = baseclass>",
+    "extended(state_type seed, typename bc::stream_state stream_seed)",
+    ": baseclass(seed, stream_seed)",
+    "{",
+    "selfinit();",
+    "}"
+   ]
+  },
+  {
+   "id": 285,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1399,
+   "name": "extended",
+   "kind": "func",
+   "code": [
+    "void datainit(const result_type* data);",
+    "public:",
+    "template<typename SeedSeq, typename = typename std::enable_if<",
+    "!std::is_convertible<SeedSeq, result_type>::value",
+    "&& !std::is_convertible<SeedSeq, extended>::value>::type>",
+    "extended(SeedSeq&& seedSeq)",
+    ": baseclass(seedSeq)",
+    "{",
+    "generate_to<table_size>(seedSeq, data_);",
+    "}"
+   ]
+  },
+  {
+   "id": 286,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1439,
+   "name": "datainit",
+   "kind": "func",
+   "code": [
+    "};",
+    "template <bitcount_t table_pow2, bitcount_t advance_pow2,",
+    "typename baseclass, typename extvalclass, bool kdd>",
+    "void extended<table_pow2,advance_pow2,baseclass,extvalclass,kdd>::datainit(",
+    "const result_type* data)",
+    "{",
+    "for (size_t i = 0; i < table_size; ++i)",
+    "data_[i] = data[i];",
+    "}"
+   ]
+  },
+  {
+   "id": 287,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1447,
+   "name": "selfinit",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <bitcount_t table_pow2, bitcount_t advance_pow2,",
+    "typename baseclass, typename extvalclass, bool kdd>",
+    "void extended<table_pow2,advance_pow2,baseclass,extvalclass,kdd>::selfinit()",
+    "{",
+    "result_type lhs = baseclass::operator()();",
+    "result_type rhs = baseclass::operator()();",
+    "result_type xdiff = lhs - rhs;"
+   ]
+  },
+  {
+   "id": 288,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1556,
+   "name": "advance_table",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <bitcount_t table_pow2, bitcount_t advance_pow2,",
+    "typename baseclass, typename extvalclass, bool kdd>",
+    "void",
+    "extended<table_pow2,advance_pow2,baseclass,extvalclass,kdd>::advance_table()",
+    "{",
+    "bool carry = false;",
+    "for (size_t i = 0; i < table_size; ++i) {",
+    "if (carry) {",
+    "carry = insideout::external_step(data_[i],i+1);",
+    "}",
+    "bool carry2 = insideout::external_step(data_[i],i+1);",
+    "carry = carry || carry2;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 289,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1572,
+   "name": "advance_table",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <bitcount_t table_pow2, bitcount_t advance_pow2,",
+    "typename baseclass, typename extvalclass, bool kdd>",
+    "void",
+    "extended<table_pow2,advance_pow2,baseclass,extvalclass,kdd>::advance_table(",
+    "state_type delta, bool isForwards)",
+    "{",
+    "using base_state_t = typename baseclass::state_type;",
+    "using ext_state_t = typename extvalclass::state_type;",
+    "constexpr bitcount_t basebits = sizeof(base_state_t)*8;",
+    "constexpr bitcount_t extbits  = sizeof(ext_state_t)*8;",
+    "static_assert(basebits <= extbits || advance_pow2 > 0,",
+    "\"Current implementation might overflow its carry\");",
+    "base_state_t carry = 0;",
+    "    ... (20 line body)"
+   ]
+  },
+  {
+   "id": 290,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_random.hpp",
+   "line": 1598,
+   "name": "advance",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <bitcount_t table_pow2, bitcount_t advance_pow2,",
+    "typename baseclass, typename extvalclass, bool kdd>",
+    "void extended<table_pow2,advance_pow2,baseclass,extvalclass,kdd>::advance(",
+    "state_type distance, bool forwards)",
+    "{",
+    "static_assert(kdd,",
+    "\"Efficient advance is too hard for non-kdd extension. \"",
+    "\"For a weak advance, cast to base class\");",
+    "state_type zero =",
+    "baseclass::is_mcg ? this->state_ & state_type(3U) : state_type(0U);",
+    "if (may_tick) {",
+    "state_type ticks = distance >> (advance_pow2*may_tick);",
+    "state_type adv_mask =",
+    "    ... (30 line body)"
+   ]
+  },
+  {
+   "id": 291,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\sample\\basic_usage.cpp",
+   "line": 5,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "#include \"pcg_random.hpp\"",
+    "int main()",
+    "{",
+    "pcg32 rng(42);",
+    "return rng() + rng();",
+    "}"
+   ]
+  },
+  {
+   "id": 292,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\sample\\check-output.cpp",
+   "line": 5,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "#include <iostream>",
+    "#include <iomanip>",
+    "#include \"pcg_random.hpp\"",
+    "int main() {",
+    "pcg32 rng(42u); // Seed with 42",
+    "std::cout << \"First 10 random numbers from pcg32(42):\" << std::endl;",
+    "for(int i=0; i<10; ++i) {",
+    "std::cout << std::setw(12) << rng() << ((i+1)%5 == 0 ? \"\\n\" : \" \");",
+    "}",
+    "return 0;",
+    "}"
+   ]
+  },
+  {
+   "id": 293,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\sample\\codebook.cpp",
+   "line": 32,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "#include \"pcg_random.hpp\"",
+    "#include <cstdio>",
+    "#include <iostream>",
+    "#include <random>",
+    "int main()",
+    "{",
+    "pcg32 rng(pcg_extras::seed_seq_from<std::random_device>{});",
+    "std::clog << \"RNG used: \" << rng << \"\\n\\n\";",
+    "for (int i = 0; i < 16; ++i) {",
+    "for (int j = 0; j < 16; ++j) {",
+    "printf(\"%03u \", rng(1000));",
+    "}",
+    "printf(\"\\n\");",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 294,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\sample\\cppref-sample.cpp",
+   "line": 46,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "#include <iostream>",
+    "#include <iomanip>",
+    "#include <string>",
+    "#include <map>",
+    "#include <random>",
+    "#include <cmath>",
+    "#include \"pcg_random.hpp\"",
+    "int main()",
+    "{",
+    "pcg_extras::seed_seq_from<std::random_device> seed_source;",
+    "pcg32 rng(seed_source);",
+    "std::uniform_int_distribution<int> uniform_dist(1, 6);",
+    "int mean = uniform_dist(rng);",
+    "std::cout << \"Randomly-chosen mean: \" << mean << '\\n';",
+    "std::normal_distribution<> normal_dist(mean, 2);"
+   ]
+  },
+  {
+   "id": 295,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\sample\\make-partytrick.cpp",
+   "line": 51,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "char breaks[] = \"00/020.040001000/000200010000010000020001.00200030000000000000000000000000000070000000000000000000000000000000000000000000000000000000000000000",
+    "int main()",
+    "{",
+    "pcg32_k64 rng(pcg_extras::seed_seq_from<std::random_device>{});",
+    "for (int i = 0; i < 256; ++i) {",
+    "char c = desired[i];",
+    "int offset = (breaks[i] - '0') * 64;",
+    "if (offset > 0)",
+    "rng.advance(offset);",
+    "else if (offset < 0)",
+    "rng.backstep(-offset);",
+    "uint32_t prior = rng();"
+   ]
+  },
+  {
+   "id": 296,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\sample\\pcg-demo.cpp",
+   "line": 50,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "using pcg_extras::operator<<;   // Cause uint8_t to be printed as an int.",
+    "int main(int argc, char** argv)",
+    "{",
+    "int rounds = 5;",
+    "bool nondeterministic_seed = false;",
+    "++argv;",
+    "--argc;",
+    "if (argc > 0 && strcmp(argv[0], \"-r\") == 0) {",
+    "nondeterministic_seed = true;",
+    "++argv;",
+    "--argc;",
+    "}",
+    "if (argc > 0) {"
+   ]
+  },
+  {
+   "id": 297,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\sample\\spew.cpp",
+   "line": 40,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "#include <iostream>",
+    "#include <random>",
+    "#include <unistd.h>             // We use POSIX read/write for binary I/O",
+    "#include \"pcg_random.hpp\"",
+    "int main()",
+    "{",
+    "pcg32_fast rng(pcg_extras::seed_seq_from<std::random_device>{});",
+    "std::clog << rng << \"\\n\\n\";",
+    "constexpr size_t BUFFER_SIZE = 1024ull * 128ull;",
+    "uint32_t buffer[BUFFER_SIZE];",
+    "constexpr size_t ROUNDS      = 215 * 1073741824ull / sizeof(buffer);",
+    "for (size_t i = 0; i < ROUNDS; ++i) {",
+    "for (auto& v : buffer)",
+    "v = rng();",
+    "    ... (14 line body)"
+   ]
+  },
+  {
+   "id": 298,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\sample\\use-partytrick.cpp",
+   "line": 53,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "\"2676833081 98878999 999895120 425860638 4096143638 4063627507 2566817785\";",
+    "int main()",
+    "{",
+    "pcg32_k64 rng;",
+    "std::istringstream inbuf(saved_state);",
+    "inbuf >> rng;",
+    "std::clog << inbuf.str() << \"\\n\\n\";",
+    "if (inbuf.fail())",
+    "abort();",
+    "constexpr size_t BUFFER_SIZE = 1024ull * 128ull;",
+    "uint32_t buffer[BUFFER_SIZE];",
+    "constexpr size_t ROUNDS      = 215 * 1073741824ull / sizeof(buffer);",
+    "for (size_t i = 0; i < ROUNDS; ++i) {",
+    "for (auto& v : buffer)"
+   ]
+  },
+  {
+   "id": 299,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\test-high\\pcg-test.cpp",
+   "line": 176,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "}",
+    "#else //  i.e. PCG_EMULATED_128BIT_MATH && AWKWARD_128BIT_CODE",
+    "int main()",
+    "{",
+    "cout << \"Sorry, \" STRINGIFY(RNG) \" not supported with emulated 128-bit math\"",
+    "<< endl;",
+    "}"
+   ]
+  },
+  {
+   "id": 300,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\test_seed_1234.cpp",
+   "line": 8,
+   "name": "main",
+   "kind": "func",
+   "code": [
+    "using namespace std;",
+    "int main() {",
+    "pcg32 rng(1234u, 54u); // Try with standard sequence 54 provided in samples",
+    "pcg32 rng_default(1234u); // Default sequence",
+    "vector<uint32_t> expected = {",
+    "2653504168,",
+    "209608674,",
+    "1195720523,",
+    "3249742110,",
+    "76957682,",
+    "3144134622,",
+    "2510553852,"
+   ]
+  }
+ ]
+}

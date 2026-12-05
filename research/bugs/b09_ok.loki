@@ -1,0 +1,6 @@
+// reference bound to a temporary from a call — same shape, the single missing check restored
+//@ case: ok
+void f() {
+    int32 w = getRef();
+    w = 1;
+}

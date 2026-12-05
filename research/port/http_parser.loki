@@ -1,0 +1,269 @@
+// research/port/http_parser.loki
+// Port of Zane libs/http/http_parser.cpp (275 lines, no V8) into the
+// Heimdall L1 subset. Purpose: measure migration cost for a module that has
+// no foreign boundary at all. Not compiled, not run.
+//
+// Mapping decisions — full table in SUBSET.md:
+//   const char* p / p_end        -> Span<u8> input + int32 index
+//   std::memchr(p, c, n)         -> index scan loop (no libc, no unsafe)
+//   std::memcmp(p, "GET", 3)    -> span.to_str(at, n).eq(lit)
+//   std::string                  -> str (owned, value semantics)
+//   std::map<string,string>      -> Map<str, str>
+//   enum ParseState              -> int32 constants (subset has no enum)
+//   std::strtoll + errno         -> parse_i64 inside unsafe (the only boundary)
+
+// state constants: 0 METHOD, 1 URL, 2 HEADER_FIELD, 3 HEADER_VALUE,
+//                  4 COMPLETE, 5 ERROR
+
+struct Parser {
+    int32 state;
+    str method;
+    str url;
+    str pathname;
+    str body;
+    Map<str, str> headers;
+    str scratch;
+    str error_msg;
+    int32 remaining_body;
+    bool has_content_length;
+
+    void reset() {
+        this.state = 0;
+        this.method = "";
+        this.url = "";
+        this.pathname = "";
+        this.body = "";
+        this.headers.clear();
+        this.scratch = "";
+        this.error_msg = "";
+        this.remaining_body = 0;
+        this.has_content_length = false;
+    }
+
+    int32 fail(str msg) {
+        this.state = 5;
+        this.error_msg = msg;
+        return -1;
+    }
+
+    // memchr replacement: index scan. No pointer, no unsafe.
+    int32 find_byte(Span<u8> input, int32 from, int32 end, u8 needle) {
+        int32 i = from;
+        while (i < end) {
+            if (input[i] == needle) {
+                return i;
+            }
+            i = i + 1;
+        }
+        return -1;
+    }
+
+    bool is_token(u8 c) {
+        if (c >= 48 && c <= 57) { return true; }
+        if (c >= 65 && c <= 90) { return true; }
+        if (c >= 97 && c <= 122) { return true; }
+        if (c == 33 || c == 35 || c == 36 || c == 37 || c == 38) { return true; }
+        if (c == 39 || c == 42 || c == 43 || c == 45 || c == 46) { return true; }
+        if (c == 94 || c == 95 || c == 96) { return true; }
+        return false;
+    }
+
+    // memcmp replacement.
+    bool eq(Span<u8> input, int32 at, str lit) {
+        return input.to_str(at, lit.len).eq(lit);
+    }
+
+    int32 parse_method(Span<u8> input, int32 start, int32 end) {
+        int32 len = end - start;
+        if (len == 0 || len > 32) {
+            return this.fail("Method too long or empty");
+        }
+        int32 i = start;
+        while (i < end) {
+            if (!this.is_token(input[i])) {
+                return this.fail("Invalid method character");
+            }
+            i = i + 1;
+        }
+        if (len == 3 && this.eq(input, start, "GET")) {
+            this.method = "GET";
+        } else if (len == 4 && this.eq(input, start, "POST")) {
+            this.method = "POST";
+        } else if (len == 3 && this.eq(input, start, "PUT")) {
+            this.method = "PUT";
+        } else if (len == 6 && this.eq(input, start, "DELETE")) {
+            this.method = "DELETE";
+        } else if (len == 4 && this.eq(input, start, "HEAD")) {
+            this.method = "HEAD";
+        } else if (len == 7 && this.eq(input, start, "OPTIONS")) {
+            this.method = "OPTIONS";
+        } else if (len == 5 && this.eq(input, start, "PATCH")) {
+            this.method = "PATCH";
+        } else {
+            return this.fail("Method not supported");
+        }
+        return 0;
+    }
+
+    int32 parse_url(Span<u8> input, int32 start, int32 end) {
+        int32 len = end - start;
+        if (len > 8192) {
+            return this.fail("URL too long");
+        }
+        this.url = input.to_str(start, len);
+        return 0;
+    }
+
+    int32 parse_header_line(Span<u8> input, int32 start, int32 end) {
+        int32 colon = this.find_byte(input, start, end, 58);
+        if (colon < 0) {
+            if (this.scratch.len > 0) {
+                this.headers.append_last(input.to_str(start, end - start));
+            }
+            return 0;
+        }
+        this.scratch = input.to_str(start, colon - start);
+        while (this.scratch.len > 0 && (this.scratch.back() == 32 || this.scratch.back() == 9)) {
+            this.scratch.pop();
+        }
+        int32 vstart = colon + 1;
+        while (vstart < end && (input[vstart] == 32 || input[vstart] == 9)) {
+            vstart = vstart + 1;
+        }
+        str val = input.to_str(vstart, end - vstart);
+        while (val.len > 0 && (val.back() == 32 || val.back() == 9)) {
+            val.pop();
+        }
+        str name = this.scratch.lower();
+        if (this.headers.has(name)) {
+            this.headers.append(name, val);
+            return 0;
+        }
+        if (this.headers.size() >= 100) {
+            return this.fail("Too many headers");
+        }
+        this.headers.set(name, val);
+        return 0;
+    }
+
+    // The only declared boundary in the whole module.
+    int32 read_content_length(str cl) {
+        int64 n = 0;
+        bool ok = false;
+        unsafe {
+            ok = parse_i64(cl, n);
+        }
+        if (!ok) {
+            return -1;
+        }
+        if (n < 0 || n > 67108864) {
+            return -1;
+        }
+        return n;
+    }
+
+    int32 execute(Span<u8> input) {
+        if (this.state == 4 || this.state == 5) {
+            this.reset();
+        }
+        int32 pos = 0;
+        int32 end = input.len;
+
+        if (this.state == 0) {
+            int32 sp = this.find_byte(input, pos, end, 32);
+            if (sp < 0) {
+                return this.fail("Invalid request line: no space after method");
+            }
+            if (this.parse_method(input, pos, sp) != 0) {
+                return -1;
+            }
+            pos = sp + 1;
+            this.state = 1;
+        }
+
+        if (this.state == 1) {
+            int32 sp = this.find_byte(input, pos, end, 32);
+            if (sp < 0) {
+                return 0;
+            }
+            if (this.parse_url(input, pos, sp) != 0) {
+                return -1;
+            }
+            pos = sp + 1;
+            while (pos < end && input[pos] != 13 && input[pos] != 10) {
+                pos = pos + 1;
+            }
+            while (pos < end && (input[pos] == 13 || input[pos] == 10)) {
+                pos = pos + 1;
+            }
+            this.state = 2;
+        }
+
+        if (this.state == 2 || this.state == 3) {
+            while (pos < end) {
+                int32 line_end = this.find_byte(input, pos, end, 10);
+                if (line_end < 0) {
+                    return 0;
+                }
+                int32 line_start = pos;
+                pos = line_end + 1;
+                int32 trim = line_end;
+                if (line_end > line_start && input[line_end - 1] == 13) {
+                    trim = line_end - 1;
+                }
+                if (line_start == trim || input[line_start] == 13) {
+                    this.state = 3;
+                    if (this.headers.has("transfer-encoding")) {
+                        return this.fail("Transfer-Encoding not supported (chunked body not yet implemented)");
+                    }
+                    if (this.headers.has("content-length")) {
+                        this.has_content_length = true;
+                        int32 n = this.read_content_length(this.headers.get("content-length"));
+                        if (n < 0) {
+                            return this.fail("Invalid or too large Content-Length");
+                        }
+                        this.remaining_body = n;
+                    }
+                    break;
+                }
+                if (this.parse_header_line(input, line_start, trim) != 0) {
+                    return -1;
+                }
+            }
+        }
+
+        if (this.state == 3) {
+            if (this.has_content_length) {
+                int32 avail = end - pos;
+                int32 to_copy = avail;
+                if (this.remaining_body < avail) {
+                    to_copy = this.remaining_body;
+                }
+                if (to_copy > 0) {
+                    this.body.push(input.to_str(pos, to_copy));
+                    this.remaining_body = this.remaining_body - to_copy;
+                    pos = pos + to_copy;
+                }
+                if (this.remaining_body <= 0) {
+                    this.state = 4;
+                }
+            } else {
+                this.state = 4;
+            }
+        }
+
+        if (this.state == 4) {
+            if (this.pathname.len == 0) {
+                int32 qpos = this.url.find("?");
+                if (qpos < 0) {
+                    this.pathname = this.url;
+                } else {
+                    this.pathname = this.url.slice(0, qpos);
+                }
+            }
+            return 0;
+        }
+
+        return 0;
+    }
+}

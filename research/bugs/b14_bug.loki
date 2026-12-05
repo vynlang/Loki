@@ -1,0 +1,7 @@
+// handle handed to a callee with unknown effect (v8-qualified)
+//@ case: bug
+//@ bug: handle handed to a callee with unknown effect (v8-qualified)
+void f() {
+    v8::Local<Value> v = get();
+    store(v);
+}

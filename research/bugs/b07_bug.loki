@@ -1,0 +1,7 @@
+// handle handed to a callee with unknown effect
+//@ case: bug
+//@ bug: handle handed to a callee with unknown effect
+void f() {
+    Local<Value> v = get();
+    store(v);
+}

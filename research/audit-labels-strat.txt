@@ -1,0 +1,303 @@
+# Stratified blind labels (seed 777, 100 per corpus).
+# Rubric: METRICS M7. A = no raw deref/heap/FFI/sync/alias escape;
+# B = only alias/view/shared-handle escape; C = any raw deref, new/delete, FFI, union, void*.
+1 C new Object + Object::Ptr
+2 C Ptr(new Object) inside asserts
+3 B Object::Ptr handle
+4 A streams only
+5 C void* in signature
+6 B returns const string&
+7 A try/catch, no raw in body
+8 A delegates
+9 A throws
+10 A init list
+11 A delegates
+12 A POD arrays, no pointer
+13 A enum return
+14 C ODBC handle params (SQLHDBC)
+15 C *_pSession deref
+16 A throws
+17 C _pExecutor-> deref
+18 A assignment
+19 C std::atomic
+20 A delegates
+21 A throws
+22 A int return
+23 A static call
+24 A return true
+25 C reinterpret_cast + placement dtor
+26 A bit ops
+27 A assignment
+28 A return false
+29 C Mutex::ScopedLock
+30 A return 0
+31 C _pNames-> deref, returns ref
+32 B NameVecPtr handle assign
+33 A delegating ctor
+34 A empty-ish body
+35 B returns File& (return *this)
+36 C ::stat POSIX call
+37 C _pOstr-> deref
+38 A int bit flags
+39 C new Channel/AutoPtr(new ...)
+40 A empty dtor
+41 A empty ctor
+42 A iterator value use
+43 A empty
+44 A tuple by value
+45 A streams
+46 A value math
+47 A Dynamic::Var value
+48 A delegates
+49 C new TestSuite returns Test*
+50 A value member call
+51 A ctor
+52 C new Connection, SocketFactory*
+53 A constant
+54 C new TestRequestHandler -> raw*
+55 A empty dtor
+56 C return *_pReactor deref
+57 A sendUrgent
+58 A iterator loop
+59 A streams
+60 A bit tests
+61 C Event::tryWait sync
+62 C _pStreamSocketImpl-> deref
+63 A session objects
+64 A streams
+65 A reactor objects
+66 B returns const string&
+67 C Document*, HPDF_Page handle
+68 A ostringstream
+69 A istream parse
+70 A ostringstream
+71 A empty ctor
+72 C returns HTTPRequestHandler*
+73 C new HTTPServer
+74 A clear vectors
+75 A request by value
+76 C reinterpret_cast + raw params
+77 C pStruct-> deref param
+78 C pStruct->name() param deref
+79 B const string& bound to call result
+80 C reinterpret_cast + pointer arith
+81 C _pFrame-> + memcpy
+82 C new Listener + AutoPtr
+83 B RemoteObject::Ptr handle param
+84 A template filter, no raw in ctor
+85 C _pRequestStream = new stringstream, returns Serializer&
+86 A value array only
+87 B RemoteObject::Ptr handle param
+88 C lambda returns new SSHSession*
+89 C new FixedRateTaskNotification
+90 C const Node* deref + AutoPtr(raw)
+91 C const_cast, returns raw Node*
+92 A returns _v
+93 A delegates
+94 A delegates
+95 B returns const string&
+96 C XML_Parser raw member (expat)
+97 A string loop, wctomb
+98 A empty
+99 B returns ClassInfo&
+100 A streams/iterators
+101 A int arrays
+102 A vector insert
+103 A enum
+104 A uint32 return
+105 A static table compare
+106 C const uint8_t* params, callbacks
+107 C p_data + pos arithmetic
+108 C writePayload(const uint8_t*) interface
+109 A bool return
+110 A bool return
+111 B returns const Request&
+112 A string return
+113 C v8 Isolate*/Local handles
+114 C v8 Isolate*/Local handles
+115 C v8 Isolate*/Local handles
+116 C static std::mutex, returns ref
+117 C unwrap -> Request* deref
+118 B returns const string&
+119 B std::function callbacks
+120 C v8 External(this), handle scope
+121 A bool return
+122 C trantor EventLoop* + capture this
+123 C v8 callback, delegates
+124 C v8 Local handles
+125 C v8 Local handles
+126 C uint8_t* p_data indexing
+127 C uint8_t* p_data indexing
+128 C p_w[off] raw writes
+129 C memcpy(p_w + off)
+130 C uint8_t* p_data + pointer arith
+131 C v8::Global handles
+132 C v8 Local handles
+133 C v8 Local handles
+134 C v8 Local handles
+135 C v8 Local handles + persistent
+136 C WideCharToMultiByte + &wstr[0]
+137 C GetSystemInfo WIN32 + v8
+138 C v8 templates
+139 C v8 callback delegation
+140 C v8 callback delegation
+141 C v8 object template
+142 C v8 BigInt handle
+143 C v8 templates
+144 C External -> StreamInternal*
+145 C External -> StreamInternal*
+146 C External -> StreamInternal*
+147 C v8 args handling
+148 C External -> StreamInternal*
+149 C External -> StreamInternal*
+150 C External -> StreamInternal*
+151 C External -> StreamInternal*
+152 C External -> StreamInternal*
+153 C v8 promise/resolver
+154 C v8 function handle
+155 C External -> StreamInternal*
+156 C v8 promise/resolver
+157 C v8 objects
+158 C v8 templates
+159 C v8 objects
+160 C FILE* param, getenv, map<FILE*>
+161 C v8 callback
+162 C v8 callback
+163 C v8 callback
+164 C uint8_t** out param, reinterpret_cast
+165 C v8 callback delegate
+166 C v8 callback delegate
+167 C v8 callback delegate
+168 C v8 callback delegate
+169 C v8 callback delegate
+170 C External -> ZlibStreamObject*, deflateEnd
+171 C External -> ZlibStreamObject*
+172 C Task* + unique_lock<mutex>
+173 C unique_lock + condition_variable
+174 A empty stub
+175 A empty stub
+176 A empty stub
+177 A empty stub
+178 A empty stub
+179 A empty stub
+180 A empty stub
+181 A empty stub
+182 A empty stub
+183 A empty stub
+184 A empty stub
+185 A empty stub
+186 A empty stub
+187 A empty stub
+188 A empty stub
+189 A empty stub
+190 A empty stub
+191 A empty stub
+192 A empty stub
+193 A empty stub
+194 A empty stub
+195 A empty stub
+196 A empty stub
+197 A empty stub
+198 A empty stub
+199 A empty stub
+200 C [this] lambdas + mutex + condition_variable
+201 A ostream flags
+202 A bit ops
+203 A bit ops
+204 C inline asm block
+205 C inline asm block
+206 C inline asm block
+207 C inline asm block
+208 A intrinsic _rotr8
+209 A intrinsic _rotr16
+210 A iterator template
+211 A iterator template
+212 A iterator template
+213 A delegates
+214 A size math
+215 A delegates
+216 A array + delegate
+217 A bounded arithmetic
+218 A iterator swap
+219 A class with rng_ member
+220 A perfect-forward ctor
+221 A loop
+222 A constexpr size
+223 C const char* pos deref + pos+1
+224 A empty struct
+225 A constant return
+226 A variadic set_stream abort
+227 C reinterpret_cast<uintptr_t>(this)
+228 A shift of increment()
+229 A constexpr math
+230 A class no_stream
+231 A return 0u
+232 A class oneseq_stream
+233 A shift delegate
+234 A return 0u
+235 A class specific_stream
+236 A returns inc_
+237 A shift
+238 A assign
+239 A init list
+240 A tag struct
+241 A tag struct
+242 A constexpr math
+243 A constant
+244 A constant
+245 A arithmetic
+246 A arithmetic
+247 A arithmetic
+248 A delegates
+249 A delegates
+250 A arithmetic
+251 A delegates
+252 A delegates
+253 A state compare
+254 A ctor arithmetic
+255 A ctor arithmetic
+256 A delegating ctor
+257 A bit loop
+258 A mixin struct bit ops
+259 A bit ops
+260 A mixin struct bit ops
+261 A bit ops
+262 A mixin struct bit ops
+263 A bit ops
+264 A empty struct
+265 A mixin struct bit ops
+266 A bit ops
+267 A bit ops
+268 A mixin struct bit ops
+269 A bit ops
+270 A mixin struct bit ops
+271 A bit ops
+272 A empty trait
+273 A mixin struct bit ops
+274 A bit ops
+275 A bit ops
+276 A mixin struct bit ops
+277 A bit ops
+278 B result_type& out param
+279 B returns result_type&
+280 A constexpr math
+281 C const result_type* param
+282 C const result_type* param
+283 C const result_type* param
+284 A delegating ctor
+285 A delegates with array member
+286 C const result_type* indexing
+287 A arithmetic
+288 A array member indexing
+289 A arithmetic
+290 A arithmetic
+291 A demo main
+292 A cout loop
+293 A printf loop
+294 A distributions
+295 A char arrays
+296 C char** argv + ptr arith
+297 C POSIX read/write
+298 A istringstream demo
+299 A cout message
+300 A vector demo

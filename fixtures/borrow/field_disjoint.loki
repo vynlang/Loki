@@ -1,0 +1,12 @@
+// fixtures/borrow/field_disjoint.loki
+//@ expect: ok
+//@ expect-box: A
+//@ rules: R1, R5
+struct Rect { int32 w; int32 h; };
+
+void grow(Rect& r) {
+    int32& w = r.w;
+    int32& h = r.h;
+    w = w + 1;
+    h = h + 1;
+}

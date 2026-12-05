@@ -1,0 +1,7 @@
+// handle returned out of its scope token
+//@ case: bug
+//@ bug: handle returned out of its scope token
+void f() {
+    Local<Value> v = get();
+    return v;
+}

@@ -1,0 +1,8 @@
+// element borrow then whole-container borrow
+//@ case: bug
+//@ bug: element borrow then whole-container borrow
+void f(vector<Item>& v) {
+    Item& a = v[0];
+    vector<Item>& all = v;
+    a.x = 1;
+}

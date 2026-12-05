@@ -1,0 +1,11 @@
+// read a field of a moved-out object
+//@ case: bug
+//@ bug: read a field of a moved-out object
+struct Node { int32 v; };
+void take(Node& n) { }
+
+void f() {
+    Node a = make();
+    take(move(a));
+    int32 x = a.v;
+}

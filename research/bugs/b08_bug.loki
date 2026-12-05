@@ -1,0 +1,8 @@
+// borrow a field while the whole is mutably borrowed
+//@ case: bug
+//@ bug: borrow a field while the whole is mutably borrowed
+void f(Rect& r) {
+    Rect& whole = r;
+    int32& w = r.w;
+    whole.h = 1;
+}

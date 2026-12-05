@@ -1,0 +1,8 @@
+// field borrow then whole borrow
+//@ case: bug
+//@ bug: field borrow then whole borrow
+void f(Rect& r) {
+    int32& w = r.w;
+    Rect& whole = r;
+    whole.h = 1;
+}

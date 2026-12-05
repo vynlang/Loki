@@ -1,0 +1,8 @@
+// two borrows of the same element
+//@ case: bug
+//@ bug: two borrows of the same element
+void f(vector<Item>& v) {
+    Item& a = v[0];
+    Item& b = v[0];
+    a.x = 1;
+}

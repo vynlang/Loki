@@ -1,0 +1,101 @@
+# blind labels for audit-200 (seed 424242), rubric as in audit-labels.txt
+1 A test harness values, lambda captures nothing
+2 B lambda capturing a reference stored in a ReadGuard object
+3 B returns Object::Ptr (refcounted handle)
+4 B Object::Ptr handles, lambdas capture nothing
+5 B returns const Var& member
+6 C Object::Ptr(new Object) manual allocation
+7 B make_shared handles
+8 A member assignment from an Attributes& parameter
+9 C _pFunc-> raw pointer member
+10 A reads a char, sets a member
+11 A string comparison
+12 C ODBC C API, SQLPOINTER/SQLSMALLINT*
+13 C _pSession->/_pExecutor-> raw members
+14 A plain struct of values
+15 A throws NotImplemented, reference param
+16 A Session/multimap/use/into values
+17 A Tuple values
+18 C returns _pData->end() through raw member
+19 B RowFormatter::Ptr shared handle stored
+20 A empty template
+21 C _pRecordSet-> raw member
+22 C _pImpl-> pimpl raw pointer
+23 A empty body, reference param
+24 A Session/Statement values, async API only
+25 A returns true
+26 C ptrStrat-> shared/raw handle + ActiveMethod thread
+27 B stores reference to external buffer + stream over it
+28 A throws BadCast
+29 A throws BadCast
+30 A convertToFP with reference target
+31 A forwards
+32 C _pNames = rNames raw name pointer
+33 C mutex lock in destructor
+34 B functor member invoked
+35 A compares ints
+36 A empty constructor
+37 C class holds raw runnable-queue pointers (q->priority())
+38 A empty destructor
+39 A ctor with value members
+40 A forwards to formatHex
+41 C char* buffer, buffer+size, buffer[0]
+42 C _address raw pointer + UnmapViewOfFile
+43 C pTask-> and delete &_threadPool
+44 C new into AutoPtr
+45 C new into AutoPtr
+46 A empty setUp
+47 A numeric limits and parse
+48 A Path assertions
+49 A arithmetic on locals
+50 C new TestSuite into raw Test* returned
+51 A empty setUp
+52 A empty destructor
+53 C new Context into Ptr
+54 B Context::Ptr handle + [&] lambda
+55 A string searches
+56 C sockets + new connection factory
+57 C (*it)-> through list of raw pointers
+58 C _pNext++ raw buffer pointers
+59 C Header* = (Header*) cast, raw packet
+60 A icompare
+61 A forwards to SocketImpl::error
+62 A member assignment
+63 C HTTPServerParams* pParams = new
+64 C HTTPServerParams* pParams = new
+65 A strings and streams
+66 A empty tearDown
+67 A body is preprocessor-empty
+68 A string splitting and asserts
+69 A ofstream + Application
+70 A reads sample member
+71 A Command values + template execute
+72 C FastMutex::ScopedLock
+73 B JSValue::Ptr shared handle
+74 B ITester::Ptr parameter
+75 B ITester::Ptr parameter, -> calls
+76 A members by reference
+77 B binds a returned const string& to a local ref, out-param
+78 C const Node* pCur walked through children
+79 A forwards to serializeData
+80 C declaration returns CppUnit::Test*
+81 B RemoteObject::Ptr param, no raw pointer in body
+82 C _pListener-> + new Authenticator
+83 C returns through _pServiceObject->
+84 B RemotingNG handles, no raw pointer
+85 C ::write POSIX FFI on a raw fd
+86 C OptionCallback(C* pObject) stores raw pointer + callback
+87 A forwards to setValue
+88 A config getString + WinService value
+89 B returns reference
+90 A reads a counter member
+91 C stores Document* pOwnerDocument
+92 A copy constructor
+93 A string members
+94 C new Document into AutoPtr
+95 B returns const string& member
+96 C const_cast<Type*>(_pType)-> on raw member
+97 A istream + value members
+98 C (Zane) uint8_t tmp[8] + tmp+id_len pointer arithmetic into payload
+99 C (Zane) v8 FunctionCallbackInfo
+100 A (Zane) empty body

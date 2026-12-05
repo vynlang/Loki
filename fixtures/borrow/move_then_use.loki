@@ -1,0 +1,13 @@
+//@ expect: reject
+//@ expect-error: L0101 @ 12:10
+//@ expect-box: A
+//@ rules: 5.2, L0101
+struct Node { int32 v; };
+
+void take(Node& n) { }
+
+void f() {
+    Node n = make();
+    take(move(n));
+    take(n);
+}

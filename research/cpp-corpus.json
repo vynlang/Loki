@@ -1,0 +1,364 @@
+{
+ "pcg-cpp": {
+  "root": "pcg-cpp",
+  "files": 56,
+  "units": 130,
+  "tally": {
+   "A": 115,
+   "B": 1,
+   "C": 14
+  },
+  "A_pct": 88.5,
+  "modules": {
+   "include": {
+    "A": 105,
+    "B": 1,
+    "C": 11,
+    "n": 117,
+    "a_pct": 89.7
+   },
+   "sample": {
+    "A": 7,
+    "B": 0,
+    "C": 1,
+    "n": 8,
+    "a_pct": 87.5
+   },
+   "test-high": {
+    "A": 2,
+    "B": 0,
+    "C": 2,
+    "n": 4,
+    "a_pct": 50.0
+   },
+   ".": {
+    "A": 1,
+    "B": 0,
+    "C": 0,
+    "n": 1,
+    "a_pct": 100.0
+   }
+  },
+  "features": {
+   "raw_pointer": 11,
+   "free_store": 3,
+   "manual_alloc": 1,
+   "reinterpret_cast": 1,
+   "ref_return": 1
+  }
+ },
+ "Poco": {
+  "root": "poco",
+  "files": 3741,
+  "units": 35455,
+  "tally": {
+   "A": 23694,
+   "B": 2005,
+   "C": 9756
+  },
+  "A_pct": 66.8,
+  "modules": {
+   "Foundation": {
+    "A": 5787,
+    "B": 497,
+    "C": 2680,
+    "n": 8964,
+    "a_pct": 64.6
+   },
+   "Data": {
+    "A": 4218,
+    "B": 208,
+    "C": 1032,
+    "n": 5458,
+    "a_pct": 77.3
+   },
+   "RemotingNG": {
+    "A": 3360,
+    "B": 294,
+    "C": 1487,
+    "n": 5141,
+    "a_pct": 65.4
+   },
+   "Net": {
+    "A": 2726,
+    "B": 236,
+    "C": 1076,
+    "n": 4038,
+    "a_pct": 67.5
+   },
+   "AI": {
+    "A": 865,
+    "B": 79,
+    "C": 519,
+    "n": 1463,
+    "a_pct": 59.1
+   },
+   "XML": {
+    "A": 665,
+    "B": 102,
+    "C": 541,
+    "n": 1308,
+    "a_pct": 50.8
+   },
+   "XSD": {
+    "A": 835,
+    "B": 170,
+    "C": 161,
+    "n": 1166,
+    "a_pct": 71.6
+   },
+   "Util": {
+    "A": 589,
+    "B": 52,
+    "C": 290,
+    "n": 931,
+    "a_pct": 63.3
+   },
+   "NetSSL_OpenSSL": {
+    "A": 511,
+    "B": 22,
+    "C": 339,
+    "n": 872,
+    "a_pct": 58.6
+   },
+   "MongoDB": {
+    "A": 500,
+    "B": 40,
+    "C": 207,
+    "n": 747,
+    "a_pct": 66.9
+   },
+   "NetSSL_Win": {
+    "A": 478,
+    "B": 21,
+    "C": 234,
+    "n": 733,
+    "a_pct": 65.2
+   },
+   "Crypto": {
+    "A": 363,
+    "B": 29,
+    "C": 215,
+    "n": 607,
+    "a_pct": 59.8
+   },
+   "Zip": {
+    "A": 396,
+    "B": 19,
+    "C": 57,
+    "n": 472,
+    "a_pct": 83.9
+   },
+   "CppParser": {
+    "A": 300,
+    "B": 22,
+    "C": 141,
+    "n": 463,
+    "a_pct": 64.8
+   },
+   "JSON": {
+    "A": 327,
+    "B": 19,
+    "C": 53,
+    "n": 399,
+    "a_pct": 82.0
+   },
+   "PDF": {
+    "A": 254,
+    "B": 22,
+    "C": 72,
+    "n": 348,
+    "a_pct": 73.0
+   },
+   "Redis": {
+    "A": 266,
+    "B": 10,
+    "C": 35,
+    "n": 311,
+    "a_pct": 85.5
+   },
+   "Prometheus": {
+    "A": 163,
+    "B": 20,
+    "C": 78,
+    "n": 261,
+    "a_pct": 62.5
+   },
+   "ActiveRecord": {
+    "A": 137,
+    "B": 26,
+    "C": 37,
+    "n": 200,
+    "a_pct": 68.5
+   },
+   "DNSSD": {
+    "A": 73,
+    "B": 25,
+    "C": 82,
+    "n": 180,
+    "a_pct": 40.6
+   },
+   "SSH": {
+    "A": 53,
+    "B": 34,
+    "C": 88,
+    "n": 175,
+    "a_pct": 30.3
+   },
+   "CodeGeneration": {
+    "A": 91,
+    "B": 10,
+    "C": 57,
+    "n": 158,
+    "a_pct": 57.6
+   },
+   "JWT": {
+    "A": 116,
+    "B": 12,
+    "C": 29,
+    "n": 157,
+    "a_pct": 73.9
+   },
+   "CppUnit": {
+    "A": 77,
+    "B": 5,
+    "C": 54,
+    "n": 136,
+    "a_pct": 56.6
+   },
+   "PageCompiler": {
+    "A": 116,
+    "B": 11,
+    "C": 7,
+    "n": 134,
+    "a_pct": 86.6
+   },
+   "PocoDoc": {
+    "A": 77,
+    "B": 2,
+    "C": 53,
+    "n": 132,
+    "a_pct": 58.3
+   },
+   "Geo": {
+    "A": 106,
+    "B": 4,
+    "C": 10,
+    "n": 120,
+    "a_pct": 88.3
+   },
+   "Serial": {
+    "A": 88,
+    "B": 2,
+    "C": 25,
+    "n": 115,
+    "a_pct": 76.5
+   },
+   "Encodings": {
+    "A": 78,
+    "B": 2,
+    "C": 29,
+    "n": 109,
+    "a_pct": 71.6
+   },
+   "ApacheConnector": {
+    "A": 25,
+    "B": 8,
+    "C": 42,
+    "n": 75,
+    "a_pct": 33.3
+   },
+   "SevenZip": {
+    "A": 20,
+    "B": 2,
+    "C": 18,
+    "n": 40,
+    "a_pct": 50.0
+   },
+   "modules": {
+    "A": 32,
+    "B": 0,
+    "C": 7,
+    "n": 39,
+    "a_pct": 82.1
+   },
+   "cmake": {
+    "A": 2,
+    "B": 0,
+    "C": 1,
+    "n": 3,
+    "a_pct": 66.7
+   }
+  },
+  "features": {
+   "raw_pointer": 4265,
+   "free_store": 3267,
+   "ref_return": 1840,
+   "thread_sync": 1739,
+   "ptr_boundary": 1536,
+   "void_ptr": 484,
+   "reinterpret_cast": 373,
+   "ref_member": 232,
+   "mem_ops": 214,
+   "posix_ffi": 159,
+   "shared_ptr": 88,
+   "lambda_capture_this": 63,
+   "manual_alloc": 57,
+   "std_function": 46,
+   "funcptr_member": 26,
+   "union": 13,
+   "weak_ptr": 3
+  }
+ },
+ "Zane": {
+  "root": "src+libs",
+  "files": 48,
+  "units": 1029,
+  "tally": {
+   "A": 355,
+   "B": 9,
+   "C": 665
+  },
+  "A_pct": 34.5,
+  "modules": {
+   "module": {
+    "A": 37,
+    "B": 9,
+    "C": 564,
+    "n": 610,
+    "a_pct": 6.1
+   },
+   ".": {
+    "A": 264,
+    "B": 0,
+    "C": 38,
+    "n": 302,
+    "a_pct": 87.4
+   },
+   "http": {
+    "A": 54,
+    "B": 0,
+    "C": 63,
+    "n": 117,
+    "a_pct": 46.2
+   }
+  },
+  "features": {
+   "raw_pointer": 451,
+   "ffi_v8": 450,
+   "foreign_handle": 320,
+   "free_store": 44,
+   "mem_ops": 36,
+   "gc_scope": 31,
+   "thread_sync": 20,
+   "reinterpret_cast": 13,
+   "ref_return": 12,
+   "std_function": 12,
+   "ptr_boundary": 10,
+   "shared_ptr": 9,
+   "void_ptr": 5,
+   "manual_alloc": 3,
+   "lambda_capture_this": 2
+  }
+ }
+}

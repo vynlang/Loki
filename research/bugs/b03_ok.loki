@@ -1,0 +1,11 @@
+// use after move, passed to a known callee — same shape, the single missing check restored
+//@ case: ok
+struct Node { int32 v; };
+void take(Node& n) { }
+
+void f() {
+    Node a = make();
+    take(move(a));
+    a = make();
+    take(a);
+}

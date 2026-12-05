@@ -1,0 +1,1871 @@
+{
+ "seed": 20261206,
+ "n": 100,
+ "frame": 36614,
+ "corpora": {
+  "Zane": 1029,
+  "Poco": 35455,
+  "pcg": 130
+ },
+ "items": [
+  {
+   "id": 1,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\HTTP\\testsuite\\src\\OAuthTest.cpp",
+   "line": 580,
+   "name": "OAuthTest::testAuthorizationCodeFlow",
+   "kind": "func",
+   "code": [
+    "OAuthTest::~OAuthTest() = default;",
+    "void OAuthTest::testAuthorizationCodeFlow()",
+    "{",
+    "AuthorizationHost host;",
+    "HTTPClient client{Poco::URI(host.endpoint())};",
+    "client.setOAuthClient(host.oauth());",
+    "assertEqual(std::size_t(1), client.listTools().size());",
+    "assertEqual(std::string(\"hi\"), echo(client, \"hi\"));",
+    "Poco::FastMutex::ScopedLock lock(host.mutex);",
+    "assertEqual(1, host.registrations);",
+    "const Object::Ptr pRegistration = parse(host.registrationRequest);"
+   ]
+  },
+  {
+   "id": 2,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\HTTP\\testsuite\\src\\OAuthTest.cpp",
+   "line": 1554,
+   "name": "OAuthTest::testRequestDeadline",
+   "kind": "func",
+   "code": [
+    "}",
+    "void OAuthTest::testRequestDeadline()",
+    "{",
+    "AuthorizationHost host;",
+    "host.set([](Settings& settings) { settings.stalls = true; });",
+    "OAuthClient::Params params;",
+    "params.timeout = Poco::Timespan(0, 300000);",
+    "HTTPClient client{Poco::URI(host.endpoint())};",
+    "client.setOAuthClient(host.oauth(params));",
+    "const Poco::Timestamp start;",
+    "try",
+    "{",
+    "(void) client.listTools();"
+   ]
+  },
+  {
+   "id": 3,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\Server\\src\\MCPConformanceServer.cpp",
+   "line": 151,
+   "name": "handlePort",
+   "kind": "func",
+   "code": [
+    "}",
+    "void handlePort(const std::string&, const std::string& value)",
+    "{",
+    "unsigned port = 0;",
+    "if (!Poco::NumberParser::tryParseUnsigned(value, port) || port > 65535)",
+    "{",
+    "throw Poco::Util::InvalidArgumentException(\"Not a port number\", value);",
+    "}",
+    "_port = static_cast<Poco::UInt16>(port);",
+    "}"
+   ]
+  },
+  {
+   "id": 4,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\fuzzing\\ServerFuzz.cpp",
+   "line": 145,
+   "name": "LLVMFuzzerTestOneInput",
+   "kind": "func",
+   "code": [
+    "}",
+    "extern \"C\" int LLVMFuzzerTestOneInput(const uint8_t* data, size_t size)",
+    "{",
+    "std::istringstream in(std::string(reinterpret_cast<const char*>(data), size));",
+    "std::ostringstream out;",
+    "server().serve(in, out, 512);",
+    "return 0;",
+    "}"
+   ]
+  },
+  {
+   "id": 5,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\AI\\MCP\\testsuite\\src\\FeaturesTest.cpp",
+   "line": 763,
+   "name": "FeaturesTest::tearDown",
+   "kind": "func",
+   "code": [
+    "}",
+    "void FeaturesTest::tearDown()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 6,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\CppParser\\testsuite\\src\\UtilityTest.cpp",
+   "line": 350,
+   "name": "UtilityTest::testCollectDependenciesHomeAndDeviceNames",
+   "kind": "func",
+   "code": [
+    "}",
+    "void UtilityTest::testCollectDependenciesHomeAndDeviceNames()",
+    "{",
+    "#if defined(POCO_OS_FAMILY_UNIX)",
+    "for (const auto& name: {\"~\"s, \"dev:\"s})",
+    "{",
+    "std::filesystem::create_directory(name);",
+    "assertTrue (File(name + \"/A.h\"s).createFile());",
+    "}",
+    "std::set<std::string> files;",
+    "std::set<std::string> directories;",
+    "Utility::collectDependencies({\"*/A.h\"s}, {}, files, directories);",
+    "assertEqual (lines({_root + \"dev:/A.h\"s, _root + \"~/A.h\"s}), lines(files));",
+    "assertEqual (lines({inRoot(\"\"), inRoot(\"inc/\"), inRoot(\"work/\")}), lines(directories));"
+   ]
+  },
+  {
+   "id": 7,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\CppUnit\\src\\TextTestResult.cpp",
+   "line": 175,
+   "name": "TextTestResult::startTest",
+   "kind": "func",
+   "code": [
+    "}",
+    "void TextTestResult::startTest(Test* test)",
+    "{",
+    "TestResult::startTest(test);",
+    "_ostr << \"\\n\" << shortName(test->toString()) << \": \" << std::flush;",
+    "}"
+   ]
+  },
+  {
+   "id": 8,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Crypto\\src\\DigestEngine.cpp",
+   "line": 26,
+   "name": "throwError",
+   "kind": "func",
+   "code": [
+    "{",
+    "[[noreturn]] void throwError(const std::string& what, const std::string& name)",
+    "{",
+    "std::string msg(what);",
+    "msg += \": \";",
+    "msg += name;",
+    "throw OpenSSLException(getError(msg));",
+    "}"
+   ]
+  },
+  {
+   "id": 9,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Crypto\\src\\RSACipherImpl.cpp",
+   "line": 306,
+   "name": "RSADecryptImpl::transform",
+   "kind": "func",
+   "code": [
+    "}",
+    "std::streamsize RSADecryptImpl::transform(",
+    "const unsigned char* input,",
+    "std::streamsize\t\t inputLength,",
+    "unsigned char*\t\t output,",
+    "std::streamsize\t\t outputLength)",
+    "{",
+    "std::streamsize rsaSize = static_cast<std::streamsize>(blockSize());",
+    "poco_assert_dbg(_pos <= rsaSize);",
+    "poco_assert (outputLength >= rsaSize);",
+    "int rc = 0;",
+    "while (inputLength > 0)",
+    "{",
+    "poco_assert_dbg (rsaSize >= _pos);",
+    "    ... (31 line body)"
+   ]
+  },
+  {
+   "id": 10,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\ODBC\\src\\Binder.cpp",
+   "line": 47,
+   "name": "Binder::~Binder",
+   "kind": "func",
+   "code": [
+    "}",
+    "Binder::~Binder()",
+    "{",
+    "freeMemory();",
+    "}"
+   ]
+  },
+  {
+   "id": 11,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\ODBC\\testsuite\\src\\ODBCTest.cpp",
+   "line": 820,
+   "name": "ODBCTest::testSetComplex",
+   "kind": "func",
+   "code": [
+    "}",
+    "void ODBCTest::testSetComplex()",
+    "{",
+    "if (!_pSession) failmsg (\"Test not available.\");",
+    "for (int i = 0; i < 8;)",
+    "{",
+    "recreatePersonTable();",
+    "_pSession->setFeature(\"autoBind\", bindValue(i));",
+    "_pSession->setFeature(\"autoExtract\", bindValue(i+1));",
+    "_pExecutor->setComplex();",
+    "i += 2;",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 12,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\PostgreSQL\\include\\Poco\\Data\\PostgreSQL\\SessionHandle.h",
+   "line": 305,
+   "name": "SessionHandle::mutex",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline Poco::FastMutex& SessionHandle::mutex()",
+    "{",
+    "return _sessionMutex;",
+    "}"
+   ]
+  },
+  {
+   "id": 13,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\PostgreSQL\\src\\BinaryExtractor.cpp",
+   "line": 1012,
+   "name": "BinaryExtractor::extract",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool BinaryExtractor::extract(std::size_t, std::list<unsigned long>&)",
+    "{",
+    "throw NotImplementedException(\"std::list extractor must be implemented.\");",
+    "}"
+   ]
+  },
+  {
+   "id": 14,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\PostgreSQL\\testsuite\\src\\PostgreSQLTest.cpp",
+   "line": 186,
+   "name": "PostgreSQLTest::testPostgreSQLOIDs",
+   "kind": "func",
+   "code": [
+    "}",
+    "void PostgreSQLTest::testPostgreSQLOIDs()",
+    "{",
+    "if (!_pSession) fail (\"Test not available.\");",
+    "std::string tableCreateString = \"CREATE TABLE Test (\"",
+    "\"charcol         char,\"",
+    "\"bigintcol       bigint,\"",
+    "\"int8col         int8,\"",
+    "\"bigserialcol    bigserial,\"",
+    "\"serial8col      serial8,\"",
+    "\"bit1col         bit(1),\"",
+    "\"bit4col         bit(4),\"",
+    "\"bit6col         bit(6),\"",
+    "\"bit8col         bit(8),\"",
+    "\"bit9col         bit(9),\""
+   ]
+  },
+  {
+   "id": 15,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\SQLite\\include\\Poco\\Data\\SQLite\\MemoryDBInspector.h",
+   "line": 483,
+   "name": "MemoryDBInspector::query",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline MemoryDBInspector::QueryResult MemoryDBInspector::query(const std::string& sql)",
+    "{",
+    "return query(sql, _maxRows);",
+    "}"
+   ]
+  },
+  {
+   "id": 16,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\SQLite\\src\\MemoryDB.cpp",
+   "line": 1769,
+   "name": "MemoryDB::deleteShards",
+   "kind": "func",
+   "code": [
+    "}",
+    "std::size_t MemoryDB::deleteShards(const std::vector<Poco::UInt32>& ids)",
+    "{",
+    "std::size_t dropped = 0;",
+    "for (Poco::UInt32 id: ids)",
+    "{",
+    "try",
+    "{",
+    "deleteShard(id);",
+    "++dropped;",
+    "}",
+    "catch (const TableLockedException& e)",
+    "{",
+    "_retryPending.store(true, std::memory_order_release);"
+   ]
+  },
+  {
+   "id": 17,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\SQLite\\src\\SessionImpl.cpp",
+   "line": 358,
+   "name": "SessionImpl::setTransactionType",
+   "kind": "func",
+   "code": [
+    "}",
+    "void SessionImpl::setTransactionType(const std::string &prop, const Poco::Any& value)",
+    "{",
+    "setTransactionType(Poco::RefAnyCast<TransactionType>(value));",
+    "}"
+   ]
+  },
+  {
+   "id": 18,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\include\\Poco\\Data\\BulkBinding.h",
+   "line": 130,
+   "name": "use",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <typename T>",
+    "[[nodiscard]] AbstractBinding::Ptr use(const std::list<T>& t, BulkFnType, const std::string& name = \"\")",
+    "{",
+    "return new BulkBinding<std::list<T>>(t, static_cast<Poco::UInt32>(t.size()), name);",
+    "}"
+   ]
+  },
+  {
+   "id": 19,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\include\\Poco\\Data\\Extraction.h",
+   "line": 85,
+   "name": "numOfRowsAllowed",
+   "kind": "func",
+   "code": [
+    "}",
+    "[[nodiscard]] std::size_t numOfRowsAllowed() const override",
+    "{",
+    "return 1u;",
+    "}"
+   ]
+  },
+  {
+   "id": 20,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\include\\Poco\\Data\\RecordSet.h",
+   "line": 439,
+   "name": "RecordSet::getTotalRowCount",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline std::size_t RecordSet::getTotalRowCount() const",
+    "{",
+    "if (UNKNOWN_TOTAL_ROW_COUNT == _totalRowCount)",
+    "return subTotalRowCount();",
+    "else",
+    "return _totalRowCount;",
+    "}"
+   ]
+  },
+  {
+   "id": 21,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\include\\Poco\\Data\\TypeHandler.h",
+   "line": 156,
+   "name": "bind",
+   "kind": "func",
+   "code": [
+    "{",
+    "public:",
+    "static void bind(std::size_t pos, const std::deque<T>& obj, AbstractBinder::Ptr pBinder, AbstractBinder::Direction dir)",
+    "{",
+    "poco_assert_dbg (!pBinder.isNull());",
+    "pBinder->bind(pos, obj, dir);",
+    "}"
+   ]
+  },
+  {
+   "id": 22,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\src\\RecordSet.cpp",
+   "line": 41,
+   "name": "RecordSet::RecordSet",
+   "kind": "func",
+   "code": [
+    "namespace Poco::Data {",
+    "RecordSet::RecordSet(const Statement& rStatement,",
+    "RowFormatter::Ptr pRowFormatter):",
+    "Statement(rStatement),",
+    "_currentRow(0),",
+    "_pBegin(new RowIterator(this, 0 == rowsExtracted())),",
+    "_pEnd(new RowIterator(this, true)),",
+    "_totalRowCount(UNKNOWN_TOTAL_ROW_COUNT)",
+    "{",
+    "if (pRowFormatter) setRowFormatter(pRowFormatter);",
+    "}"
+   ]
+  },
+  {
+   "id": 23,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\src\\StatementImpl.cpp",
+   "line": 417,
+   "name": "StatementImpl::execDirectImpl",
+   "kind": "func",
+   "code": [
+    "}",
+    "void StatementImpl::execDirectImpl(const std::string& /*query*/)",
+    "{",
+    "throw NotImplementedException(\"executeDirect() is not supported by the connector\", _rSession.connectorName());",
+    "}"
+   ]
+  },
+  {
+   "id": 24,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\testsuite\\src\\DataTest.cpp",
+   "line": 2758,
+   "name": "DataTest::testStatementExecuteWhileExecutingAsyncStatement",
+   "kind": "func",
+   "code": [
+    "}",
+    "void DataTest::testStatementExecuteWhileExecutingAsyncStatement()",
+    "{",
+    "Session sess(SessionFactory::instance().create(\"test\", \"cs\"));",
+    "for (const auto point: HOLD_POINTS)",
+    "{",
+    "Statement stmt = (sess << \"SELECT * FROM Strings\", limit(1));",
+    "stmt.setAsync(true);",
+    "Statement copy(stmt);",
+    "std::exception_ptr pCheckError;",
+    "bool held = false;",
+    "bool copyExecuteRefused = false;",
+    "{",
+    "ExecutionHold hold(point);"
+   ]
+  },
+  {
+   "id": 25,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Data\\testsuite\\src\\DataTest.cpp",
+   "line": 2917,
+   "name": "DataTest::testSQLChannelWaitStopped",
+   "kind": "func",
+   "code": [
+    "}",
+    "void DataTest::testSQLChannelWaitStopped()",
+    "{",
+    "Path dir(TemporaryFile::tempName());",
+    "dir.makeDirectory();",
+    "{",
+    "AutoPtr<SQLChannel> pChannel = new SQLChannel;",
+    "pChannel->setProperty(\"directory\", dir.toString());",
+    "pChannel->stop();",
+    "assertTrue (!pChannel->isRunning());",
+    "Message msg(\"DataTest\", \"entry after stop\", Message::PRIO_INFORMATION);",
+    "pChannel->log(msg);",
+    "Stopwatch sw;"
+   ]
+  },
+  {
+   "id": 26,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\AbstractEvent.h",
+   "line": 247,
+   "name": "notify",
+   "kind": "func",
+   "code": [
+    "}",
+    "void notify(const void* pSender, TArgs& args)",
+    "{",
+    "Poco::ScopedLockWithUnlock<TMutex> lock(_mutex);",
+    "if (!_enabled) return;",
+    "TStrategy strategy(_strategy);",
+    "lock.unlock();",
+    "strategy.notify(pSender, args);",
+    "}"
+   ]
+  },
+  {
+   "id": 27,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\AbstractEvent.h",
+   "line": 297,
+   "name": "enable",
+   "kind": "func",
+   "code": [
+    "}",
+    "void enable()",
+    "{",
+    "typename TMutex::ScopedLock lock(_mutex);",
+    "_enabled = true;",
+    "}"
+   ]
+  },
+  {
+   "id": 28,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\Dynamic\\VarHolder.h",
+   "line": 1547,
+   "name": "isArray",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool isArray() const override",
+    "{",
+    "return false;",
+    "}"
+   ]
+  },
+  {
+   "id": 29,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\Expire.h",
+   "line": 130,
+   "name": "~Expire",
+   "kind": "func",
+   "code": [
+    "}",
+    "~Expire() override",
+    "{",
+    "delete _pDelegate;",
+    "}"
+   ]
+  },
+  {
+   "id": 30,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\NamedTuple.h",
+   "line": 4859,
+   "name": "get",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <int N>",
+    "[[nodiscard]] typename TypeGetter<N, Type>::ConstHeadType& get() const",
+    "{",
+    "return TupleType::template get<N>();",
+    "}"
+   ]
+  },
+  {
+   "id": 31,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\NamedTuple.h",
+   "line": 6929,
+   "name": "set",
+   "kind": "func",
+   "code": [
+    "}",
+    "template <int N>",
+    "void set(typename TypeGetter<N, Type>::ConstHeadType& val)",
+    "{",
+    "return TupleType::template set<N>(val);",
+    "}"
+   ]
+  },
+  {
+   "id": 32,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\RWLock_POSIX.h",
+   "line": 57,
+   "name": "RWLockImpl::tryReadLockImpl",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline bool RWLockImpl::tryReadLockImpl()",
+    "{",
+    "int rc = pthread_rwlock_tryrdlock(&_rwl);",
+    "if (rc == 0)",
+    "return true;",
+    "else if (rc == EBUSY)",
+    "return false;",
+    "else",
+    "throw SystemException(\"cannot lock reader/writer lock\");",
+    "}"
+   ]
+  },
+  {
+   "id": 33,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\SimpleHashTable.h",
+   "line": 186,
+   "name": "get",
+   "kind": "func",
+   "code": [
+    "}",
+    "[[nodiscard]] const Value& get(const Key& key) const",
+    "{",
+    "UInt32 hsh = hash(key);",
+    "return getRaw(key, hsh);",
+    "}"
+   ]
+  },
+  {
+   "id": 34,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\SimpleHashTable.h",
+   "line": 298,
+   "name": "exists",
+   "kind": "func",
+   "code": [
+    "}",
+    "[[nodiscard]] bool exists(const Key& key) const",
+    "{",
+    "UInt32 hsh = hash(key);",
+    "return existsRaw(key, hsh);",
+    "}"
+   ]
+  },
+  {
+   "id": 35,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\include\\Poco\\Timespan.h",
+   "line": 220,
+   "name": "Timespan::useconds",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline int Timespan::useconds() const",
+    "{",
+    "return int(_span % 1000000);",
+    "}"
+   ]
+  },
+  {
+   "id": 36,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\ArchiveStrategy.cpp",
+   "line": 242,
+   "name": "ArchiveByNumberStrategy::~ArchiveByNumberStrategy",
+   "kind": "func",
+   "code": [
+    "}",
+    "ArchiveByNumberStrategy::~ArchiveByNumberStrategy()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 37,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\Base64Decoder.cpp",
+   "line": 177,
+   "name": "Base64DecoderIOS::~Base64DecoderIOS",
+   "kind": "func",
+   "code": [
+    "}",
+    "Base64DecoderIOS::~Base64DecoderIOS()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 38,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\File_UNIX.cpp",
+   "line": 486,
+   "name": "FileImpl::copyToImpl",
+   "kind": "func",
+   "code": [
+    "}",
+    "void FileImpl::copyToImpl(const std::string& path, int options) const",
+    "{",
+    "poco_assert (!_path.empty());",
+    "int sd = ::open(_path.c_str(), O_RDONLY);",
+    "if (sd == -1) handleLastErrorImpl(_path);",
+    "struct stat st;",
+    "if (::fstat(sd, &st) != 0)",
+    "{",
+    "int err = errno;",
+    "::close(sd);",
+    "handleLastErrorImpl(err, _path);",
+    "}",
+    "const long blockSize = st.st_blksize;"
+   ]
+  },
+  {
+   "id": 39,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\Path.cpp",
+   "line": 543,
+   "name": "Path::getBaseName",
+   "kind": "func",
+   "code": [
+    "}",
+    "std::string Path::getBaseName() const",
+    "{",
+    "std::string::size_type pos = _name.rfind('.');",
+    "if (pos != std::string::npos && pos != 0)",
+    "return _name.substr(0, pos);",
+    "else",
+    "return _name;",
+    "}"
+   ]
+  },
+  {
+   "id": 40,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\Process_UNIX.cpp",
+   "line": 53,
+   "name": "ProcessHandleImpl::ProcessHandleImpl",
+   "kind": "func",
+   "code": [
+    "namespace Poco {",
+    "ProcessHandleImpl::ProcessHandleImpl(pid_t pid):",
+    "_pid(pid),",
+    "_event(Event::EVENT_MANUALRESET)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 41,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\Thread_WIN32.cpp",
+   "line": 258,
+   "name": "getGetThreadDescriptionFunc",
+   "kind": "func",
+   "code": [
+    "}",
+    "GetThreadDescriptionFunc getGetThreadDescriptionFunc()",
+    "{",
+    "static GetThreadDescriptionFunc func = reinterpret_cast<GetThreadDescriptionFunc>(",
+    "GetProcAddress(GetModuleHandleW(L\"kernel32.dll\"), \"GetThreadDescription\"));",
+    "return func;",
+    "}"
+   ]
+  },
+  {
+   "id": 42,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\Timespan.cpp",
+   "line": 74,
+   "name": "Timespan::assign",
+   "kind": "func",
+   "code": [
+    "}",
+    "Timespan& Timespan::assign(long seconds, long microSeconds)",
+    "{",
+    "_span = TimeDiff(seconds)*SECONDS + TimeDiff(microSeconds);",
+    "return *this;",
+    "}"
+   ]
+  },
+  {
+   "id": 43,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\ULID.cpp",
+   "line": 184,
+   "name": "ULID::toString",
+   "kind": "func",
+   "code": [
+    "}",
+    "std::string ULID::toString() const",
+    "{",
+    "std::string result(26, 0);",
+    "result[0] = ENCODING[_timeHi >> 29];",
+    "result[1] = ENCODING[_timeHi >> 24 & 0x1F];",
+    "result[2] = ENCODING[_timeHi >> 19 & 0x1F];",
+    "result[3] = ENCODING[_timeHi >> 14 & 0x1F];",
+    "result[4] = ENCODING[_timeHi >> 9 & 0x1F];",
+    "result[5] = ENCODING[_timeHi >> 4 & 0x1F];",
+    "result[6] = ENCODING[((_timeHi & 0x0F) << 1) + (_timeLo >> 15)];",
+    "result[7] = ENCODING[_timeLo >> 10 & 0x1F];",
+    "result[8] = ENCODING[_timeLo >> 5 & 0x1F];",
+    "result[9] = ENCODING[_timeLo & 0x1F];"
+   ]
+  },
+  {
+   "id": 44,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\src\\Windows1252Encoding.cpp",
+   "line": 89,
+   "name": "Windows1252Encoding::convert",
+   "kind": "func",
+   "code": [
+    "}",
+    "int Windows1252Encoding::convert(const unsigned char* bytes) const",
+    "{",
+    "return _charMap[*bytes];",
+    "}"
+   ]
+  },
+  {
+   "id": 45,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\NDCTest.cpp",
+   "line": 30,
+   "name": "NDCTest::NDCTest",
+   "kind": "func",
+   "code": [
+    "using Poco::Path;",
+    "NDCTest::NDCTest(const std::string& name): CppUnit::TestCase(name)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 46,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\NotificationCenterTest.cpp",
+   "line": 228,
+   "name": "NotificationCenterTest::testNotificationCenter3",
+   "kind": "func",
+   "code": [
+    "}",
+    "#endif",
+    "#ifdef POCO_TEST_DEPRECATED",
+    "void NotificationCenterTest::testNotificationCenter3()",
+    "{",
+    "NotificationCenter nc;",
+    "Observer<NotificationCenterTest, Notification> o1(*this, &NotificationCenterTest::handle1);",
+    "Observer<NotificationCenterTest, Notification> o2(*this, &NotificationCenterTest::handle2);",
+    "nc.addObserver(o1);",
+    "assertTrue (nc.hasObserver(o1));",
+    "nc.addObserver(o2);",
+    "assertTrue (nc.hasObserver(o2));",
+    "assertTrue (nc.hasObservers());",
+    "assertTrue (nc.countObservers() == 2);",
+    "    ... (20 line body)"
+   ]
+  },
+  {
+   "id": 47,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\PipeTest.cpp",
+   "line": 143,
+   "name": "run",
+   "kind": "func",
+   "code": [
+    "}",
+    "void run()",
+    "{",
+    "char buffer[64];",
+    "while (!_stop.load(std::memory_order_acquire))",
+    "{",
+    "int n = _pipe.readBytes(buffer, sizeof(buffer));",
+    "if (n > 0)",
+    "_readCount.fetch_add(n, std::memory_order_relaxed);",
+    "else if (n == 0)",
+    "break; // Pipe closed",
+    "}",
+    "}"
+   ]
+  },
+  {
+   "id": 48,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Foundation\\testsuite\\src\\SimpleHashTableTest.cpp",
+   "line": 141,
+   "name": "SimpleHashTableTest::tearDown",
+   "kind": "func",
+   "code": [
+    "}",
+    "void SimpleHashTableTest::tearDown()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 49,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\JSON\\testsuite\\src\\JSONTest.cpp",
+   "line": 41,
+   "name": "JSONTest::JSONTest",
+   "kind": "func",
+   "code": [
+    "using Poco::DateTimeFormatter;",
+    "JSONTest::JSONTest(const std::string& name): CppUnit::TestCase(\"JSON\")",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 50,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\MongoDB\\testsuite\\src\\ReplicaSetConnectionTest.cpp",
+   "line": 473,
+   "name": "ReplicaSetConnectionTest::testFindNoReplyBounded",
+   "kind": "func",
+   "code": [
+    "}",
+    "void ReplicaSetConnectionTest::testFindNoReplyBounded()",
+    "{",
+    "Fixture fx;",
+    "scriptAction(fx.server(), \"find\"s, Action::NoReply, MAX_ATTEMPTS + 3);",
+    "Request request(OpMsgMessage::CMD_FIND);",
+    "expectThrows<Poco::IOException>([&]() { fx.send(request); },",
+    "\"sendRequest must stop after the attempt limit\"s);",
+    "assertEqual(MAX_ATTEMPTS, fx.server().commandCount(\"find\"s));",
+    "assertEqual(MAX_ATTEMPTS + 1, fx.server().commandCount(\"hello\"s));",
+    "}"
+   ]
+  },
+  {
+   "id": 51,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_OpenSSL\\src\\PrivateKeyFactoryMgr.cpp",
+   "line": 51,
+   "name": "PrivateKeyFactoryMgr::getFactory",
+   "kind": "func",
+   "code": [
+    "}",
+    "const PrivateKeyFactory* PrivateKeyFactoryMgr::getFactory(const std::string& name) const",
+    "{",
+    "FactoriesMap::const_iterator it = _factories.find(name);",
+    "if (it != _factories.end())",
+    "return it->second;",
+    "else",
+    "return nullptr;",
+    "}"
+   ]
+  },
+  {
+   "id": 52,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_OpenSSL\\testsuite\\src\\HTTPSClientSessionTest.cpp",
+   "line": 207,
+   "name": "run",
+   "kind": "func",
+   "code": [
+    "}",
+    "void run()",
+    "{",
+    "const Poco::Timespan span(50000);",
+    "try",
+    "{",
+    "while (!_socket.poll(span, Socket::SELECT_READ))",
+    "{",
+    "if (_stop) return;",
+    "}",
+    "StreamSocket connection = _socket.acceptConnection();",
+    "connection.setReceiveTimeout(Poco::Timespan(5, 0));",
+    "SecureStreamSocket client = SecureStreamSocket::attach(connection, SSLManager::instance().defaultServerContext());",
+    "char buffer[4096];",
+    "    ... (75 line body)"
+   ]
+  },
+  {
+   "id": 53,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_OpenSSL\\testsuite\\src\\TCPServerTest.cpp",
+   "line": 56,
+   "name": "CollectingConnection",
+   "kind": "type",
+   "code": [
+    "static Poco::FastMutex cerrMutex;",
+    "class CollectingConnection: public TCPServerConnection",
+    "{",
+    "public:",
+    "CollectingConnection(const StreamSocket& s): TCPServerConnection(s)",
+    "{",
+    "}",
+    "void run()",
+    "{",
+    "try",
+    "{",
+    "StreamSocket& ss = socket();",
+    "char buffer[256];",
+    "int n = ss.receiveBytes(buffer, sizeof(buffer));",
+    "while (n > 0)"
+   ]
+  },
+  {
+   "id": 54,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_Win\\src\\SecureSocketImpl.cpp",
+   "line": 196,
+   "name": "SecureSocketImpl::connect",
+   "kind": "func",
+   "code": [
+    "}",
+    "void SecureSocketImpl::connect(const SocketAddress& address, bool performHandshake)",
+    "{",
+    "setState(ST_ERROR);",
+    "_pSocket->connect(address);",
+    "connectSSL(performHandshake);",
+    "}"
+   ]
+  },
+  {
+   "id": 55,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_Win\\src\\SecureSocketImpl.cpp",
+   "line": 1065,
+   "name": "SecureSocketImpl::stateClientHandshakeLoopInit",
+   "kind": "func",
+   "code": [
+    "}",
+    "void SecureSocketImpl::stateClientHandshakeLoopInit()",
+    "{",
+    "_inSecBuffer.reset(false);",
+    "_outSecBuffer.reset(true);",
+    "if (_securityStatus == SEC_I_CONTINUE_NEEDED && _inputConsumed && _recvBufferOffset > 0 && bufferHasCompleteRecords(_recvBuffer.begin(), _recvBufferOffset))",
+    "{",
+    "setState(ST_CLIENT_HSK_LOOP_PROCESS);",
+    "}",
+    "else if (_securityStatus == SEC_E_INCOMPLETE_MESSAGE || _securityStatus == SEC_I_CONTINUE_NEEDED)",
+    "{",
+    "setState(ST_CLIENT_HSK_LOOP_RECV);",
+    "}"
+   ]
+  },
+  {
+   "id": 56,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\NetSSL_Win\\src\\SecureStreamSocketImpl.cpp",
+   "line": 132,
+   "name": "SecureStreamSocketImpl::abort",
+   "kind": "func",
+   "code": [
+    "}",
+    "void SecureStreamSocketImpl::abort()",
+    "{",
+    "reset();",
+    "_impl.abort();",
+    "}"
+   ]
+  },
+  {
+   "id": 57,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\include\\Poco\\Net\\HTMLForm.h",
+   "line": 251,
+   "name": "HTMLForm::boundary",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline const std::string& HTMLForm::boundary() const",
+    "{",
+    "return _boundary;",
+    "}"
+   ]
+  },
+  {
+   "id": 58,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\AbstractHTTPRequestHandler.cpp",
+   "line": 76,
+   "name": "AbstractHTTPRequestHandler::authenticate",
+   "kind": "func",
+   "code": [
+    "}",
+    "bool AbstractHTTPRequestHandler::authenticate()",
+    "{",
+    "return true;",
+    "}"
+   ]
+  },
+  {
+   "id": 59,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\HTTPRequestHandlerFactory.cpp",
+   "line": 27,
+   "name": "HTTPRequestHandlerFactory::~HTTPRequestHandlerFactory",
+   "kind": "func",
+   "code": [
+    "}",
+    "HTTPRequestHandlerFactory::~HTTPRequestHandlerFactory()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 60,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\HostEntry.cpp",
+   "line": 42,
+   "name": "HostEntry::HostEntry",
+   "kind": "func",
+   "code": [
+    "}",
+    "HostEntry::HostEntry(struct hostent* entry)",
+    "{",
+    "poco_check_ptr (entry);",
+    "_name = entry->h_name;",
+    "char** alias = entry->h_aliases;",
+    "if (alias)",
+    "{",
+    "while (*alias)",
+    "{",
+    "_aliases.push_back(std::string(*alias));",
+    "++alias;",
+    "}",
+    "}",
+    "removeDuplicates(_aliases);"
+   ]
+  },
+  {
+   "id": 61,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\POP3ClientSession.cpp",
+   "line": 35,
+   "name": "DialogStreamBuf",
+   "kind": "type",
+   "code": [
+    "namespace Poco::Net {",
+    "class DialogStreamBuf: public Poco::UnbufferedStreamBuf",
+    "{",
+    "public:",
+    "DialogStreamBuf(DialogSocket& socket):",
+    "_socket(socket)",
+    "{",
+    "}",
+    "~DialogStreamBuf()",
+    "{",
+    "}",
+    "private:",
+    "int readFromDevice()",
+    "{"
+   ]
+  },
+  {
+   "id": 62,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\src\\WebSocketImpl.cpp",
+   "line": 649,
+   "name": "WebSocketImpl::bind",
+   "kind": "func",
+   "code": [
+    "}",
+    "void WebSocketImpl::bind(const SocketAddress& address, bool reuseAddress, bool reusePort)",
+    "{",
+    "throw Poco::InvalidAccessException(\"Cannot bind() a WebSocketImpl\");",
+    "}"
+   ]
+  },
+  {
+   "id": 63,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\testsuite\\src\\HTTPClientSessionTest.cpp",
+   "line": 1668,
+   "name": "HTTPClientSessionTest::assertFramingRejected",
+   "kind": "func",
+   "code": [
+    "}",
+    "void HTTPClientSessionTest::assertFramingRejected(const std::string& headers)",
+    "{",
+    "ServerSocket server(SocketAddress(\"127.0.0.1\", 0));",
+    "HTTPClientSession cs(\"127.0.0.1\", server.address().port());",
+    "cs.setKeepAlive(true);",
+    "cs.setTimeout(Poco::Timespan(10, 0));",
+    "HTTPRequest request(HTTPRequest::HTTP_GET, \"/\", HTTPMessage::HTTP_1_1);",
+    "cs.sendRequest(request);",
+    "StreamSocket first = server.acceptConnection();",
+    "const std::string malformed(\"HTTP/1.1 200 OK\\r\\n\" + headers + \"\\r\\nHTTP/1.1 200 OK\\r\\nContent-Length: 5\\r\\n\\r\\nstale\");",
+    "first.sendBytes(malformed.data(), static_cast<int>(malformed.size()));",
+    "HTTPResponse response;",
+    "try",
+    "    ... (22 line body)"
+   ]
+  },
+  {
+   "id": 64,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Net\\testsuite\\src\\HTTPServerTest.cpp",
+   "line": 107,
+   "name": "RedirectRequestHandler",
+   "kind": "type",
+   "code": [
+    "};",
+    "class RedirectRequestHandler: public AbstractHTTPRequestHandler",
+    "{",
+    "public:",
+    "void run()",
+    "{",
+    "response().redirect(\"http://www.appinf.com/\");",
+    "}",
+    "};"
+   ]
+  },
+  {
+   "id": 65,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\PDF\\src\\AttributedString.cpp",
+   "line": 16,
+   "name": "AttributedString::AttributedString",
+   "kind": "func",
+   "code": [
+    "namespace Poco::PDF {",
+    "AttributedString::AttributedString():",
+    "_align(ALIGN_LEFT),",
+    "_style(STYLE_PLAIN),",
+    "_fontName(\"Helvetica\"),",
+    "_fontSize(10)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 66,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\PDF\\src\\Page.cpp",
+   "line": 490,
+   "name": "Page::getTextRenderMode",
+   "kind": "func",
+   "code": [
+    "}",
+    "Page::RenderMode Page::getTextRenderMode() const",
+    "{",
+    "return static_cast<RenderMode>(HPDF_Page_GetTextRenderingMode(_page));",
+    "}"
+   ]
+  },
+  {
+   "id": 67,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\PDF\\src\\XMLTemplate.cpp",
+   "line": 704,
+   "name": "boldFontName",
+   "kind": "func",
+   "code": [
+    "}",
+    "std::string boldFontName(const std::string& fontFamily)",
+    "{",
+    "try",
+    "{",
+    "return _pDocument->font(fontFamily + \"-Bold\", _encoding).name();",
+    "} catch (...)",
+    "{",
+    "}",
+    "return fontFamily;",
+    "}"
+   ]
+  },
+  {
+   "id": 68,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Redis\\testsuite\\src\\RedisTest.cpp",
+   "line": 1970,
+   "name": "RedisTest::testSINTERSTORE",
+   "kind": "func",
+   "code": [
+    "}",
+    "void RedisTest::testSINTERSTORE()",
+    "{",
+    "if (!_connected)",
+    "{",
+    "std::cout << \"Not connected, test skipped.\" << std::endl;",
+    "return;",
+    "}",
+    "delKey(\"key\");",
+    "delKey(\"key1\");",
+    "delKey(\"key2\");",
+    "std::vector<std::string> values1;",
+    "values1.push_back(\"a\");",
+    "values1.push_back(\"b\");"
+   ]
+  },
+  {
+   "id": 69,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\JSONRPC\\src\\JSArray.cpp",
+   "line": 34,
+   "name": "JSArray::size",
+   "kind": "func",
+   "code": [
+    "}",
+    "std::size_t JSArray::size() const",
+    "{",
+    "return _vector.size();",
+    "}"
+   ]
+  },
+  {
+   "id": 70,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\JSONRPC\\testsuite\\src\\DeserializerTest.cpp",
+   "line": 119,
+   "name": "DeserializerTest::testEmptyReply",
+   "kind": "func",
+   "code": [
+    "}",
+    "void DeserializerTest::testEmptyReply()",
+    "{",
+    "std::string reply(",
+    "\"{\\n\"",
+    "\"\\t\\\"jsonrpc\\\": \\\"2.0\\\",\\n\"",
+    "\"\\t\\\"id\\\": 0,\\n\"",
+    "\"\\t\\\"result\\\":\\n\"",
+    "\"\\t{\\n\"",
+    "\"\\t}\\n\"",
+    "\"}\\n\"",
+    ");",
+    "Deserializer deser;",
+    "std::istringstream istr(reply);",
+    "deser.setup(istr);"
+   ]
+  },
+  {
+   "id": 71,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\JSONRPC\\testsuite\\src\\TesterProxy.cpp",
+   "line": 506,
+   "name": "TesterProxy::testPermission",
+   "kind": "func",
+   "code": [
+    "}",
+    "void TesterProxy::testPermission()",
+    "{",
+    "using namespace std::string_literals;",
+    "static const std::string REMOTING__NAMES[] = {\"testPermission\"s};",
+    "const std::string& remoting__namespace(DEFAULT_NS);",
+    "Poco::RemotingNG::Transport& remoting__trans = remoting__transport();",
+    "remoting__trans.setAttribute(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, remoting__namespace);",
+    "Poco::RemotingNG::Serializer& remoting__ser = remoting__trans.beginRequest(remoting__objectId(), remoting__typeId(), REMOTING__NAMES[0], Poco::RemotingNG::Seria",
+    "remoting__ser.pushProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, remoting__namespace);",
+    "remoting__ser.serializeMessageBegin(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "remoting__ser.serializeMessageEnd(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "remoting__ser.popProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE);",
+    "Poco::RemotingNG::Deserializer& remoting__deser = remoting__trans.sendRequest(remoting__objectId(), remoting__typeId(), REMOTING__NAMES[0], Poco::RemotingNG::Se",
+    "remoting__deser.pushProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, DEFAULT_NS);"
+   ]
+  },
+  {
+   "id": 72,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\REST\\src\\FormSerializer.cpp",
+   "line": 33,
+   "name": "CharVectorPartSource",
+   "kind": "func",
+   "code": [
+    "{",
+    "public:",
+    "CharVectorPartSource(const std::vector<char>& data, const std::string& filename, const std::string& contentType):",
+    "Poco::Net::PartSource(contentType),",
+    "_data(data),",
+    "_filename(filename),",
+    "_contentType(contentType),",
+    "_stream(&data[0], data.size())",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 73,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\REST\\src\\JSONSerializer.cpp",
+   "line": 154,
+   "name": "JSONSerializer::serialize",
+   "kind": "func",
+   "code": [
+    "}",
+    "void JSONSerializer::serialize(const std::string& name, Poco::Int16 val)",
+    "{",
+    "serializeData(name, Poco::NumberFormatter::format(val));",
+    "}"
+   ]
+  },
+  {
+   "id": 74,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\REST\\src\\ScalarDeserializer.cpp",
+   "line": 81,
+   "name": "ScalarDeserializer::deserializeNullableEnd",
+   "kind": "func",
+   "code": [
+    "}",
+    "void ScalarDeserializer::deserializeNullableEnd(const std::string& /*name*/)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 75,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\SOAP\\src\\SOAPContentHandler.cpp",
+   "line": 28,
+   "name": "SOAPContentHandler::setDocumentLocator",
+   "kind": "func",
+   "code": [
+    "SOAPContentHandler::~SOAPContentHandler() = default;",
+    "void SOAPContentHandler::setDocumentLocator(const XML::Locator* /*loc*/)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 76,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\SOAP\\testsuite\\src\\SerializerTest.cpp",
+   "line": 488,
+   "name": "SerializerTest::testComplexRequest",
+   "kind": "func",
+   "code": [
+    "}",
+    "void SerializerTest::testComplexRequest()",
+    "{",
+    "const std::string expectedResult(",
+    "\"<soap:Envelope encodingStyle=\\\"http://schemas.xmlsoap.org/soap/encoding/\\\" xmlns:soap=\\\"http://schemas.xmlsoap.org/soap/envelope/\\\" xmlns:xsi=\\\"http://www.w3.o",
+    "\"<soap:Body>\"",
+    "\"<ns1:method attr1=\\\"value1\\\" attr2=\\\"2\\\" xmlns:ns1=\\\"urn:schemas-appinf-com:service:MyService:1.0\\\">\"",
+    "\"<ns1:status>\"",
+    "\"<ns1:failure>false</ns1:failure>\"",
+    "\"</ns1:status>\"",
+    "\"</ns1:method>\"",
+    "\"</soap:Body>\"",
+    "\"</soap:Envelope>\"",
+    ");",
+    "Serializer ser;"
+   ]
+  },
+  {
+   "id": 77,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\include\\Poco\\RemotingNG\\TCP\\Frame.h",
+   "line": 324,
+   "name": "Frame::payloadEnd",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline const char* Frame::payloadEnd() const",
+    "{",
+    "return _buffer.begin() + FRAME_OFFSET_PAYLOAD + getPayloadSize();",
+    "}"
+   ]
+  },
+  {
+   "id": 78,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\src\\ServerConnection.cpp",
+   "line": 71,
+   "name": "printable",
+   "kind": "func",
+   "code": [
+    "}",
+    "[[nodiscard]] std::string printable(const std::string& peerText)",
+    "{",
+    "std::string result;",
+    "result.reserve(peerText.size());",
+    "for (const char c: peerText)",
+    "{",
+    "if (Poco::Ascii::isPrintable(static_cast<unsigned char>(c)))",
+    "{",
+    "result += c;",
+    "}",
+    "else",
+    "{",
+    "result += '%';",
+    "    ... (16 line body)"
+   ]
+  },
+  {
+   "id": 79,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\testsuite\\src\\DerivedTesterProxyFactory.cpp",
+   "line": 23,
+   "name": "DerivedTesterProxyFactory::createProxy",
+   "kind": "func",
+   "code": [
+    "}",
+    "Poco::RemotingNG::Proxy* DerivedTesterProxyFactory::createProxy(const Poco::RemotingNG::Identifiable::ObjectId& oid) const",
+    "{",
+    "return new DerivedTesterProxy(oid);",
+    "}"
+   ]
+  },
+  {
+   "id": 80,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\testsuite\\src\\GuardedTesterEventSubscriber.cpp",
+   "line": 32,
+   "name": "invoke",
+   "kind": "func",
+   "code": [
+    "}",
+    "void invoke(Poco::RemotingNG::ServerTransport& remoting__trans, Poco::RemotingNG::Deserializer& remoting__deser, Poco::RemotingNG::RemoteObject::Ptr remoting__p",
+    "{",
+    "using namespace std::string_literals;",
+    "static const std::string REMOTING__NAMES[] = {\"testOneWayEvent\"s,\"data\"s};",
+    "std::string data;",
+    "remoting__deser.deserializeMessageBegin(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_EVENT);",
+    "Poco::RemotingNG::TypeDeserializer<std::string>::deserialize(REMOTING__NAMES[1], true, remoting__deser, data);",
+    "remoting__deser.deserializeMessageEnd(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_EVENT);",
+    "try",
+    "{",
+    "_pProxy->testOneWayEvent(nullptr, data);",
+    "}",
+    "catch (...)",
+    "{"
+   ]
+  },
+  {
+   "id": 81,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\testsuite\\src\\RemotingTest.cpp",
+   "line": 1134,
+   "name": "SubscriberConnection::createProxy",
+   "kind": "func",
+   "code": [
+    "}",
+    "Poco::AutoPtr<TesterProxy> SubscriberConnection::createProxy()",
+    "{",
+    "const std::string protocol(\"tcp.subscriber\");",
+    "Poco::RemotingNG::TransportFactoryManager::instance().registerFactory(protocol, new Poco::RemotingNG::TCP::TransportFactory(_connectionManager));",
+    "Poco::AutoPtr<TesterProxy> pProxy = new TesterProxy(\"TheTester\");",
+    "pProxy->remoting__connect(protocol, _objectURI);",
+    "Poco::RemotingNG::TransportFactoryManager::instance().unregisterFactory(protocol);",
+    "return pProxy;",
+    "}"
+   ]
+  },
+  {
+   "id": 82,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\TCP\\testsuite\\src\\TesterProxy.cpp",
+   "line": 799,
+   "name": "TesterProxy::testStruct21",
+   "kind": "func",
+   "code": [
+    "}",
+    "Struct2 TesterProxy::testStruct21(const Struct2& s1)",
+    "{",
+    "using namespace std::string_literals;",
+    "static const std::string REMOTING__NAMES[] = {\"testStruct21\"s,\"s1\"s};",
+    "const std::string& remoting__namespace(DEFAULT_NS);",
+    "Poco::RemotingNG::Transport& remoting__trans = remoting__transport();",
+    "remoting__trans.setAttribute(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, remoting__namespace);",
+    "Poco::RemotingNG::Serializer& remoting__ser = remoting__trans.beginRequest(remoting__objectId(), remoting__typeId(), REMOTING__NAMES[0], Poco::RemotingNG::Seria",
+    "remoting__ser.pushProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, remoting__namespace);",
+    "remoting__ser.serializeMessageBegin(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "Poco::RemotingNG::TypeSerializer<Struct2>::serialize(REMOTING__NAMES[1], s1, remoting__ser);",
+    "remoting__ser.serializeMessageEnd(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "remoting__ser.popProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE);",
+    "Poco::RemotingNG::Deserializer& remoting__deser = remoting__trans.sendRequest(remoting__objectId(), remoting__typeId(), REMOTING__NAMES[0], Poco::RemotingNG::Se"
+   ]
+  },
+  {
+   "id": 83,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\RemotingNG\\testsuite\\src\\TesterProxy.cpp",
+   "line": 85,
+   "name": "TesterProxy::fireTestFilteredEvent",
+   "kind": "func",
+   "code": [
+    "}",
+    "void TesterProxy::fireTestFilteredEvent(int arg)",
+    "{",
+    "using namespace std::string_literals;",
+    "static const std::string REMOTING__NAMES[] = {\"fireTestFilteredEvent\"s,\"arg\"s};",
+    "const std::string& remoting__namespace(DEFAULT_NS);",
+    "Poco::RemotingNG::Transport& remoting__trans = remoting__transport();",
+    "remoting__trans.setAttribute(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, remoting__namespace);",
+    "Poco::RemotingNG::Serializer& remoting__ser = remoting__trans.beginRequest(remoting__objectId(), remoting__typeId(), REMOTING__NAMES[0], Poco::RemotingNG::Seria",
+    "remoting__ser.pushProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE, remoting__namespace);",
+    "remoting__ser.serializeMessageBegin(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "Poco::RemotingNG::TypeSerializer<int>::serialize(REMOTING__NAMES[1], arg, remoting__ser);",
+    "remoting__ser.serializeMessageEnd(REMOTING__NAMES[0], Poco::RemotingNG::SerializerBase::MESSAGE_REQUEST);",
+    "remoting__ser.popProperty(Poco::RemotingNG::SerializerBase::PROP_NAMESPACE);",
+    "Poco::RemotingNG::Deserializer& remoting__deser = remoting__trans.sendRequest(remoting__objectId(), remoting__typeId(), REMOTING__NAMES[0], Poco::RemotingNG::Se"
+   ]
+  },
+  {
+   "id": 84,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Serial\\testsuite\\src\\SerialPortTest.cpp",
+   "line": 206,
+   "name": "SerialPortTest::setUp",
+   "kind": "func",
+   "code": [
+    "SerialPortTest::~SerialPortTest() = default;",
+    "void SerialPortTest::setUp()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 85,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Util\\include\\Poco\\Util\\Units.h",
+   "line": 878,
+   "name": "atto",
+   "kind": "type",
+   "code": [
+    "template <typename U> struct femto { typedef Scale<typename pico<U>::type, 1000> type; };",
+    "template <typename U> struct atto { typedef Scale<typename femto<U>::type, 1000> type; };"
+   ]
+  },
+  {
+   "id": 86,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\Util\\testsuite\\src\\ConfigurationMapperTest.cpp",
+   "line": 189,
+   "name": "ConfigurationMapperTest::suite",
+   "kind": "func",
+   "code": [
+    "}",
+    "CppUnit::Test* ConfigurationMapperTest::suite()",
+    "{",
+    "CppUnit::TestSuite* pSuite = new CppUnit::TestSuite(\"ConfigurationMapperTest\");",
+    "AbstractConfigurationTest_addTests(pSuite, ConfigurationMapperTest);",
+    "CppUnit_addTest(pSuite, ConfigurationMapperTest, testMapper1);",
+    "CppUnit_addTest(pSuite, ConfigurationMapperTest, testMapper2);",
+    "CppUnit_addTest(pSuite, ConfigurationMapperTest, testMapper3);",
+    "CppUnit_addTest(pSuite, ConfigurationMapperTest, testMapper4);",
+    "return pSuite;",
+    "}"
+   ]
+  },
+  {
+   "id": 87,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\include\\Poco\\XML\\QName.h",
+   "line": 100,
+   "name": "QName::prefix",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline const std::string& QName::prefix() const",
+    "{",
+    "return _prefix;",
+    "}"
+   ]
+  },
+  {
+   "id": 88,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\include\\Poco\\XML\\XMLStreamParser.h",
+   "line": 513,
+   "name": "XMLStreamParser::nextExpect",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline void XMLStreamParser::nextExpect(EventType e, const QName& qn, Content c)",
+    "{",
+    "nextExpect(e, qn);",
+    "poco_assert(e == EV_START_ELEMENT);",
+    "content(c);",
+    "}"
+   ]
+  },
+  {
+   "id": 89,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\src\\Attributes.cpp",
+   "line": 22,
+   "name": "Attributes::~Attributes",
+   "kind": "func",
+   "code": [
+    "namespace Poco::XML {",
+    "Attributes::~Attributes()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 90,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\src\\SAXParser.cpp",
+   "line": 44,
+   "name": "SAXParser::SAXParser",
+   "kind": "func",
+   "code": [
+    "}",
+    "SAXParser::SAXParser(const XMLString& encoding):",
+    "_namespaces(true),",
+    "_namespacePrefixes(false)",
+    "{",
+    "_engine = new ParserEngine(encoding);",
+    "}"
+   ]
+  },
+  {
+   "id": 91,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XML\\src\\XMLFilterImpl.cpp",
+   "line": 167,
+   "name": "XMLFilterImpl::parseMemoryNP",
+   "kind": "func",
+   "code": [
+    "}",
+    "void XMLFilterImpl::parseMemoryNP(const char* xml, std::size_t size)",
+    "{",
+    "setupParse();",
+    "_pParent->parseMemoryNP(xml, size);",
+    "}"
+   ]
+  },
+  {
+   "id": 92,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XSD\\Types\\include\\Poco\\XSD\\Types\\SimpleRestriction.h",
+   "line": 87,
+   "name": "SimpleRestriction::isList",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline bool SimpleRestriction::isList() const",
+    "{",
+    "return false;",
+    "}"
+   ]
+  },
+  {
+   "id": 93,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XSD\\Types\\src\\Annotation.cpp",
+   "line": 36,
+   "name": "Annotation::Annotation",
+   "kind": "func",
+   "code": [
+    "Annotation::~Annotation() = default;",
+    "Annotation::Annotation(const Annotation& ann):",
+    "Visitable(),",
+    "_content(ann._content),",
+    "_id(ann._id)",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 94,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XSD\\Types\\src\\GroupRef.cpp",
+   "line": 59,
+   "name": "GroupRef::name",
+   "kind": "func",
+   "code": [
+    "}",
+    "const std::string& GroupRef::name() const",
+    "{",
+    "poco_assert_dbg (_pGroup);",
+    "return _pGroup->name();",
+    "}"
+   ]
+  },
+  {
+   "id": 95,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\XSD\\Types\\src\\SequenceIterator.cpp",
+   "line": 43,
+   "name": "SequenceIterator::SequenceIterator",
+   "kind": "func",
+   "code": [
+    "}",
+    "SequenceIterator::SequenceIterator(const std::vector<OrderIterator>& its, UInt32 min):",
+    "OrderIteratorImpl(),",
+    "_min(min),",
+    "_max(1),",
+    "_vecIt(),",
+    "_next()",
+    "{",
+    "}"
+   ]
+  },
+  {
+   "id": 96,
+   "corpus": "Poco",
+   "path": "D:\\project\\poco\\modules\\testsuite\\src\\ModulesTest.cpp",
+   "line": 255,
+   "name": "ModulesTest::testCrypto",
+   "kind": "func",
+   "code": [
+    "}",
+    "void ModulesTest::testCrypto()",
+    "{",
+    "#ifdef ENABLE_CRYPTO",
+    "Poco::Crypto::DigestEngine engine(\"SHA256\");",
+    "engine.update(\"abc\");",
+    "assertEqual(\"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad\", Poco::DigestEngine::digestToHex(engine.digest()));",
+    "Poco::Crypto::Cipher::Ptr pCipher = Poco::Crypto::CipherFactory::defaultFactory().createCipher(",
+    "Poco::Crypto::RSAKey(Poco::Crypto::RSAKey::KL_1024, Poco::Crypto::RSAKey::EXP_SMALL),",
+    "RSA_PADDING_PKCS1_OAEP);",
+    "const std::string plain(\"modules\");",
+    "assertEqual(plain, pCipher->decryptString(pCipher->encryptString(plain)));",
+    "#endif",
+    "}"
+   ]
+  },
+  {
+   "id": 97,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\builtin\\server\\server.cpp",
+   "line": 321,
+   "name": "Server::stop",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Server::stop(std::function<void()> on_stop) {",
+    "if (!m_running) return;",
+    "m_on_stop = std::move(on_stop);",
+    "if (up_tcp_server) {",
+    "trantor::EventLoop* p_loop = up_tcp_server->getLoop();",
+    "if (p_loop) {",
+    "p_loop->runInLoop([this, p_loop]() {",
+    "up_tcp_server->stop();",
+    "p_loop->quit();",
+    "});",
+    "}"
+   ]
+  },
+  {
+   "id": 98,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\node\\zlib\\zlib.cpp",
+   "line": 1760,
+   "name": "reset",
+   "kind": "func",
+   "code": [
+    "}",
+    "void reset() {",
+    "if (p_prepared) BrotliEncoderDestroyPreparedDictionary(p_prepared);",
+    "p_prepared = nullptr;",
+    "if (m_is_encoder) {",
+    "if (p_enc) BrotliEncoderDestroyInstance(p_enc);",
+    "p_enc = BrotliEncoderCreateInstance(nullptr, nullptr, nullptr);",
+    "} else {",
+    "if (p_dec) BrotliDecoderDestroyInstance(p_dec);",
+    "p_dec = BrotliDecoderCreateInstance(nullptr, nullptr, nullptr);",
+    "}",
+    "m_finished = false;",
+    "}"
+   ]
+  },
+  {
+   "id": 99,
+   "corpus": "Zane",
+   "path": "D:\\project\\Zane\\Zane\\src\\module\\timer.cpp",
+   "line": 104,
+   "name": "Timer::clearInterval",
+   "kind": "func",
+   "code": [
+    "}",
+    "void Timer::clearInterval(const v8::FunctionCallbackInfo<v8::Value>& args) {",
+    "clearTimeout(args);",
+    "}"
+   ]
+  },
+  {
+   "id": 100,
+   "corpus": "pcg",
+   "path": "D:\\project\\Total-Random\\pcg-cpp\\include\\pcg_extras.hpp",
+   "line": 400,
+   "name": "rotr",
+   "kind": "func",
+   "code": [
+    "}",
+    "inline uint64_t rotr(uint64_t value, bitcount_t rot)",
+    "{",
+    "return _rotr64(value, rot);",
+    "}"
+   ]
+  }
+ ]
+}

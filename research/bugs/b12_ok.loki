@@ -1,0 +1,6 @@
+// element borrow then whole-container borrow — same shape, the single missing check restored
+//@ case: ok
+void f(vector<Item>& v) {
+    Item& a = v[0];
+    a.x = 1;
+}

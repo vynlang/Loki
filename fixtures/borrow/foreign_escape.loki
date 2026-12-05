@@ -1,0 +1,8 @@
+//@ expect: reject
+//@ expect-error: L0150 @ 7:5
+//@ expect-box: B
+//@ rules: F-02
+void handler() {
+    v8::Local<Value> v = get();
+    store(v);
+}

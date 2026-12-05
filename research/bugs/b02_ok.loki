@@ -1,0 +1,6 @@
+// field borrow then whole borrow — same shape, the single missing check restored
+//@ case: ok
+void f(Rect& r) {
+    int32& w = r.w;
+    w = 1;
+}

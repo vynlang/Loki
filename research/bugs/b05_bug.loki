@@ -1,0 +1,11 @@
+// move the same place twice
+//@ case: bug
+//@ bug: move the same place twice
+struct Node { int32 v; };
+void take(Node& n) { }
+
+void f() {
+    Node a = make();
+    Node b = move(a);
+    Node c = move(a);
+}

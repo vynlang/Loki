@@ -1,0 +1,8 @@
+// handle returned out of its scope token (v8-qualified) — same shape, the single missing check restored
+//@ case: ok
+void known_store(v8::Local<Value> v) { }
+
+void f() {
+    v8::Local<Value> v = get();
+    known_store(v);
+}

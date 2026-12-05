@@ -1,0 +1,184 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OOP vào Heimdall — ví dụ và cách làm</title>
+<style>
+:root{--fg:#e6e6e6;--mut:#9aa0a6;--line:#2a2f36;--card:#171a1f;--bg:#0e1013;--accent:#57b98b;--warn:#d99a4e;--bad:#d4736f}
+@media (prefers-color-scheme:light){:root{--fg:#1b1f24;--mut:#5b636b;--line:#d7dbe0;--card:#f6f7f9;--bg:#fff;--accent:#2f8f68;--warn:#a4722c;--bad:#b3453f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14.5px/1.55 var(--font-sans,system-ui,-apple-system,"Segoe UI",sans-serif)}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 30px}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:-.01em}
+h2{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600;margin:24px 0 10px}
+.sub{color:var(--mut);font-size:13px;margin:0}
+.defs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 0}
+.defs div{border:1px solid var(--line);border-radius:9px;padding:9px 10px;background:var(--card)}
+.defs b{display:block;font:600 11px/1.4 var(--font-mono,ui-monospace,monospace);color:var(--accent);margin-bottom:3px}
+.defs span{font-size:11.5px;color:var(--mut);line-height:1.45;display:block}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:12px 13px;margin:0 0 11px}
+.exh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.exh h3{font-size:13.5px;margin:0;font-weight:600;flex:1 1 auto;min-width:130px}
+.num{font:600 10px/1 var(--font-mono,monospace);color:var(--bg);background:var(--fg);border-radius:5px;padding:4px 6px}
+.rules{font:600 10px/1 var(--font-mono,monospace);color:var(--mut);border:1px solid var(--line);border-radius:5px;padding:4px 6px;white-space:nowrap}
+.chip{font:600 10px/1 var(--font-mono,monospace);border-radius:999px;padding:4px 8px;border:1px solid;white-space:nowrap}
+.chip.a{color:var(--accent);border-color:var(--accent)}
+.chip.b{color:var(--warn);border-color:var(--warn)}
+.chip.c{color:var(--bad);border-color:var(--bad)}
+pre{margin:0;padding:10px 11px;background:color-mix(in srgb,var(--fg) 5%,transparent);border:1px solid var(--line);border-radius:8px;overflow-x:auto;font:12px/1.7 var(--font-mono,ui-monospace,"SF Mono",monospace);color:var(--fg);tab-size:4}
+.verdict{margin:9px 0 0;font-size:12.5px;display:flex;gap:8px;align-items:flex-start}
+.verdict b{flex:none}
+.verdict.ok b{color:var(--accent)} .verdict.no b{color:var(--bad)} .verdict.warn b{color:var(--warn)}
+code{font:11.5px var(--font-mono,ui-monospace,monospace);background:color-mix(in srgb,var(--fg) 8%,transparent);padding:1px 4px;border-radius:4px}
+details{margin-top:8px}
+summary{cursor:pointer;color:var(--mut);font-size:11.5px;list-style:none}
+summary:hover{color:var(--fg)}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"› ";display:inline-block;transition:transform .15s}
+details[open] summary::before{transform:rotate(90deg)}
+details p{margin:7px 0 0;font-size:12px;color:var(--mut);line-height:1.5}
+.pipe{display:grid;gap:6px}
+.step{display:grid;grid-template-columns:22px 1fr;gap:9px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.step i{font:600 10px/1 var(--font-mono,monospace);color:var(--mut);padding-top:4px}
+.step b{display:block;font-size:12.5px;font-weight:600}
+.step span{font-size:11.5px;color:var(--mut);line-height:1.45}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+thead th{color:var(--mut);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+td:first-child{width:40%}
+ul{margin:0;padding-left:18px} li{margin:0 0 6px;font-size:12.5px}
+li em{color:var(--mut);font-style:normal}
+.foot{margin-top:20px;border-left:3px solid var(--accent);padding-left:12px;font-size:12px;color:var(--mut);line-height:1.55}
+@media (max-width:560px){.defs{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>OOP đi vào checker thế nào</h1>
+<p class="sub">Năm ví dụ — mỗi cái một luật — rồi tới đường ống thật sự chạy chúng.</p>
+<div class="defs">
+<div><b>place</b><span>Vị trí: <code>r.w</code>, <code>this.side</code>, <code>*p</code>. Kiểm trên đây, không trên tên biến.</span></div>
+<div><b>loan</b><span>Một lượt mượn trên place: mutability + vùng sống tính theo <i>điểm</i>, không theo scope.</span></div>
+<div><b>region</b><span>Tập program point nơi loan còn sống. Hết dùng là hết loan, không chờ hết block.</span></div>
+</div>
+
+<h2>Ví dụ</h2>
+<div class="ex">
+<div class="exh"><span class="num">1</span><h3>Hai field của cùng một object</h3><span class="rules">R1 · R5</span><span class="chip a">hộp A</span></div>
+<pre>struct Rect { int32 w; int32 h; }
+
+void grow(Rect&amp; r) {
+    int32&amp; w = r.w;
+    int32&amp; h = r.h;      // hai place rời nhau
+    w = w + 1;
+    h = h + 1;
+}</pre>
+<div class="verdict ok"><b>✓</b><div>Chấp nhận. Đây là lý do phải kiểm theo place, không theo biến.</div></div>
+<details><summary>checker ghi gì</summary><p>Hai loan <code>{r.w, mut}</code> và <code>{r.h, mut}</code>. Chồng nhau được định nghĩa bằng <b>quan hệ tiền tố</b>: <code>r.w</code> không là tiền tố của <code>r.h</code> ⇒ không conflict.</p><p>Nếu key theo tên biến — như bản Vyn hiện tại — cả hai đều là "borrow của <code>r</code>", lượt thứ hai bị reject. Đó là false positive đắt nhất của mô hình cũ.</p></details></div>
+<div class="ex">
+<div class="exh"><span class="num">2</span><h3>Method gọi method, và upcast</h3><span class="rules">R2 · R3 · R4</span><span class="chip a">hộp A</span></div>
+<pre>struct Shape { virtual void update(); };
+
+struct Square : Shape {
+    int32 side;
+    void update() override { this.reset(); }
+    void reset() { this.side = 0; }
+};
+
+void tick(Shape&amp; s) { s.update(); }</pre>
+<div class="verdict ok"><b>✓</b><div>Chấp nhận: <code>this</code> và upcast là reborrow, không phải loan mới.</div></div>
+<details><summary>checker ghi gì</summary><p><code>this</code> là loan trên receiver, sống suốt thân method, mutability theo <code>const</code>. <code>this.reset()</code> tạo loan con <b>cùng place</b>; nếu tính là loan thứ hai thì mọi chuỗi method đều chết, nên R3 miễn trừ quan hệ cha–con.</p><p>Upcast <code>Square&amp; → Shape&amp;</code> không tạo loan: <code>Base</code> là tiền tố place của <code>Derived</code>, nên là <b>cùng một loan, đổi view</b>. Hệ quả đúng: khi <code>base</code> còn sống và mutable thì <code>sq.side</code> bị chặn.</p></details></div>
+<div class="ex">
+<div class="exh"><span class="num">3</span><h3>Receiver và tham số cùng một object</h3><span class="rules">R6</span><span class="chip a">hộp A</span></div>
+<pre>void sink(vector&amp;lt;Item&amp;gt;&amp;amp; v) {
+    v.push(v[0]);        // receiver và arg chồng nhau
+}</pre>
+<div class="verdict ok"><b>✓</b><div>Chấp nhận được nhờ two-phase receiver.</div></div>
+<details><summary>checker ghi gì</summary><p>Thứ tự: eval tham số trước ⇒ loan <code>v[0]</code> (shared) đang sống; receiver <code>v</code> mới chỉ <b>reservation</b> (yếu, chưa active). Tại call, reservation nâng thành loan mutable trên <code>*v</code>, và vì <code>v[0]</code> là <b>con</b> của cùng receiver nên được miễn trừ.</p><p>Không có reservation, hoặc activate quá sớm ⇒ <code>L0120</code>. Vì vậy R6 nằm trong lõi, không phải danh sách "nice to have".</p></details></div>
+<div class="ex">
+<div class="exh"><span class="num">4</span><h3>Callback giữ <code>this</code></h3><span class="rules">R3 · Q2</span><span class="chip b">hộp B</span></div>
+<pre>struct Button {
+    void (*onClick)(Button&amp;);
+    void click() { this.onClick(this); }   // truyền reborrow
+};
+
+void install(Button&amp; b) {
+    b.onClick = &amp;save;    // save() có thể lưu b lại
+}</pre>
+<div class="verdict warn"><b>!</b><div>Nhận dạng reborrow ở call; nếu callee lưu con trỏ thì cả vùng thành hộp B.</div></div>
+<details><summary>checker ghi gì</summary><p>Truyền <code>this</code> vào con trỏ hàm là reborrow, không phải loan thứ hai — nếu không, mọi GUI/observer đều bị reject. Nhưng "callee có lưu lại hay không" là <b>effect</b> của hàm, và effect trên con trỏ hàm vẫn là câu hỏi mở <b>Q2</b>.</p><p>Trong lúc chờ: hàm không có effect annotation bị xếp hộp B — khai báo đồ thị, chỉ kiểm "anchor còn sống", không kiểm alias.</p></details></div>
+<div class="ex">
+<div class="exh"><span class="num">5</span><h3>Handle V8 ra khỏi scope</h3><span class="rules">F-02 · L0150</span><span class="chip c">hộp C</span></div>
+<pre>void handler() {
+    v8::Local&amp;lt;Value&amp;gt; v = get();
+    store(v);      // handle sống lâu hơn scope token
+}</pre>
+<div class="verdict no"><b>✗</b><div>Từ chối: <code>L0150</code> — handle thoát scope token.</div></div>
+<details><summary>checker ghi gì</summary><p>Handle không phải <code>T&amp;</code>. Nó là chứng từ của một scope do GC/V8 nắm: chỉ sống trong scope token của nó. Mang ra ngoài là lỗi compile-time, không phải "nhớ cẩn thận".</p><p>Không có cách borrow-check bộ nhớ GC cho đúng, nên thiết kế không thử: trong scope dùng bình thường, ngoài scope phải tạo handle mới hoặc vào <code>unverified</code>.</p></details></div>
+
+<h2>Cách triển khai</h2>
+<div class="pipe"><div class="step"><i>1</i><div><b>Parse</b><span>AST của subset Vyn. Hand-written, không phụ thuộc clang (D7). clang chỉ làm oracle offline.</span></div></div>
+<div class="step"><i>2</i><div><b>Resolve</b><span>Mỗi biểu thức thành <code>Place</code>: root + danh sách segment. Field kế thừa được chèn thành segment tiền tố, nên <code>Base</code> tự động là tiền tố của <code>Derived</code>.</span></div></div>
+<div class="step"><i>3</i><div><b>Loan</b><span>Duyệt statement, phát <code>Loan</code> cho mỗi <code>&amp;</code>/<code>&amp;mut</code>/receiver. Chưa biết sống bao lâu — chỉ biết vị trí và mutability.</span></div></div>
+<div class="step"><i>4</i><div><b>Liveness</b><span>Chạy ngược trên CFG để có <code>region</code> = tập point. Đây là chỗ NLL-lite thay lexical scope.</span></div></div>
+<div class="step"><i>5</i><div><b>Sweep</b><span>Tại từng point, so mọi cặp loan còn sống: chồng place + ít nhất một mutable + không phải cha–con ⇒ lỗi.</span></div></div>
+<div class="step"><i>6</i><div><b>Report</b><span>Span + place path (không phải tên biến) + mã <code>L01xx</code>; <code>--json</code> để script đếm A/B/C.</span></div></div></div>
+
+<h2>Dữ liệu</h2>
+<pre>Place  { root: Local|Temp|This|Foreign, segs: [Field(sym) | Index(local) | Deref] }
+
+Loan   { place, mutability, region: BitSet&lt;Point&gt;,
+         parent: Option&lt;LoanId&gt;, phase: Reserve|Active }
+
+Obj    { init: BitSet&lt;Field&gt;, moved: bool, pinned: bool, needs_drop: bool }</pre>
+
+<h2>Hai vòng lặp lõi</h2>
+<pre>fn overlap(a, b) -&gt; bool = a.segs starts_with b.segs || b.segs starts_with a.segs
+
+for pt in points:
+    live = loans where l.region[pt]
+    for (p, q) in pairs(live):
+        if overlap(p.place, q.place)
+           and (p.mut or q.mut)
+           and not parent_of(p, q):       // reborrow: R3, R4
+               error(L0110 / L0111 / L0120, place: deeper_of(p, q))</pre>
+<pre>// two-phase receiver — R6
+eval(args)      -&gt; loans on args live; receiver = Reserve
+activate(call)  -&gt; Reserve vs live args:
+                   child of receiver  =&gt; upgrade, no error
+                   unrelated overlap  =&gt; L0120</pre>
+<p class="note">Độ phức tạp naive <code>O(points × loans²)</code> là đủ cho fixture ≤ 200 dòng. Không tối ưu trước L6.</p>
+
+<h2>L1 chạy thật</h2>
+<pre>python research/heimdall_l1.py --fixtures fixtures/borrow
+
+fixture                  box   expect-error    got        verdict
+alias_field.loki         A     L0120 @ 9:5     match      PASS
+foreign_escape.loki      B     L0150 @ 7:5     match      PASS
+move_then_use.loki       A     L0101 @ 12:10   match      PASS
+reborrow_after_move.loki A     none            ok         PASS
+field_disjoint.loki      A     none            ok         PASS
+             ... 8 file, fails=0</pre>
+<p class="note">3/9 mã. L1 kiểm xung đột <em>lúc khai báo borrow</em> và <em>lúc đọc sau move</em>; call site
+được miễn trừ theo R3/R6 nên <code>v.push(v[0])</code> qua — nó chứng minh không bịa xung đột, không
+chứng minh two-phase an toàn. Move mới ở mức root: move một field bị coi là move cả object.
+Region theo point (<code>L0130</code>) là L2.</p>
+
+<h2>Chỗ dễ sai</h2>
+<ul>
+<li><b>Key theo tên biến.</b> Đó đúng là bug hiện tại của Vyn: <code>&amp;mut r</code> giết <code>&amp;mut r.w</code>. <em>Phải key theo place path.</em></li>
+<li><b>Region là scope.</b> Nếu loan sống tới hết block thay vì tới lần dùng cuối, mọi <code>if</code>/return sớm thành false positive — và người dùng sẽ học cách lách bằng block lồng.</li>
+<li><b>Upcast fork loan.</b> Nếu <code>Base&amp;</code> tạo loan mới, R4 biến mọi lần gọi virtual thành lỗi, và người dùng sẽ bỏ kế thừa — đúng thứ ta muốn tránh.</li>
+<li><b>Activate receiver quá sớm.</b> <code>v.push(v[0])</code> chết ngay, và đó là pattern C++ phổ biến nhất trong container code.</li>
+<li><b>Chẩn đoán in tên biến.</b> In <code>r.w</code> chứ không in <code>r</code>: người dùng phải biết <i>field nào</i> chồng, nếu không họ chỉ thấy "borrow r" và không sửa được.</li>
+<li><b>Coi <code>unverified</code> là tắt check.</b> Nó là khai báo có span và có budget; tắt hẳn thì lặp lại lỗi Vyn 0.7.</li>
+</ul>
+
+<h2>OOP làm khó ở đâu</h2>
+<table>
+<thead><tr><th>Vấn đề</th><th>Đối xử</th></tr></thead>
+<tbody>
+<tr><td><code>Base</code> là subobject của <code>Derived</code></td><td>Là <b>tiền tố place</b>, không phải object riêng. Borrow <code>Base&amp;</code> khoá toàn bộ <code>Derived</code> trừ khi là upcast reborrow (R4).</td></tr>
+<tr><td>Virtual call trên <code>&amp;self</code> khi <code>&amp;mut self.f</code> sống</td><td><code>L0110</code>: call là loan trên <code>*this</code>, chồng với field. Muốn tránh thì truyền field xuống, đừng gọi method.</td></tr>
+<tr><td>Destructor chạy trên toàn object</td><td>Cấm partial move khi <code>needs_drop</code>; nếu không, dtor đọc field đã move.</td></tr>
+<tr><td><code>this</code> thoát vào callback</td><td>Q2. Chưa có effect ⇒ hộp B: chỉ kiểm anchor còn sống, không kiểm alias.</td></tr>
+<tr><td>Copy-ctor tự viết giữ địa chỉ nguồn</td><td><code>L0170</code> — copy không được tạo alias ngầm.</td></tr>
+<tr><td>Field là reference/view (<code>T&amp;</code>, <code>span</code>)</td><td>Hộp B: khai báo đồ thị, không kiểm alias. Đo được: <code>ref_member</code> = 244 ở Poco, 0 ở pcg-cpp và Zane.</td></tr>
+</tbody></table>
+
+<div class="foot">L0 và L1 đã chạy thật (<code>heimdall_l1.py</code>, 8 fixture, 3/9 mã lỗi); phần còn lại là thiết kế. Luật R1–R9 ở <code>DESIGN.md</code> §4.2, mã lỗi §8.2, đường ống §7. Thứ tự: L2 region theo point → L3 move/drop đầy đủ → L4 template. Con số <code>A%</code> (<code>METRICS.md</code> M1) quyết định có đi tiếp hay không, không phải trang này.</div>
+</div></body></html>

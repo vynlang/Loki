@@ -1,0 +1,6 @@
+// handle returned out of its scope token — same shape, the single missing check restored
+//@ case: ok
+void f() {
+    Local<Value> v = get();
+    store(v);
+}
