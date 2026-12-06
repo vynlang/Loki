@@ -49,12 +49,12 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 |---|---|
 | **[REPORT.md](REPORT.md)** | **The whole experiment in one self-contained report** — questions, method, numbers, what transfers, what does not, error bars |
 | **[PROPOSAL.md](PROPOSAL.md)** | **The part addressed to `vynlang/vyn`**: five asks (accept / close / defer / narrow / new), each with the measurement behind it, the fixture, the projected site delta and what cannot be measured |
-| **[EXTENSION.md](EXTENSION.md)** | The design that makes the asks measurable: front-end grammar gap, capability mapping, H1–H6, the read-only CI gate, and the issue/PR checklist |
+| **[EXTENSION.md](EXTENSION.md)** | The design that makes the asks measurable: front-end grammar gap (now closed — 44/44 files of `selfhost/`+`std/` parse, 0 statements recovered), capability mapping, H1–H6, the read-only CI gate, and the issue/PR checklist |
 | `docs/` | Vyn user documentation, kept as reference (copied verbatim from `vynlang/vyn`) |
 | `research/port/` | Three modules ported by hand into the subset — no FFI, function pointers, and pthread FFI — each measured |
 | **[research/code-memory.html](research/code-memory.html)** | Step-through of three scenes: the Vyn code on the left, and on the right the stack, heap, loans and C pointers it creates at that line |
 | `spec/` | Vyn ownership / lifetime / type specification (copied verbatim) |
-| `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
+| `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `vyn_front.py` (Vyn 0.7 lexer + parser, read only: 44/44 files), `measure_vyn.py` (read-only measurement of a Vyn checkout), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
 | `fixtures/` | One program per rule: positive and negative, each with a machine-checked header |
 
 Eight fixtures run today, and three diagnostics are implemented for real:

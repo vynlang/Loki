@@ -16,7 +16,7 @@
 | 2. RAII guard for locks | **CLOSE** | Vyn already has RAII (`~T()` runs at scope exit, `docs/Ownership/Ownership_Model.md:10`), and `std/` has **0** `Mutex`/`Atomic`/`thread`, so there is nothing to guard. The lock problem was an artefact of Loki’s subset |
 | 3. `this` through a C trampoline | **DEFER to 7.x** | blocked twice over: `spec/deferred.md` §2.2 (no function pointers) and §2.3 (0.7 deliberately locks no ABI; virtual calls across Vyn↔C++ do not work today) |
 | 4. must-use error channel | **NARROW** to `expected` | exceptions are dropped (`spec/dropped.md` §2.3); `std/expected.vyn` exists with 14 uses and **0** `must_use` |
-| — | **NEW: `unverified` migration contract** | 1 723 `unsafe` blocks have to become `unverified` (I3b), and `has_mutable` is a boolean, so migrating can silently erase a live borrow (spec §7.3 documents the trap) |
+| — | **NEW: `unverified` migration contract** | 1 724 `unsafe` blocks have to become `unverified` (I3b), and `has_mutable` is a boolean, so migrating can silently erase a live borrow (spec §7.3 documents the trap) |
 
 ## 1. What the measurement actually says
 
@@ -31,7 +31,7 @@ Read-only run at `a1fac03`, stage 1 built from the same commit (driver SHA-256 `
 **Measured.** A is 97.8% of sites, and 99.3% of A is one thing — going through a pointer: indexing
 3 128, C-style cast 1 536, declaration 577, arithmetic 127, `reinterpret_cast` 76. **Inferred:** the
 leverage is a checked way to reach memory (slice / index / arena), not a stronger borrow checker; a
-borrow checker that sees 1 662 `unsafe` blocks has nothing to say about code *inside* them.
+borrow checker that sees 1 663 `unsafe` blocks has nothing to say about code *inside* them.
 **Unknown:** how many of those 5 444 sites a Vyn-level abstraction could actually absorb.
 
 Two corrections to revision 1, because they change what may be claimed:
@@ -124,7 +124,7 @@ a bug is context.
 
 ### Ask 5 — NEW: make the `unverified` migration safe before it happens
 
-This is the only ask about a *defect*, not an absence. I3b moves 1 723 `unsafe` blocks to `unverified`,
+This is the only ask about a *defect*, not an absence. I3b moves 1 724 `unsafe` blocks to `unverified`,
 and `spec/ownership.md` §7.3 already documents how that can go wrong:
 
 > `has_mutable` is a **boolean**, not a counter. If `check_borrow` ran fully and passed, it would set
@@ -141,7 +141,7 @@ rejected after migration.
 `for (i = 0; i < 3; i = i + 1) { unsafe { move(i); } }` compiles today and is rejected under
 `--audit-unsafe` at `3:28`.
 
-**Projected site delta:** 1 723 blocks, 109 B1 sites surface, 0 B2 sites (**measured** at `a1fac03`).
+**Projected site delta:** 1 724 blocks, 109 B1 sites surface, 0 B2 sites (**measured** at `a1fac03`).
 **Unknown:** how many of the 109 are real bugs rather than the conservatism that produces 85 of them.
 
 ## 3. What this proposal does not ask for
@@ -180,7 +180,7 @@ Each line carries command, commit and driver SHA, so it reproduces in one line.
 ## 6. If only one ask can be built this cycle
 
 **Ask 5.** It is the only one where the status quo is a documented defect rather than an absence, the fix
-is inside an existing mechanism, and the measurement that justifies it (1 723 blocks, 109 B1 sites) is
+is inside an existing mechanism, and the measurement that justifies it (1 724 blocks, 109 B1 sites) is
 already in the tree. Ask 1 is the better long-term bet; Ask 5 is the one that is wrong *today*.
 
 ---

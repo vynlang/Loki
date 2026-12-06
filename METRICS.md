@@ -940,9 +940,10 @@ trên. Không có dòng nào trong `selfhost/` của Vyn bị sửa; `git status
 không tái lập ở HEAD — đây là khiếm khuyết của **tài liệu upstream**, không phải của phép đo; mọi con số
 trích từ nay phải kèm commit + SHA driver (xem `PROPOSAL.md` §5).
 
-Đếm độc lập (`research/measure_vyn.py`): `unsafe {` = **1 662** khối trong 31 file `selfhost/`, **61** trong
+Đếm độc lập (`research/measure_vyn.py`): `unsafe {` = **1 663** khối trong 31 file `selfhost/`, **61** trong
 13 file `std/` (I_NOTES: 1 646/1 707 — lệch do quy tắc đếm); `unverified {` = **0** trên cả ba cây, tức
-migration I3b chưa bắt đầu.
+migration I3b chưa bắt đầu. (Bản đầu của mục này ghi 1 662; xem M12.2 — bộ strip khi đó chưa biết char
+literal và bỏ sót một khối.)
 
 ### M11.4 Ba con số trong tài liệu Loki bị sai — và số đúng
 
@@ -970,10 +971,95 @@ precision gộp. Viết “≈49%” như một chốt là **over-claim**.
 
 ### M11.6 Ba tầng
 
-- **Đo được:** mọi bảng ở M11.2 và M11.3; 1 662/61 khối `unsafe`; 0 `unverified`; 0 `Mutex`/`thread`
+- **Đo được:** mọi bảng ở M11.2 và M11.3; 1 663/61 khối `unsafe`; 0 `unverified`; 0 `Mutex`/`thread`
   trong `selfhost/`+`std/`; 14 `expected<`, 0 `must_use`.
 - **Suy ra:** 54.3/59.1/49.1% là ba cách hiệu chỉnh trên cùng dữ liệu; “retrofit chưa phân định” là kết luận
   từ dải đó.
 - **Chưa biết:** Poco đúng là 44.6% hay 54.9% (hai mẫu lệch nhau, chưa có phép đo phân xử); số bug thật
   trong 109 ca B1; mọi tuyên bố về hành vi runtime — READ ONLY không đo được hành vi.
+## M12 — Front-end Heimdall đọc được Vyn (2026-12-07)
+
+**Câu hỏi:** Loki có đọc được chính compiler Vyn 0.7 mà không sửa một dòng nào của nó không? Trước đợt này
+câu trả lời là **0/44 file** (chết ở `#pragma`). Mục này ghi cái đã làm và cái đã đo.
+
+### M12.1 Pin
+
+| Thứ | Giá trị |
+|---|---|
+| Upstream | `D:\tmp\vyn-upstream`, HEAD `a1fac0373b77298fa6468195c4bdcaaa626031fe`, `git status --porcelain` = 0 dòng |
+| Nguồn đọc | `selfhost/` (31 file, 45 877 dòng) + `std/` (13 file, 1 910 dòng) |
+| Code mới | `research/vyn_front.py` (906 dòng: lexer ~250, parser ~450, driver ~200) |
+| Ghi ra ngoài | chỉ stdout; không file upstream nào bị mở để ghi |
+
+### M12.2 Dụng cụ đo của Loki cũng sai — và sai ở đâu
+
+Trong lúc đối chiếu AST với regex, hai bên lệch **1** khối `unsafe`. Truy ra: `strip_comments_and_strings`
+không biết *char literal*, nên `c != '"'` (`selfhost/codegen/emitter.vyn:1064`) mở một chuỗi chạy tới
+dòng 1094 và nuốt mất một khối `unsafe` thật ở dòng 1087. Sửa bộ strip (thêm char literal và block comment)
+rồi đo lại:
+
+| Số | Cũ | Đúng | Vì sao |
+|---|---|---|---|
+| `unsafe {` (selfhost) | 1 662 | **1 663** | char literal ở `emitter.vyn:1064` |
+| `unsafe {` (tổng phải migrate) | 1 723 | **1 724** | +1 ở trên |
+| ép kiểu `(T*)` | 1 116 | **1 118** | hai ca trong vùng bị nuốt |
+| kiểu con trỏ `T*` | 2 900 | **2 906** | sáu ca trong vùng bị nuốt |
+| generic `Name<T>` | 936 | **939** | ba ca |
+
+Các số **site** (5 608 / 5 481 / 109 / 30) **không đổi**: chúng đến từ `--audit-unsafe` của upstream, không
+đến từ bộ strip này. Đây đúng là lý do phải có hai phép đo độc lập cho cùng một đại lượng.
+
+### M12.3 Kết quả
+
+```text
+$ python research/measure_vyn.py --up D:\tmp\vyn-upstream --check
+parse: 44/44 files clean, 0 statements recovered, 0 lex errors
+  ast unsafe=1724 unverified=0
+```
+
+`clean` = lexer nhận file **và** không câu nào phải đi qua đường phục hồi. 44/44 nghĩa là 31/31 `selfhost/`
+(mục tiêu 42/44) và 13/13 `std/` — không phải dùng ngoại lệ nào cho hai file mà upstream cũng không parse.
+
+**Cái phải làm nhiều hơn dự phóng:** bảng §3.2 của `EXTENSION.md` dự phóng 14 cấu trúc; chạy thật cần
+**22**. Tám cái phát sinh, kèm số chỗ đo được:
+
+| # | Cấu trúc | Số chỗ |
+|---|---|---|
+| 15 | char literal `'x'` | 286 (6 file) |
+| 16 | kiểu nhiều từ `unsigned long long` | 200 |
+| 17 | hàm dựng `vector() { … }` | mỗi struct 1–2 |
+| 18 | hàm huỷ `~T()` | 5 |
+| 19 | nạp toán tử `operator[]` | 7 |
+| 20 | `import c <header>` | 10 |
+| 21 | `reinterpret_cast<T>(x)` | 76 |
+| 22 | khai báo mảng `T x[N];` | 9 |
+
+### M12.4 Phản chứng (cái giữ cho "parse sạch" khỏi là vô nghĩa)
+
+| Phản chứng | Kết quả |
+|---|---|
+| AST đếm `unsafe` = regex đếm `unsafe` trên cùng cây | **1 724 = 1 724**, lệch 0 |
+| `std/` riêng: AST 61 = regex 61 | khớp |
+| Số câu phải phục hồi (recovery) | **0** trên 44 file |
+| Thời gian chạy cả cây | **8,4 s** (một tiến trình Python, không song song) |
+
+### M12.5 Ba tầng
+
+- **Đo được:** 44/44 file parse sạch, 0 recovery; AST `unsafe` = 1 724 khớp regex; 1 663/61; danh sách 22
+  hạng mục kèm số chỗ; 8,4 s.
+- **Suy ra:** parser hiểu *cấu trúc* đủ để một phân tích place/loan chạy trên đó; "đủ để L1 chạy" là suy ra,
+  chưa thử — L1 hiện vẫn là checker C++.
+- **Chưa biết:** AST có đúng *nghĩa* không (chưa so với `--hir` của Vyn); có bao nhiêu câu bị hiểu sai kiểu
+  mà vẫn "parse sạch" (một biểu thức bị đọc thành khai báo không làm parser kêu).
+
+### M12.6 Bài học
+
+1. **Đo bằng AST phải khớp đo bằng regex**, nếu không thì một trong hai cái sai — và lần này cái sai là
+   regex của chính tôi, không phải upstream.
+2. **Không thể suy grammar từ 3 file mẫu.** Ba trong tám cái phát sinh (`unsigned long long` 200 chỗ,
+   `reinterpret_cast` 76, `import c <…>` 10) không xuất hiện trong các file mẫu đã đọc.
+3. **Backtracking là cái bẫy hiệu năng thật.** Bản đầu thử cast ở mọi `(` và thử khai báo ở mọi câu:
+   `interpreter.vyn` (4 413 dòng) chạy quá 90 s không xong. Thay bằng quét tuyến tính (`scan_type`,
+   `scan_generic_call`): cả cây 8,4 s.
+
 

@@ -22,13 +22,19 @@ BS = chr(92)
 
 
 def strip_comments_and_strings(src):
+    """Blank comments, string literals and char literals; keep offsets.
+
+    Char literals matter: without them, the char literal in
+    `c != '"'` (emitter.vyn:1064) opens a string that runs for 30 lines and
+    hides a real unsafe block. Block comments matter for the same reason.
+    """
     out = []
     i = 0
     n = len(src)
-    instr = False
+    quote = None
     while i < n:
         c = src[i]
-        if instr:
+        if quote is not None:
             if c == BS:
                 out.append(" ")
                 i += 1
@@ -36,19 +42,26 @@ def strip_comments_and_strings(src):
                     out.append(src[i] if src[i] == NL else " ")
                     i += 1
                 continue
-            if c == chr(34):
-                instr = False
+            if c == quote:
+                quote = None
             out.append(c if c == NL else " ")
             i += 1
             continue
-        if c == chr(34):
-            instr = True
+        if c in (chr(34), chr(39)):
+            quote = c
             out.append(" ")
             i += 1
             continue
         if c == "/" and i + 1 < n and src[i + 1] == "/":
             while i < n and src[i] != NL:
                 out.append(" ")
+                i += 1
+            continue
+        if c == "/" and i + 1 < n and src[i + 1] == "*":
+            end = src.find("*/", i + 2)
+            end = n if end < 0 else end + 2
+            while i < end:
+                out.append(src[i] if src[i] == NL else " ")
                 i += 1
             continue
         out.append(c)
@@ -100,12 +113,38 @@ def measure_tree(root, include_corpus=False):
 
 
 def parse_check(root):
-    ok, bad = [], []
-    for p in vyn_files(root):
-        r = subprocess.run([sys.executable, L1, "--check", p],
-                           capture_output=True, text=True)
-        (ok if r.returncode == 0 else bad).append(os.path.relpath(p, root))
-    return {"parsed": len(ok), "failed": len(bad), "failures": bad[:10]}
+    """Run the Heimdall Vyn front-end over the tree (read only).
+
+    Clean means: the lexer accepted the file and every statement parsed
+    without recovery. The unsafe/unverified counts are a cross-check: the AST
+    has to reproduce the regex count of the same tree.
+    """
+    sys.path.insert(0, ROOT)
+    import vyn_front
+    files = []
+    for tree, corpus in (("selfhost", False), ("std", True)):
+        files.extend(vyn_files(os.path.join(root, tree), include_corpus=corpus))
+    clean = 0
+    recovered = 0
+    lexerrors = []
+    st = {}
+    for p in files:
+        try:
+            items, rec = vyn_front.parse_file(p)
+        except vyn_front.LexError as e:
+            lexerrors.append(os.path.relpath(p, root))
+            print("  lex %s" % e)
+            continue
+        s = vyn_front.stats(items)
+        for k, v in s.items():
+            st[k] = st.get(k, 0) + v
+        recovered += len(rec)
+        if not rec:
+            clean += 1
+    return {"files": len(files), "clean": clean, "recovered": recovered,
+            "lexerrors": lexerrors, "unsafe": st.get("unsafe", 0),
+            "unverified": st.get("unverified", 0),
+            "statements": st.get("decls", 0) + st.get("unsafe", 0)}
 
 
 def main():
@@ -129,9 +168,12 @@ def main():
             print("  %-18s %d" % (name, m[name]))
         print("  %-18s %d" % ("extern C(raw)", m["extern C"]))
     if a.check:
-        print("parse: %d ok, %d failed" % (out["parse"]["parsed"], out["parse"]["failed"]))
-        for f in out["parse"]["failures"]:
-            print("  failed", f)
+        pr = out["parse"]
+        print("parse: %d/%d files clean, %d statements recovered, %d lex errors"
+              % (pr["clean"], pr["files"], pr["recovered"], len(pr["lexerrors"])))
+        print("  ast unsafe=%d unverified=%d" % (pr["unsafe"], pr["unverified"]))
+        for f in pr["lexerrors"]:
+            print("  lex failed", f)
     return 0
 
 

@@ -1,6 +1,7 @@
 # Mở rộng Loki: từ C++ sang Vyn 0.7, chỉ đọc
 
-> **Trạng thái:** thiết kế + số đo lại tại `vynlang/vyn@a1fac03` (2026-12-04). Không có dòng nào trong
+> **Trạng thái:** thiết kế + số đo lại tại `vynlang/vyn@a1fac03` (2026-12-04); P0.1–P0.2 xong (2026-12-07,
+> front-end 44/44 ở §3.1). Không có dòng nào trong
 > `selfhost/` của Vyn bị sửa, không có fixture nào được thêm vào upstream, không có commit/push lên
 > `vynlang/vyn`. Mọi artifact tạm nằm ngoài repo (`D:\tmp\loki-ext`).
 
@@ -15,7 +16,9 @@ lỗ an toàn nào, và cái nào trong đó Loki đo được mà không cần 
 2. Nhưng bảng số của oracle trong `selfhost/I_NOTES.md` **không tái lập được ở HEAD**: cùng lệnh, cùng
    commit, ra 5 608 site thay vì 5 558 (+50), corpus 413 thay vì 328 (+85). Đo lại là việc P0, không phải
    việc trang trí.
-3. Front-end Loki hiện **không đọc được một dòng Vyn nào**: chết ở `#pragma` trên 4/4 file thử.
+3. Front-end của Loki đã **đọc được cả cây**: 44/44 file `selfhost/` + `std/` parse sạch, 0 câu phải
+   phục hồi, và AST đếm lại đúng 1 724 khối `unsafe` (§3.5–§3.6). Trước đợt này là 0/44 — chết ở `#pragma`.
+   Đọc được chưa phải hiểu đúng: chưa có phép so AST với output của Vyn.
 4. 97,7% site của compiler là lớp A (quyền thao tác thô), và 99,3% trong đó là *đi qua con trỏ* (index
    3 128, ép kiểu 1 536, khai báo 577, số học con trỏ 127, reinterpret 76). Đòn bẩy là **abstraction có
    kiểm** (slice/arena/index), không phải một borrow checker mới.
@@ -126,28 +129,33 @@ con số định hình cả tài liệu: vấn đề không phải "checker yế
 
 | Cây | file | khối `unsafe {}` |
 |---|---|---|
-| `selfhost` (trừ corpus) | 31 | **1 662** |
+| `selfhost` (trừ corpus) | 31 | **1 663** |
 | `std` | 13 | **61** |
 | `selfhost/corpus` | 1 158 | 122 |
-| **phải migrate (I3b)** | 44 | **1 723** |
+| **phải migrate (I3b)** | 44 | **1 724** |
 
-I_NOTES ghi 1 646/30 + 61 = 1 707. Chênh 55 khối do quy tắc đếm (có tính `unsafe` trong comment, `unsafe`
+I_NOTES ghi 1 646/30 + 61 = 1 707. Chênh 56 khối do quy tắc đếm (có tính `unsafe` trong comment, `unsafe`
 không kèm ngoặc, hay file trong `corpus/`). Quy tắc ở đây chép lại được bằng một script 20 dòng — xem
 `research/measure_vyn.py` (mục 5.4).
+
+Con số 1 663 là **sau khi sửa một lỗi của chính dụng cụ đo**: bộ strip cũ không biết *char literal*, nên
+`c != '"'` ở `emitter.vyn:1064` mở một "chuỗi" chạy 30 dòng và nuốt mất một khối `unsafe` thật. Đếm bằng
+AST (§3.5) và đếm bằng regex sau khi sửa cho cùng kết quả 1 663 + 61. Bài học ghi lại vì nó lặp đúng loại
+lỗi mà M11 đã bắt được ở phía upstream: **dụng cụ đo cũng phải có phản chứng**.
 
 ### 2.6. Mật độ cú pháp Vyn (`research/measure_vyn.py`, đếm trên code: đã bỏ comment và string)
 
 | Cấu trúc | `selfhost` (31 file, 45 877 dòng) | `std` (13 file) | `corpus` (1 158 file) |
 |---|---|---|---|
-| `unsafe {` | **1 662** | 61 | 122 |
+| `unsafe {` | **1 663** | 61 | 122 |
 | `#pragma` | **31** (1/file) | 8 | 128 |
 | `export module` | 18 | 12 | 3 |
 | `export struct` | 101 | 1 | 2 |
 | `import` | 143 | 5 | 18 |
 | `extern "C"` (đếm trên raw, vì `"C"` là string) | **268** | 146 | 81 |
-| ép kiểu `(T*)` | **1 116** | 133 | 15 |
-| kiểu con trỏ `T*` | **2 900** | 178 | 101 |
-| generic `Name<T>` | 936 | 30 | 466 |
+| ép kiểu `(T*)` | **1 118** | 133 | 15 |
+| kiểu con trỏ `T*` | **2 906** | 178 | 101 |
+| generic `Name<T>` | 939 | 30 | 466 |
 | `template<` | **0** | 7 | 194 |
 | `lifetime<$a>` | **0** | 0 | 39 |
 | `nullptr` | **0** | 0 | 26 |
@@ -160,16 +168,16 @@ Hai điều bảng này nói mà bảng cũ nói sai:
    **0 lần** trong code của `selfhost/` — chúng chỉ có trong **comment, chuỗi chẩn đoán, và corpus fixture**.
    Đếm thô (không bỏ comment/string) cho `nullptr` = 56, `lifetime<` = 26 — toàn bộ nằm trong string/comment.
    Vì vậy front-end *phải* lex chúng, nhưng **không cần parse ngữ nghĩa** để đọc được compiler.
-2. Cái compiler dùng là **con trỏ thô + ép kiểu C**: 2 900 `T*`, 1 116 `(T*)`, 1 662 `unsafe`. Đây đúng là
+2. Cái compiler dùng là **con trỏ thô + ép kiểu C**: 2 906 `T*`, 1 118 `(T*)`, 1 663 `unsafe`. Đây đúng là
    hình dạng mà ask #1 và ask #5 nói tới, và là lý do H1 đáng theo.
 
 `unverified` = 0 trên cả ba cây: migration I3b **chưa bắt đầu**. Đây là thời điểm đúng để chốt baseline.
 
 ## 3. Front-end: grammar phải thêm
 
-### 3.1. Hiện trạng
+### 3.1. Hiện trạng: trước và sau P0
 
-`python research/heimdall_l1.py --check <file>` trên bốn file thật:
+Trước (lexer C++-shaped của `research/heimdall_l1.py`), bốn file thật:
 
 ```text
 selfhost/parsing/token.vyn     parse error: lex: unexpected char '#' at 9:1
@@ -179,6 +187,17 @@ selfhost/mir/mir_builder.vyn   parse error: lex: unexpected char '#' at 33:1
 ```
 
 Không phải "parse được 60%": **0%**. Lexer của Loki là lexer của subset C++-shaped, không phải của Vyn.
+
+Sau (`research/vyn_front.py`, viết trong đợt này), cùng cây nguồn:
+
+```text
+$ python research/measure_vyn.py --up D:\tmp\vyn-upstream --check
+parse: 44/44 files clean, 0 statements recovered, 0 lex errors
+  ast unsafe=1724 unverified=0
+```
+
+`clean` nghĩa là lexer nhận file **và** không câu nào phải đi qua đường phục hồi (recovery). Con số `1724` là
+phản chứng: AST đếm `unsafe` độc lập với regex, và hai bên khớp tuyệt đối (1 663 + 61).
 
 ### 3.2. Bảng hạng mục (thứ tự làm = thứ tự bảng, mỗi dòng là một commit)
 
@@ -191,7 +210,7 @@ Không phải "parse được 60%": **0%**. Lexer của Loki là lexer của sub
 | 5 | `export struct` | `export struct Token { … };` | **101** | 1 | 2 | — | `export` như modifier khai báo |
 | 6 | kiểu con trỏ | `char* kind;` | **2 900** | 178 | 101 | `*` (đã có) | `T*` và `T**` là kiểu |
 | 7 | cast C-style | `(Token*) __vyn_alloc(n)` | **1 116** | 133 | 15 | — | *cast-expression* vs *paren-expr* (phân giải nhờ bảng kiểu) |
-| 8 | `unsafe { }` | `unsafe { … }` | **1 662** | 61 | 122 | từ khoá | block-expression |
+| 8 | `unsafe { }` | `unsafe { … }` | **1 663** | 61 | 122 | từ khoá | block-expression |
 | 9 | generic | `vector<Token>`, `Hashmap<K, V>` | **936** | 30 | 466 | — | tham số kiểu sau tên, `>>` phải tách được |
 | 10 | `template<…>` | `export template <typename T, typename E>` | 0 | **7** | 194 | — | khai báo generic (chỉ `std/` + corpus) |
 | 11 | `lifetime<$a>` | `T& lifetime<$a> f()` | 0 | 0 | **39** | `$` | tham số lifetime, ràng buộc `$a: $b` |
@@ -202,15 +221,22 @@ Không phải "parse được 60%": **0%**. Lexer của Loki là lexer của sub
 Hạng mục 1–9 là **bắt buộc** để đọc compiler; 10–14 chỉ bắt buộc để đọc `stdlib` và corpus, nên xếp P0/P1
 tương ứng. Đừng đảo thứ tự: parse `#pragma` và `export module` trước mới có file nào để parse tiếp.
 
-### 3.3. Tiêu chí "xong" của P0
+**Trạng thái:** cả 14 hạng mục đã xong trong `research/vyn_front.py`. Nhưng bảng này đếm *cấu trúc người ta
+thấy khi đọc file mẫu*, không phải *cái làm parser dừng*; khi chạy thật, danh sách phải làm dài hơn: xem §3.5.
 
-1. `--check` chạy hết **31/31** file `selfhost/` (trừ corpus) mà **không** lỗi lexer/parser.
-2. Parse được `std/` **13/13**; ngoại lệ duy nhất được chấp nhận là hai file mà upstream cũng không parse
-   (`std/alloc.vyn` `#pragma vyn cnumber` ở `19:30`, `std/start.vyn` `21:8`). Tức ngưỡng ≥ **42/44 = 95,5%**,
-   đúng bằng ngưỡng số học của upstream.
-3. Đếm lại được `1 662 + 61 = 1 723` khối `unsafe` từ AST của Loki, lệch 0 so với script đếm độc lập.
-4. AST dump của 3 file mẫu (`token.vyn`, `vector.vyn`, `hir.vyn`) khớp `--hir`/`--tokens` của Vyn về **số
-   node khai báo và vị trí dòng**, không khớp về định dạng.
+### 3.3. Tiêu chí "xong" của P0 — đối chiếu
+
+| # | Tiêu chí | Kết quả |
+|---|---|---|
+| 1 | `--check` hết **31/31** file `selfhost/` (trừ corpus), không lỗi lexer/parser | **đạt**: 31/31, 0 recovery |
+| 2 | `std/` **13/13** (ngưỡng đặt ra ≥ 42/44 = 95,5%, cho phép trượt 2 file mà upstream cũng không parse) | **đạt và vượt**: 13/13, không phải dùng ngoại lệ nào |
+| 3 | AST đếm lại **1 663 + 61 = 1 724** khối `unsafe`, lệch 0 so với script độc lập | **đạt**: 1 724, lệch 0 |
+| 4 | AST của 3 file mẫu khớp `--hir`/`--tokens` của Vyn về số node khai báo và dòng | **chưa làm**: chưa có bộ so sánh với output của Vyn; đây là việc P1, và nó là thứ duy nhất biến "parse được" thành "parse đúng" |
+
+Điểm 4 quan trọng hơn nó trông. 44/44 nói *lexer và parser không vấp*; nó **không** nói AST đúng. Cái đang
+giữ cho AST khỏi sai là ba phản chứng hẹp: số khối `unsafe` khớp regex, `std` = 61 khớp, và không câu nào
+phải phục hồi. Ba cái đó loại được lỗi *cấu trúc*, không loại được lỗi *gán nhãn* (một câu bị hiểu thành
+khai báo thay vì biểu thức vẫn "parse sạch").
 
 ### 3.4. Không làm
 
@@ -218,6 +244,38 @@ tương ứng. Đừng đảo thứ tự: parse `#pragma` và `export module` tr
 - Không hỗ trợ evaluate/constant-fold/template expansion đầy đủ: tính đến `lifetime<$a>` là đủ cho các kiểm
   tra hình dạng; phần còn lại ghi vào mục "chưa biết".
 
+### 3.5. Bảng dự phóng thiếu 8 thứ — danh sách thật
+
+§3.2 dự phóng 14 cấu trúc. Khi chạy thật trên 44 file, parser cần **22**. Tám cái không có trong bảng:
+
+| # | Cái thật sự làm parser dừng | Ví dụ | Số chỗ (`selfhost` + `std`, code) |
+|---|---|---|---|
+| 15 | char literal | `c != '"'` | **286** (6 file) |
+| 16 | kiểu nhiều từ | `unsigned long long n` | **200** |
+| 17 | hàm dựng | `vector() { … }` | (mỗi struct 1–2) |
+| 18 | hàm huỷ | `~vector() { … }` | **5** |
+| 19 | nạp toán tử | `V& operator[](K key)` | **7** |
+| 20 | `import c <header>` | `import c <llvm-c/Core.h>;` | **10** |
+| 21 | cast có tên | `reinterpret_cast<const char*>(p)` | **76** |
+| 22 | khai báo mảng | `char digits[32];` | **9** |
+
+Ba trong tám cái này **không thể đoán từ file mẫu** mà chỉ lộ khi parse cả cây: `unsigned long long` (200),
+`reinterpret_cast` (76), `import c <…>` (10). Đó là lý do phải parse toàn bộ chứ không parse 3 file rồi suy ra.
+
+Chi phí thật: **906 dòng** (`research/vyn_front.py`), trong đó ~250 dòng là lexer và ~450 dòng là parser.
+Không có dòng nào ghi ra ngoài stdout, và không file nào của checkout bị mở để ghi.
+
+### 3.6. Cái 44/44 *không* chứng minh
+
+| Tuyên bố | Tầng |
+|---|---|
+| 44/44 file không lỗi lexer/parser, 0 câu phải phục hồi | **đo được** |
+| AST đếm `unsafe` = 1 724, khớp regex độc lập | **đo được** (phản chứng cấu trúc) |
+| Parser hiểu đúng *nghĩa* của từng câu | **chưa biết** — chưa so với `--hir` của Vyn, chưa có test ngữ nghĩa |
+| Đủ để chạy L1 place/loan trên `selfhost` | **suy ra**, và chưa thử: L1 hiện vẫn là checker C++ |
+
+Nói cách khác: front-end đã **đọc được**, chưa **hiểu đúng**. Mọi con số ở §4–§5 vẫn là số của Vyn đo bằng
+dụng cụ của Vyn, không phải số của Loki tự tính.
 ## 4. Ánh xạ lớp năng lực
 
 ### 4.1. Vấn đề: hai bộ chữ cái, nghĩa ngược nhau
@@ -272,7 +330,7 @@ Mỗi dòng: phát biểu → phép đo → **phản chứng** (điều gì sẽ
 | **H1** | Đòn bẩy lớn nhất là một abstraction **có kiểm** cho bộ nhớ (slice/chỉ số/arena), không phải borrow checker | Cơ cấu A: index 3 128 + cast 1 536 + decl 577 + arith 127 + reinterpret 76 = 5 444/5 481 (99,3%) | Nếu một nửa site A có thể viết lại bằng kiểu hiện có (`vector`, `slice`) mà không đổi kết quả audit → H1 yếu đi | **đo được** (cơ cấu), **suy ra** (đòn bẩy), **chưa biết** (số site thực sự viết lại được) |
 | **H2** | 85 ca `unknown lifetime` là **thiếu chú thích**, không phải lỗi thiết kế: 26 chỗ `lifetime<$a>` cho thấy cú pháp đã có, chỉ chưa dùng đủ | 85/109 B1 (78%) cùng một thông điệp; 26 annotation trong 31 file | Nếu thêm annotation vào 5 file thử mà B1 **không** giảm (vì kiểu trả về là `T*` chứ không phải `T&`) → H2 sai | **đo được** (phân bố), **chưa biết** (có sửa được không) |
 | **H3** | `C2` = 30 site là **nợ thật**, không phải chi tiết codegen | 30 site `array bounds check` trong compiler, đều nằm trong `unsafe` | Nếu mọi site C2 đều có index đã được chặn trước bằng `if` → nợ hình thức | **đo được** (số), **chưa biết** (có khai thác được không) |
-| **H4** | `unsafe` đang che **109** ca B1 ⇒ I3b là ask thật, không phải dọn dẹp | 1 723 khối → 109 site B1 sẽ lộ ra; 0 `unverified` hôm nay | Nếu migrate xong mà B1 = 0 (vì tất cả đều là artifact của việc phân tích sai) → H4 sai | **đo được** (số site), **suy ra** (phải migrate trước khi siết) |
+| **H4** | `unsafe` đang che **109** ca B1 ⇒ I3b là ask thật, không phải dọn dẹp | 1 724 khối → 109 site B1 sẽ lộ ra; 0 `unverified` hôm nay | Nếu migrate xong mà B1 = 0 (vì tất cả đều là artifact của việc phân tích sai) → H4 sai | **đo được** (số site), **suy ra** (phải migrate trước khi siết) |
 | **H5** | Thiếu mô hình thread ⇒ ask khoá và ask `this`-qua-C **không có đích** trong 0.7 | `std/` 0 `Mutex`/`Atomic`/`thread`; `selfhost`+`std` 0 `pthread` | Nếu có ≥1 thread thật trong `std/` hoặc compiler → H5 sai | **đo được** (0 chỗ dùng) |
 | **H6** | Ba lỗ đã biết (`has_mutable` boolean, `check_store` bị bypass, `C1` tắt trong `unsafe`) là **lỗ an toàn thật**, phải sửa trước migration | Đọc `spec/ownership.md` §7.3–7.4; chạy fixture `for(i){unsafe{move(i)}}` | Nếu mỗi lỗ đều có guard khác bắt được trong thực tế → H6 hạ xuống mức tài liệu | **đo được** (mã nguồn + spec), **suy ra** (khai thác được), **chưa biết** (tần suất thật) |
 
@@ -349,7 +407,7 @@ Ba điều bắt buộc của gate:
 
 | Tầng | Định nghĩa | Ví dụ trong tài liệu này |
 |---|---|---|
-| **Đo được** | chạy lại được, có lệnh, có pin | 5 608 site; 1 662 khối; 85 ca unknown-lifetime; 0 `Mutex` |
+| **Đo được** | chạy lại được, có lệnh, có pin | 5 608 site; 1 724 khối; 85 ca unknown-lifetime; 0 `Mutex` |
 | **Suy ra** | từ số đo + một lập luận, có thể sai | "99,3% site A đi qua con trỏ ⇒ đòn bẩy là abstraction" |
 | **Chưa biết** | không có phép đo nào trong phạm vi READ ONLY | "migrate xong thì B1 còn bao nhiêu", "có khai thác được không" |
 
@@ -361,8 +419,8 @@ Quy tắc viết: mỗi con số phải mang nhãn tầng. Một câu không nh�
 
 | # | Việc | Xong khi |
 |---|---|---|
-| P0.1 | `research/measure_vyn.py` (chỉ đọc) in §2.5/§2.6 + `--check` | chạy trên pin, ra đúng số trong tài liệu này |
-| P0.2 | Front-end đọc được Vyn (§3.2, 14 hạng mục) | 42/44 file parse, 0 lỗi lexer |
+| P0.1 ✅ | `research/measure_vyn.py` (chỉ đọc) in §2.5/§2.6 + `--check` | chạy trên pin, ra đúng số trong tài liệu này — **xong**: đã tìm ra và sửa một lỗi đếm của chính nó (§2.5) |
+| P0.2 ✅ | Front-end đọc được Vyn (§3.2, 14 hạng mục + 8 cái phát sinh, §3.5) | 42/44 file parse, 0 lỗi lexer — **xong và vượt**: 44/44, 0 câu phục hồi |
 | P0.3 | Đổi tên S/G/X + chiếu sang nhãn oracle | `agreement ≥ 95%` trên 5 787 site |
 | P0.4 | Sửa số liệu ở `PROPOSAL.md`, `README.md`, `REPORT.md`, `METRICS.md` | không còn câu "≈49%" không nhãn; Poco 83,0%; 3/4 ca `Local` |
 | P0.5 | `EXTENSION.md` §2 + `PROPOSAL.md` bản 5 ask | đọc độc lập, không cần hỏi thêm |
