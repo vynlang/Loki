@@ -51,6 +51,7 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 | **[PROPOSAL.md](PROPOSAL.md)** | **The part addressed to `vynlang/vyn`**: four language asks, each with the measurement behind it and the test that would settle it |
 | `docs/` | Vyn user documentation, kept as reference (copied verbatim from `vynlang/vyn`) |
 | `research/port/` | Three modules ported by hand into the subset — no FFI, function pointers, and pthread FFI — each measured |
+| **[research/code-memory.html](research/code-memory.html)** | Step-through of three scenes: the Vyn code on the left, and on the right the stack, heap, loans and C pointers it creates at that line |
 | `spec/` | Vyn ownership / lifetime / type specification (copied verbatim) |
 | `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
 | `fixtures/` | One program per rule: positive and negative, each with a machine-checked header |

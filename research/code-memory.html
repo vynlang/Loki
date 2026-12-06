@@ -1,0 +1,245 @@
+<!doctype html><html lang='vi'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Heimdall — code chạy và bộ nhớ</title>
+<style>
+:root{--fg:#e6e6e6;--mut:#9aa0a6;--line:#2a2f36;--card:#171a1f;--bg:#0e1013;--acc:#57b98b;--accbg:#1e2b25;--warn:#d99a4e;--bad:#d4736f;--ok:#57b98b;--t1:#86b6d8;--t2:#c79be0;--r:11px}
+@media (prefers-color-scheme:light){:root{--fg:#1b1f24;--mut:#5b636b;--line:#d7dbe0;--card:#f6f7f9;--bg:#fff;--acc:#2f8f68;--accbg:#e9f3ee;--warn:#a4722c;--bad:#b04b46;--ok:#2f8f68;--t1:#2f6fa8;--t2:#7a4a9c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 var(--font-sans,system-ui,-apple-system,'Segoe UI',sans-serif)}
+.wrap{padding:2px 0 8px}
+h1{font-size:19px;margin:0 0 3px;letter-spacing:-.01em}
+.sub{color:var(--mut);font-size:12.5px;margin:0}
+.bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:12px 0 10px}
+button{font:inherit;font-size:12.5px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.ghost{color:var(--mut)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-radius:0;background:transparent;padding:6px 10px;font-size:12px}
+.seg button.on{background:var(--accbg);color:var(--acc);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px;align-items:start}
+@media (max-width:720px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:10.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600}
+.ph span{font-family:var(--font-mono,ui-monospace,monospace);text-transform:none;letter-spacing:0;font-weight:400;font-size:10.5px}
+.code{font:11.6px/1.6 var(--font-mono,ui-monospace,monospace);padding:7px 0;overflow-x:auto}
+.ln{display:flex;gap:7px;padding:0 12px;white-space:pre;transition:background .14s}
+.ln .ph{width:8px;flex:none;color:var(--acc);font-size:9px;line-height:1.75;opacity:0;transition:opacity .14s}
+.ln.cur .ph{opacity:1}
+.ln .g{color:var(--mut);user-select:none;min-width:18px;text-align:right;opacity:.55}
+.ln .t{white-space:pre}
+.ln.bA{border-left:2px solid var(--acc)}
+.ln.bB{border-left:2px solid var(--warn)}
+.ln.bC{border-left:2px solid var(--bad)}
+.ln.cur{background:var(--accbg)}
+.ln.cur .g{opacity:1;color:var(--acc)}
+.ln.before{opacity:.4}
+.com{color:var(--mut);font-style:italic}
+.kw{color:var(--t2);font-weight:600}
+.ty{color:var(--t1)}
+.viz{padding:10px 12px 12px}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font:10px var(--font-mono,ui-monospace,monospace);color:var(--mut);margin:0 0 8px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+#mem{max-width:352px;margin:0 auto}
+.n{stroke:var(--line);stroke-width:1;fill:var(--bg)}
+.n.on{stroke:var(--acc);stroke-width:1.6;fill:var(--accbg)}
+.n.dead{stroke:var(--bad);stroke-dasharray:3 3;fill:var(--bg)}
+.nt{font:600 8.4px var(--font-mono,ui-monospace,monospace);fill:var(--mut);letter-spacing:.04em}
+.r{font:10.4px var(--font-mono,ui-monospace,monospace);fill:var(--fg)}
+.rf{font:10.4px var(--font-mono,ui-monospace,monospace);fill:var(--warn);font-weight:600}
+.rd{font:10.4px var(--font-mono,ui-monospace,monospace);fill:var(--bad);font-weight:600}
+.lk{stroke:var(--warn);stroke-width:1.5;stroke-dasharray:4 3;fill:none}
+.lk.dead{stroke:var(--bad)}
+.fx{stroke:var(--fg);stroke-width:1.1;fill:none}
+.fx.dead{stroke:var(--bad);stroke-dasharray:4 3}
+.stmts{margin-top:9px;display:flex;flex-direction:column;gap:5px}
+.st{font-size:11.6px;line-height:1.45;padding:5px 9px;border-radius:7px;border:1px solid var(--line);color:var(--mut);transition:.14s}
+.st.on{border-color:var(--acc);color:var(--fg);background:var(--accbg)}
+.st b{font-weight:600;font-family:var(--font-mono,ui-monospace,monospace);font-size:11px}
+.st code{font:10.6px var(--font-mono,ui-monospace,monospace);background:color-mix(in srgb,var(--fg) 8%,transparent);padding:1px 4px;border-radius:4px}
+.diag{display:flex;gap:8px;margin-top:9px;font-size:11.6px;padding:7px 9px;border-radius:7px;border:1px solid var(--line);align-items:flex-start}
+.diag.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent);color:var(--bad);font-weight:500}
+.diag.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.diag b{font-family:var(--font-mono,ui-monospace,monospace);font-size:10.6px;flex:none;padding-top:1px}
+.diag span{color:var(--fg)}
+.diag.bad span,.diag.good span{color:var(--fg)}
+.posr{display:flex;justify-content:space-between;gap:8px;padding:8px 12px 10px;border-top:1px solid var(--line);margin-top:6px;font:11px var(--font-mono,ui-monospace,monospace);color:var(--mut)}
+.note{font-size:11.4px;color:var(--mut);margin:8px 0 0;line-height:1.5}
+.foot{font-size:11px;color:var(--mut);margin-top:13px;line-height:1.6}
+</style></head><body><div class='wrap'>
+<h1>Code chạy tới đâu, bộ nhớ lúc đó ra sao</h1>
+<p class='sub'>Bên trái là code Vyn; bên phải là stack, heap, loan và con trỏ — mỗi bước một khung.</p>
+<div class='bar'><div class='seg' id='seg'></div></div>
+<div class='bar' style='margin-top:-4px'>
+<button id='play'>▶ Chạy</button><button id='prev' class='ghost'>←</button><button id='next' class='ghost'>→</button><button id='reset' class='ghost'>Đầu</button>
+<label style='margin-left:6px;font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px'>tốc độ <input id='speed' type='range' min='500' max='1900' value='1100' style='width:84px'></label>
+</div>
+<div class='grid'>
+<div class='panel'><div class='ph'><span>code</span><span id='fname'></span></div><div class='code' id='code'></div><div class='posr'><span id='pos'>0 / 0</span><span id='scnname'></span></div></div>
+<div class='panel'><div class='ph'><span>bộ nhớ</span><span id='phase'></span></div><div class='viz'>
+<div class='legend'><span><i style='background:var(--acc)'></i>sống, đang bị cầm</span><span><i style='background:var(--warn)'></i>loan / khoá</span><span><i style='background:var(--bad)'></i>đã chết</span></div>
+<svg id='mem' viewBox='0 0 300 236' role='img' aria-label='bộ nhớ'></svg>
+<div id='stmts' class='stmts'></div><div id='diag'></div><p class='note' id='note'></p>
+</div></div></div>
+<p class='foot'>Cảnh 1 dựng lại hình dạng thật của <span style='font-family:var(--font-mono,monospace)'>research/port/thread_posix.loki</span>; hai cảnh còn lại dựng đúng đoạn code tối thiểu để đi qua một luật. Hình vẽ là hình dạng, không phải layout thật của bộ nhớ.</p>
+</div>
+<script>
+var $ = function(s){ return document.querySelector(s); };
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function hl(t){
+  var s = esc(t);
+  s = s.replace(/\b(SharedPtr|int32|uint64|bool|str|ThreadState|Runnable|Thread|Tin|Mutex|Event)\b/g, function(m,k){ return "<span class='ty'>" + k + '</span>'; });
+  s = s.replace(/\b(unsafe|move|struct|return|if|else|void|while|new|null)\b/g, function(m,k){ return '<span class=\'kw\'>' + k + '</span>'; });
+  s = s.replace(/(\/\/.*)$/g, '<span class=\'com\'>$1</span>');
+  return s;
+}
+function rect(x,y,w,h,c){ return "<rect class='" + c + "' x='" + x + "' y='" + y + "' width='" + w + "' height='" + h + "' rx='7'/>"; }
+function txt(x,y,s,c,a){ return "<text class='" + c + "' x='" + x + "' y='" + y + "' text-anchor='" + (a || 'start') + "'>" + s + '</text>'; }
+function poly(pts,c){ var d = 'M' + pts.map(function(p){ return p[0] + ' ' + p[1]; }).join(' L'); return "<path class='" + c + "' marker-end='url(#ar)' d='" + d + "'/>"; }
+function defs(){ return "<defs><marker id='ar' viewBox='0 0 10 10' refX='8' refY='5' markerWidth='5' markerHeight='5' orient='auto-start-reverse'><path d='M0 0 L10 5 L0 10 z' fill='currentColor' opacity='.55'/></marker></defs>"; }
+function box(x,y,w,h,title,rows,c){
+  var cc = c === 'on' ? 'n on' : (c === 'dead' ? 'n dead' : 'n');
+  var s = rect(x,y,w,h,cc) + txt(x + 9, y + 14, title, 'nt');
+  rows.forEach(function(r,i){ s += txt(x + 9, y + 31 + i * 15, r[0], r[1] || 'r'); });
+  return s;
+}
+</script>
+<script>
+function s1(p){
+  var s = defs(), g = '';
+  s += box(4,4,112,84,'STACK \u00b7 start()',[['t  SharedPtr','r'],['this  Thread*','r']],'n');
+  s += box(128,4,168,108,'HEAP \u00b7 ThreadState',[['mutex  Mutex','r'],['target  '+(p.tgt?'= t':'null'),'r'],['done  Event','r'],['strong  '+p.strong,p.strong>1?'rf':'r']],p.strong>1?'on':'n');
+  s += poly([[116,44],[128,44]],'fx');
+  if(!p.c){ g = "<g opacity='.3'>"; }
+  s += g + box(128,132,168,80,'C \u00b7 pthread',[['arg = this  void*','r'],['kh\u00f4ng count',p.c?'rd':'r'],['run_body()','r']],p.cd?'dead':'n') + (g ? '</g>' : '');
+  if(p.c){ s += poly([[150,172],[58,172],[58,88]],p.cd?'lk dead':'lk'); }
+  return s;
+}
+function s2(p){
+  var s = defs(), g = '';
+  s += box(4,4,136,96,'STACK \u00b7 f()',[['v  Tin '+(p.moved?'(\u0111\u00e3 move)':'(ch\u1ee7)'),p.moved?'rd':'r'],['w  int32& '+(p.dead?'(loan treo)':'(loan)'),p.dead?'rd':'rf']],'n');
+  s += box(158,4,138,66,'HEAP \u00b7 Tin #1',[['a = 1','r']],p.moved?'dead':'on');
+  s += poly([[140,36],[158,36]],p.moved?'fx dead':'fx');
+  s += poly([[140,60],[158,54]],p.dead?'lk dead':'lk');
+  if(!p.moved){ g = "<g opacity='.3'>"; }
+  s += g + box(158,122,138,66,'STACK \u00b7 take(Tin s)',[['s = #1','r']],p.moved?'on':'n') + (g ? '</g>' : '');
+  if(p.moved){ s += poly([[227,70],[227,122]],'fx'); }
+  if(p.diag){ s += txt(4,212,'\u2717  L0101 \u2014 w tr\u1ecf v\u00e0o ch\u1ed7 \u0111\u00e3 ch\u1ebft','rd'); }
+  return s;
+}
+function s3(p){
+  var s = defs(), g = '';
+  s += box(4,4,128,104,'STACK \u00b7 start(t)',[['t  SharedPtr','r'],['rc  int32','r'],['kho\u00e1?',p.lock?'rf':'r']],'n');
+  s += box(148,4,148,124,'SHARED \u00b7 ThreadState',[['mutex '+(p.lock?'LOCKED':'free'),p.lock?'rf':'r'],['target '+(p.tgt?'= t':'null'),'r'],['done  Event','r'],['name  str','r']],p.lock?'on':'n');
+  s += poly([[132,40],[148,40]],'fx');
+  if(!p.wait){ g = "<g opacity='.3'>"; }
+  s += g + box(96,140,200,64,'STACK \u00b7 get_name()',[['mutex.lock() \u2192 ch\u1edd','rd'],['(ch\u1edd m\u00e3i)','rd']],p.wait?'dead':'n') + (g ? '</g>' : '');
+  if(p.wait){ s += poly([[196,140],[196,128]],'lk dead'); }
+  return s;
+}
+</script>
+<script>
+function fran(line, stmt, p, s, v){ return {line:line, stmt:stmt, p:p, svg:s(p), verdict:v}; }
+var SCENES = [
+{ name:'Shared + con trỏ C', fname:'thread_posix.loki', phase:'3 bước',
+  stmts:['<code>t</code> là chủ sở hữu ban đầu: khối <code>ThreadState</code> trên heap có đúng 1 tham chiếu mạnh.',
+         '<code>this.state.target = t</code> — gán vào <i>trường</i> của khối được chia sẻ: tham chiếu mạnh thành 2.',
+         '<code>pthread_create(..., this)</code> — <code>this</code> đi sang C dưới dạng <code>void*</code>. Từ đây có một người cầm khối mà <b>không</b> tăng count.',
+         'C gọi ngược vào <code>run_body()</code>. Bộ đếm vẫn chỉ thấy 2 — con trỏ của C không nằm trong đồ thị.'],
+  frames:[
+    fran(2, 0, {strong:1}, s1, {tone:'none', tag:'L1', msg:'không có lỗi nào để báo: đây là chương trình hợp lệ.'}),
+    fran(3, 1, {strong:2,tgt:1}, s1, {tone:'none', tag:'L1', msg:'gán vào trường: không phải loan, không bị chặn.'}),
+    fran(5, 2, {strong:2,tgt:1,c:1}, s1, {tone:'bad', tag:'bộ đo', msg:'<code>this</code> và <code>ThreadState</code> đều là hộp B; <code>void*</code> rơi khỏi đồ thị ngay tại đây.'}),
+    fran(13, 3, {strong:2,tgt:1,c:1,cd:1}, s1, {tone:'bad', tag:'bộ đo', msg:'count không biết C đang cầm. Nếu 2 tham chiếu kia rơi trước <code>run_body()</code>, khối bị free khi C còn đọc.'})
+  ],
+  code:[[0,'struct Thread {','B'],[1,'    SharedPtr<ThreadState> state;','B'],[2,'    bool start(SharedPtr<Runnable> t) {','B'],
+        [3,'        this.state.target = t;','A'],[4,'        unsafe {','C'],[5,'            rc = pthread_create(&h, entry, this);','C'],[6,'        }','C'],
+        [7,'        return rc == 0;','A'],[8,'    }','B'],[9,'}','B'],[10,'','A'],
+        [11,'void* entry(void* arg) {','C'],[12,'    Thread* self = cast_thread(arg);','C'],[13,'    self.run_body();','C'],[14,'    return arg;','C'],[15,'}','C']] },
+{ name:'Move và loan', fname:'borrow/move_then_use', phase:'4 bước',
+  stmts:['<code>v</code> sở hữu <code>Tin #1</code>. Chưa có gì lạ.',
+         '<code>int32&amp; w = v.a</code> — <code>w</code> không giữ giá trị, nó giữ <b>chỗ</b> <code>v.a</code>. Đó là loan.',
+         '<code>take(move(v))</code> — <code>v</code> bị move. Khối chuyển sang <code>s</code>, chỗ cũ chết, loan của <code>w</code> treo theo.',
+         '<code>w = 2</code> — ghi vào chỗ đã chết. <b>L0101</b>.'],
+  frames:[
+    fran(9, 0, {}, s2, {tone:'good', tag:'L1', msg:'không có loan nào — mọi thứ bình thường.'}),
+    fran(10, 1, {}, s2, {tone:'good', tag:'L1', msg:'loan vào <code>v.a</code> hợp lệ: <code>v</code> còn sống và chưa move.'}),
+    fran(11, 2, {moved:1,dead:1}, s2, {tone:'bad', tag:'L1', msg:'<code>v</code> bị move khi <code>w</code> còn giữ loan — đây là lúc lỗi sinh ra, chưa phải lúc nó nổ.'}),
+    fran(12, 3, {moved:1,dead:1,diag:1}, s2, {tone:'bad', tag:'L0101', msg:'dùng chỗ đã move. L1 báo ở <code>12:5</code>.'})
+  ],
+  code:[[0,'struct Tin {','A'],[1,'    int32 a;','A'],[2,'}','A'],[3,'','A'],
+        [4,'void take(Tin s) {','A'],[5,'    s.a = 1;','A'],[6,'}','A'],[7,'','A'],
+        [8,'void f() {','A'],[9,'    Tin v = Tin{a=1};','A'],[10,'    int32& w = v.a;','A'],[11,'    take(move(v));','A'],
+        [12,'    w = 2;','A'],[13,'}','A']] },
+{ name:'Khoá không nhả', fname:'biến thể của start()', phase:'4 bước',
+  stmts:['<code>lock()</code> không phải loan: nó không tạo ra chỗ nào để vay, chỉ đổi trạng thái của <code>mutex</code>.',
+         'Nhánh từ chối sớm — hợp lý về mặt logic nghiệp vụ.',
+         '<code>return</code> giữa <code>lock()</code> và <code>unlock()</code>. Không có gì trong ngôn ngữ bắt buộc nhả khoá.',
+         'Cuộc gọi sau gọi <code>get_name()</code> và dừng vĩnh viễn ở <code>lock()</code>.'],
+  frames:[
+    fran(1, 0, {lock:1}, s3, {tone:'none', tag:'L1', msg:'<code>lock()</code> là lời gọi hàm; L1 chỉ kiểm loan, nên không thấy gì.'}),
+    fran(2, 1, {lock:1}, s3, {tone:'none', tag:'L1', msg:'vẫn im lặng.'}),
+    fran(3, 2, {lock:1}, s3, {tone:'bad', tag:'không luật', msg:'khoá vẫn giữ sau khi hàm trả về — và L1 không có luật nào để báo điều này.'}),
+    fran(4, 3, {lock:1,wait:1}, s3, {tone:'bad', tag:'không luật', msg:'đây là giá phải trả: <code>get_name()</code> treo, không chẩn đoán, không thông báo.'})
+  ],
+  code:[[0,'bool start(SharedPtr<Runnable> t) {','A'],[1,'    this.state.mutex.lock();','A'],[2,'    if (t.is_null()) {','A'],
+        [3,'        return false;','A'],[4,'    }              // trả về, khoá vẫn giữ','A'],[5,'    this.state.target = t;','A'],[6,'    this.state.mutex.unlock();','A'],[7,'}','A']] }
+];
+var cur = 0, st = 0, timer = null;
+function scene(){ return SCENES[cur]; }
+function segHTML(){
+  return SCENES.map(function(s,i){ return "<button data-i='" + i + "' class='" + (i === cur ? 'on' : '') + "'>" + s.name + '</button>'; }).join('');
+}
+function render(){
+  var sc = scene(), fr = sc.frames[st];
+  $('#seg').innerHTML = segHTML();
+  $('#fname').textContent = sc.fname;
+  var bx = sc.code[fr.line][2];
+  $('#scnname').textContent = (bx === 'A' ? 'hộp A · kiểm hết' : bx === 'B' ? 'hộp B · có khai báo' : 'hộp C · mù');
+  $('#phase').textContent = (st + 1) + ' / ' + sc.frames.length;
+  $('#pos').textContent = 'dòng ' + (sc.code[fr.line][0] + 1) + ' · bước ' + (st + 1);
+  var ch = '';
+  sc.code.forEach(function(c,i){
+    var cls = 'ln b' + c[2] + (i === fr.line ? ' cur' : (i < fr.line ? ' before' : ''));
+    ch += "<div class='" + cls + "' data-l='" + i + "'><span class='ph'>\u25b6</span><span class='g'>" + (c[0] + 1) + "</span><span class='t'>" + (c[1] ? hl(c[1]) : ' ') + '</span></div>';
+  });
+  $('#code').innerHTML = ch;
+  $('#mem').innerHTML = fr.svg;
+  $('#stmts').innerHTML = sc.stmts.map(function(s,i){ return "<div class='st" + (i === fr.stmt ? ' on' : '') + "'>" + s + '</div>'; }).join('');
+  var v = fr.verdict;
+  $('#diag').innerHTML = "<div class='diag " + (v.tone === 'bad' ? 'bad' : (v.tone === 'good' ? 'good' : '')) + "'><b>" + v.tag + '</b><span>' + v.msg + '</span></div>';
+  $('#note').innerHTML = sc.note || '';
+  $('#play').textContent = timer ? '⏸ Dừng' : '▶ Chạy';
+}
+function go(i){ st = Math.max(0, Math.min(scene().frames.length - 1, i)); render(); }
+function step(dir){
+  if(dir > 0 && st >= scene().frames.length - 1){ stop(); return; }
+  go(st + dir);
+}
+function stop(){ if(timer){ clearTimeout(timer); timer = null; } render(); }
+function tick(){
+  var sp = 2300 - parseInt($('#speed').value, 10);
+  timer = setTimeout(function(){
+    if(st >= scene().frames.length - 1){ stop(); return; }
+    go(st + 1);
+    if(timer) tick();
+  }, sp);
+  render();
+}
+function play(){ if(timer){ stop(); return; } if(st >= scene().frames.length - 1){ go(0); } tick(); }
+$('#seg').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b){ return; }
+  stop(); cur = parseInt(b.dataset.i, 10); st = 0; render();
+});
+$('#play').addEventListener('click', play);
+$('#next').addEventListener('click', function(){ stop(); step(1); });
+$('#prev').addEventListener('click', function(){ stop(); step(-1); });
+$('#reset').addEventListener('click', function(){ stop(); go(0); });
+document.addEventListener('keydown', function(e){
+  if(e.key === 'ArrowRight'){ stop(); step(1); }
+  if(e.key === 'ArrowLeft'){ stop(); step(-1); }
+});
+var hh = (location.hash || '').replace('#', '').split('-');
+if(hh[0] !== ''){ cur = Math.max(0, Math.min(SCENES.length - 1, (parseInt(hh[0], 10) || 0))); }
+if(hh[1]){ st = Math.max(0, Math.min(SCENES[cur].frames.length - 1, (parseInt(hh[1], 10) || 0))); }
+render();
+</script></body></html>
