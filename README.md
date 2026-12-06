@@ -48,6 +48,7 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 | Path | What |
 |---|---|
 | **[REPORT.md](REPORT.md)** | **The whole experiment in one self-contained report** — questions, method, numbers, what transfers, what does not, error bars |
+| **[PROPOSAL.md](PROPOSAL.md)** | **The part addressed to `vynlang/vyn`**: four language asks, each with the measurement behind it and the test that would settle it |
 | `docs/` | Vyn user documentation, kept as reference (copied verbatim from `vynlang/vyn`) |
 | `research/port/` | Three modules ported by hand into the subset — no FFI, function pointers, and pthread FFI — each measured |
 | `spec/` | Vyn ownership / lifetime / type specification (copied verbatim) |
@@ -96,9 +97,10 @@ numbers are quoted with their revision and their correction factor.
 ## Related documents
 
 - **[REPORT.md](REPORT.md)** — the single document to read or send: the four questions answered with numbers, the error bars, and what Vyn would have to accept to use the result.
+- **[PROPOSAL.md](PROPOSAL.md)** — the four asks addressed to `vynlang/vyn`, each tied to a measurement and a test.
 - **[PLAN.md](PLAN.md)** — roadmap, metrics, kill criteria, decision log.
 - **[DESIGN.md](DESIGN.md)** — the semantic delta, rules R1–R9, `T&&` effects, GC model.
-- **[SUBSET.md](SUBSET.md)** — what a real C++ module (`http_parser`) costs to rewrite in the target subset; the stdlib it needs.
+- **[SUBSET.md](SUBSET.md)** — what real C++ modules (`http_parser`, a dispatch loop, `Poco::Thread`) cost to rewrite in the target subset.
 - **[vynlang/vyn](https://github.com/vynlang/vyn)** — the upstream language and compiler.
 - **[spec/ownership.md](spec/ownership.md)** — the rules Vyn ships today.
 
