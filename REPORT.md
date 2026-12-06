@@ -3,8 +3,9 @@
 > Bản tổng hợp tự chứa của toàn bộ thực nghiệm trong repo này. Đọc xong file này là đủ để phản biện
 > kết luận; mọi số đều truy được về `METRICS.md`.
 >
-> **Trạng thái số liệu:** bộ đo **v6**, audit tầng **M8**, đo `D` **M9**, port thứ ba **M10** (2026-12-06), 36 614 unit C++ thật
-> (cộng 88 unit Vyn docs để đối chiếu, tổng 36 702).
+> **Trạng thái số liệu:** bộ đo **v6**, audit tầng **M8**, đo `D` **M9**, port thứ ba **M10** (2026-12-06),
+> **hiệu chỉnh số liệu M11** (2026-12-07: `A%` hiệu chỉnh là **49–59%**, ngưỡng kill *không phân định*),
+> 36 614 unit C++ thật (cộng 88 unit Vyn docs để đối chiếu, tổng 36 702).
 
 ---
 
@@ -18,8 +19,9 @@
 | **2.2** Lvalue *và* rvalue? | **`T&&` biến mất khỏi ngôn ngữ.** Thay bằng *relocation*: moved-from = chưa khởi tạo, kiểu chia `relocatable`/`pinned`; move là `move()` tại call site | D8; `L0101` bắt ca move-rồi-dùng, `reborrow_after_move` cho qua (M2) |
 | **2.3** Kiểu ngoài, GC như V8? | **Được, nhưng là *loại giá trị thứ tư*, không phải borrow.** Handle + scope token; `Local` không được vào field, phải `Global` | Zane tầng `module/` chỉ 6.1% trong A; `L0150` bắt đúng ca escape (M1, M2) |
 
-**Câu ngắn nhất:** retrofit thua, port thắng. Trên C++ viết như hiện tại, khoảng **49%** unit là kiểm được
-mà không cần `unsafe` — sát ngưỡng kill 0.50, không tuyên bố được gì chắc chắn. Trên module đã **viết lại**
+**Câu ngắn nhất:** retrofit *chưa phân định*, port thắng. Trên C++ viết như hiện tại, **49–59%** unit là kiểm được
+mà không cần `unsafe` tuỳ mẫu hiệu chỉnh dùng (54.3% theo trọng số corpus, 59.1% theo precision gộp, 49.1% nếu chỉ
+dùng hai mẫu Poco cũ) — ngưỡng kill 0.50 nằm **trong** khoảng đó, nên không tuyên bố được gì chắc chắn (M11). Trên module đã **viết lại**
 theo tập con, con số là **90.9%** khi module không chạm ranh giới, **66.7%** khi nó phải mang một con trỏ hàm,
 và **23.8%** khi nó gọi C trực tiếp — phần còn lại là một chỗ `unsafe` có tên, 8 khối / 23 dòng. Con số thứ hai
 không đến từ công cụ tốt hơn; nó đến từ việc *bỏ đi các kiểu không kiểm được*. Và khi đo *lỗi* thay vì *unit*:
@@ -117,9 +119,9 @@ khác lộ ra lỗi, không vì ai đó thấy số không đẹp:
 | Corpus | Unit | A | `A%` thô | `A%` hiệu chỉnh | Đọc là |
 |---|---|---|---|---|---|
 | `pcg-cpp` | 130 | 115 | 88.5% | **82.6%** | thư viện số học: gần sạch, nhưng hẹp |
-| **Poco** | 35 455 | 23 694 | 66.8% | **≈49%** | nửa code doanh nghiệp không kiểm được |
+| **Poco** | 35 455 | 23 694 | 66.8% | **54.9%** (mẫu tầng) · 44.6% (mẫu cũ) | nửa code doanh nghiệp không kiểm được; hai mẫu lệch nhau, xem M11 |
 | **Zane** | 1 029 | 355 | 34.5% | **32.4%** | runtime trên GC: gần như cả module ngoài tầm |
-| **Gộp** (3 corpus + docs) | 36 702 | 24 233 | 66.0% | **≈49%** | con số để trích dẫn |
+| **Gộp** (3 corpus + docs) | 36 702 | 24 233 | 66.0% | **49–59%** | con số để trích dẫn, kèm khoảng — ngưỡng 0.50 không phân định được |
 
 Zane tách theo tầng cho thấy biên ngoài không phải một khối:
 
@@ -256,8 +258,9 @@ Port `http_parser` chạy được nhờ bốn thứ **không thuộc ngôn ng�
 ### 4.5 Ba kết luận phản trực giác
 
 1. **Annotation không cứu được code cũ.** Người ta tưởng thêm `&`/`mut` là xong; nhưng ngay cả sau hiệu
-   chỉnh, chỉ ≈49% unit Poco là kiểm được — 51% còn lại phần lớn *không có chỗ nào để chú thích*, vì chúng
-   có con trỏ thô và `shared_ptr` trong chữ ký. Cái phải đổi là **kiểu**, không phải thêm dấu.
+   chỉnh Poco rơi vào **44,6–54,9%** unit kiểm được — phần còn lại phần lớn *không có chỗ nào để chú thích*, vì
+   chúng có con trỏ thô và `shared_ptr` trong chữ ký. Cái phải đổi là **kiểu**, không phải thêm dấu. (Dải hai
+   đầu là hai mẫu Poco lệch nhau; đừng trích một con số duy nhất — M11.)
 2. **Biên ngoài không phải một cái hộp.** Nó là một *tầng kiểu*: cùng repo Zane, `.` ≈82%, `http` ≈43%, `module` ≈6%.
    Nói “Zane 32%” mà không nói tầng là nói sai.
 3. **Dụng cụ đo cũng là đối tượng đo.** Năm lần `A%` đổi không phải vì dự án thay đổi mà vì *cách đo* thay đổi.

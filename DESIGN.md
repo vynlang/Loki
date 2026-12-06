@@ -320,7 +320,8 @@ không đồng đều theo **loại biên**, không theo kích thước module.
 > `module` (**6.1%**), và cho `src/` 87.4%, `libs/http` 46.2%. Xu hướng — vỏ runtime dễ, lớp binding
 > khó — không đổi; nhưng đừng trích các số lẻ trên như số hiện hành. Mọi `A%` ở đây là **thô**;
 > theo M8, `A%` thật ≈ 0.94 × thô trên Zane (0.74 trên Poco, 0.93 trên pcg), nên 87.4% đọc là ≈82%,
-> 46.2% đọc là ≈43%, 6.1% đọc là ≈6%. Con số gộp cho toàn bộ C++: ≈49% (thô 66.0%).
+> 46.2% đọc là ≈43%, 6.1% đọc là ≈6%. Con số gộp cho toàn bộ C++: **49–59%** (thô 66.0%) — dải này thay
+> cho “≈49%” cũ; xem METRICS M11 và `PROPOSAL.md` bản 5 ask.
 
 Ca `server` là ca quyết định. V8 đơn luồng; `trantor::TcpServer` chạy `EventLoopThread` riêng,
 nên mọi side effect JS phải post về main thread qua `postToMainThread` — một queue có cap

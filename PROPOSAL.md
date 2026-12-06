@@ -1,117 +1,190 @@
-# Proposal to Vyn: three things the Loki research measured
+# Proposal to Vyn: five asks, measured against 0.7
 
-> **What this is.** The Loki research repo measured whether C++ memory safety can be brought into a
-> Vyn-like language, on 36 614 units of real C++ (Poco, Zane, pcg-cpp) plus three hand ports and 36
-> bug/handled cases. This document is the part of that work that concerns `vynlang/vyn`: four
-> concrete language asks, each with the measurement that motivates it, and the tests that would
-> settle whether they are worth building.
+> **Revision 2** of the Loki proposal. Revision 1 was written against a corpus of C++ and a subset of a
+> language that does not exist; this one is measured against `vynlang/vyn@a1fac03` (2026-12-04), read
+> only. Three of the four original asks rested on assumptions that checking upstream disproved. One was
+> right. Two new ones replace them.
 >
-> **What this is not.** It is not a patch, and it does not touch `selfhost/`. Every number below is
-> reproducible from the Loki repo; nothing here was measured against the self-hosted compiler.
+> Every number below carries its tier: **measured** (a command reproduces it), **inferred** (an argument
+> over measured numbers, could be wrong), **unknown** (no measurement exists in the read-only scope).
 
-## 1. The four measurements the asks rest on
+## 0. What changed
 
-| Measurement | Result | What it says |
+| Rev 1 ask | Status now | Why |
 |---|---|---|
-| Retrofitting safety into existing C++ | **≈49%** of units checkable (raw 66.0%, corrected 0.74) | Statistically indistinguishable from the 50% kill threshold. Retrofitting is not the path |
-| Porting a module into the subset, no FFI | **90.9%** (10/11) | Rewriting works when the types are checkable |
-| Porting with a function pointer | **66.7%** (8/12) | One indirection costs a quarter of the module |
-| Porting with pthread FFI | **23.8%** (5/21) | Crossing a C boundary costs almost everything |
-| Checker catch rate `D` | **13/17 = 76.5%** (95% CI 52.7–90.4), false alarms **1/19** | The checker is worth having, on the checked part only |
+| 1. checked shared-ownership type | **ACCEPT** | Vyn ships `unique_ptr` only; 0 shared ownership in `std/` or `selfhost/`; the 7.x roadmap has no entry for it |
+| 2. RAII guard for locks | **CLOSE** | Vyn already has RAII (`~T()` runs at scope exit, `docs/Ownership/Ownership_Model.md:10`), and `std/` has **0** `Mutex`/`Atomic`/`thread`, so there is nothing to guard. The lock problem was an artefact of Loki’s subset |
+| 3. `this` through a C trampoline | **DEFER to 7.x** | blocked twice over: `spec/deferred.md` §2.2 (no function pointers) and §2.3 (0.7 deliberately locks no ABI; virtual calls across Vyn↔C++ do not work today) |
+| 4. must-use error channel | **NARROW** to `expected` | exceptions are dropped (`spec/dropped.md` §2.3); `std/expected.vyn` exists with 14 uses and **0** `must_use` |
+| — | **NEW: `unverified` migration contract** | 1 723 `unsafe` blocks have to become `unverified` (I3b), and `has_mutable` is a boolean, so migrating can silently erase a live borrow (spec §7.3 documents the trap) |
 
-Grouped as ports (44 units): **52.3% A**, down from 78.3% before the FFI port existed. The unsafe
-island in that port was **8 blocks, 23 of 197 code lines (11.7%)**, including exactly one `void*` entry
-point for `this`.
+## 1. What the measurement actually says
 
-## 2. Four asks
+Read-only run at `a1fac03`, stage 1 built from the same commit (driver SHA-256 `C93637A7…C9EE`):
 
-### Ask 1 — a shared-ownership type that the checker tracks
+| | sites | A | B1 | B2 | C1 | C2 | files |
+|---|---|---|---|---|---|---|---|
+| `selfhost/` (compiler) | 5 608 | 5 481 | 109 | 0 | 0 | 30 | 31 |
+| `std/` | 179 | 179 | 0 | 0 | 0 | 0 | 13 |
+| **total** | **5 787** | 5 660 | 109 | 0 | 0 | 30 | 44 |
 
-**Evidence.** `Poco::ThreadImpl` keeps its state behind `AutoPtr<ThreadData>` because the OS thread must
-reach it after `start()` returns. Our port needed `SharedPtr<ThreadState>` for the same reason — and
-**Vyn has no such type**: the ownership docs describe owning values and borrows only. Without one, the
-only way to cross the boundary is a raw pointer, which lands in the unchecked box by definition.
+**Measured.** A is 97.8% of sites, and 99.3% of A is one thing — going through a pointer: indexing
+3 128, C-style cast 1 536, declaration 577, arithmetic 127, `reinterpret_cast` 76. **Inferred:** the
+leverage is a checked way to reach memory (slice / index / arena), not a stronger borrow checker; a
+borrow checker that sees 1 662 `unsafe` blocks has nothing to say about code *inside* them.
+**Unknown:** how many of those 5 444 sites a Vyn-level abstraction could actually absorb.
 
-This is the same class of leak the audit found: 65–91% of the classifier's false "checked" labels were
-type-level, and 2 of 4 missed bugs were a handle spelled `Local` instead of `v8::Local`. The language
-needs a shared handle whose box is declared, not inferred.
+Two corrections to revision 1, because they change what may be claimed:
 
-**Ask.** A `SharedPtr<T>`-like type with borrow-checker participation: aliasing may not be unobserved
-mutation, `&mut` through a shared handle is a loan, and `is_null` is a checked state rather than a
-convention. It must be **the** way to write box B, not one of several.
+- **The corrected `A%` of C++ is 49–59%, not “≈49%”.** Weighting each corpus by its own audited
+  precision gives 54.3%; applying the pooled precision gives 59.1%; using only the two older Poco samples
+  gives 49.1%. The 50% kill threshold sits *inside* that range, so the kill test is **inconclusive**, not
+  passed. What survives: syntax-only labelling over-calls `A` by at least 10 points, and the misses are
+  type-level.
+- **The 4 missed bugs were 3 of 4 `Local`, not 2 of 4.** `b06`, `b07`, `b10` are all `Local<Value>`;
+  only `b09` is an unrelated temporary-binding case.
 
-### Ask 2 — RAII, because the subset is currently *less* safe than C++ here
+None of the five asks below depends on the kill test. That is deliberate: they rest on the Vyn
+measurement, not on the C++ one.
 
-**Evidence.** The C++ original holds its mutex with `ScopedLock` in 6 places; it cannot forget to unlock.
-The port has **7 `lock()` calls and 8 exits**, and the checker says nothing, because it has no notion of
-a resource at all. Porting to the subset made this module *less* safe, not more.
+## 2. The five asks
 
-**Ask.** Scope-bound cleanup — a destructor, `defer`, or guard type — that the borrow checker understands
-well enough to reject a `return` between acquire and release. Without it, every ported module with a
-lock, file, or handle carries a class of bug the source language prevented.
+### Ask 1 — ACCEPT: a shared-ownership handle
 
-### Ask 3 — a legal, typed path for `this` through C
+**Spec text (proposed, for `spec/ownership.md`):**
 
-**Evidence.** `pthread_create(&t, &attr, runnableEntry, this)` is the whole problem in one line. Our port
-answers with a single `void* thread_entry(void*)` and exactly one cast, and marks 8 blocks `unsafe`.
-Every access after the cast is unchecked, and the checker cannot know the pointer outlives the join.
+> `shared<T>` is an owner of a heap `T` whose lifetime is the number of live `shared<T>` handles. Copy
+> increments, the last drop decrements to zero and calls `~T()`. `shared<T>` is a **declared** capability:
+> the ownership graph is known statically, and the audit class reports it as `G`, never as `A`.
+> `shared_ptr` and `AutoPtr` spellings are not introduced; this is a std type with a declared capability,
+> not a new keyword.
 
-**Ask.** A first-class way to hand a reference to C and get it back with the lifetime still attached —
-e.g. a `ForeignArg<T>`/trampoline convention where the compiler emits the cast and ties the lifetime to
-the join. It would turn 8 `unsafe` blocks into one typed declaration.
+**Fixture (lives in Loki, `fixtures/shared/`):** a handle stored into a struct field, passed to a callee
+with unknown effect, and returned out of its scope token — the three shapes that defeated Loki’s
+classifier (`b06`, `b07`, `b10`). Each must check; each fails today when the handle is spelled without a
+qualified type name.
 
-### Ask 4 — an error channel the checker can enforce
+**Projected site delta: measured basis, projection, caveat.** On Vyn itself the delta is ≈0 today:
+`std/` + `selfhost/` contain 0 shared-ownership declarations and 6 refcount-ish identifiers (**measured**).
+The ask is not about existing sites; it is about code that cannot be written at all.
+**Unknown:** how many future FFI call sites would need it.
 
-**Evidence.** The original has 8 `throw` sites; the port has 5 error codes and a `last_error` field, and
-nothing forces a caller to look. The subset has no exceptions, so this is not a hypothetical gap.
+**What cannot be claimed:** that 109 B1 sites or 5 660 A sites would drop. They would not.
 
-**Ask.** If Vyn stays exception-free, a `Result`-like type must be *must-use* and visible to the borrow
-checker, otherwise every ported module silently loses its error discipline at exactly the boundary that
-matters.
+### Ask 2 — CLOSE: the RAII lock guard
 
-## 3. What the research does **not** ask for
+Closed because it is already true. `~T()` runs at scope exit
+(`docs/Ownership/Ownership_Model.md:10`, `docs/Standard_Modules/UniquePtr.md:126`,
+`docs/Standard_Modules/IO.md:177`), and a guard is a two-line `unique_ptr` wrapper — no language support
+needed. The blocker in Loki’s port was that its subset had no destructors and no mutex: the port
+hand-rolled `pthread_mutex_lock`/`unlock` across 8 exits and the checker stayed silent. **Measured:**
+`selfhost/` + `std/` contain 0 occurrences of `Mutex`, `Atomic`, `thread` or `pthread`. There is no lock
+in Vyn 0.7 to guard.
 
-- **Not a C++ annotation pass.** 49% is not a floor that better annotations lift: the blockers are types
-  (`T*`, `shared_ptr`, `std::function`), and 51% of real units have at least one.
-- **Not a GC or V8 change.** External handles are modelled as a fourth value kind (handle + scope token);
-  that work is orthogonal to the four asks above.
-- **Not a new syntax.** Every port kept class/method/`this`/inheritance. The asks are about types and
-  lifetimes, not shapes.
+If 7.x adds threads, reopen it as a **std** question, not a language one: ship `sync::Mutex` with an RAII
+guard and a safe `lock() -> Guard`.
 
-## 4. How any of this should be judged
+**What cannot be claimed:** that Vyn is data-race safe. It is single-threaded by absence, not by design.
 
-The research repo's gate is: **no feature without a port**. A candidate feature is accepted only if
+### Ask 3 — DEFER to 7.x: `this` through a C callback
 
-1. a module that previously could not be ported can now be, and
-2. the port reaches a stated `A%` with a declared `unsafe` budget (the FFI port is 23.8% A with
-   11.7% `unsafe` code — a concrete baseline to beat), and
-3. the checker is silent on the ported code (`diagnostics=0`) and still catches the 17 hand-written bug
-   cases at no worse than today's 13/17, with no new false alarms beyond 1/19.
+Two upstream decisions block it, both deliberate:
 
-Conditions 2 and 3 are why the asks are ranked: Ask 2 (RAII) and Ask 3 (`this`-through-C) are
-prerequisites for porting *any* synchronisation or OS-handle module; Ask 1 and Ask 4 are prerequisites
-for porting anything with shared state or error paths.
+- `spec/deferred.md` §2.2: function pointers are not parsed (`int32 (*fp)(int,int) = add;` is a parse
+  error, and there are 0 such declarations in `selfhost/`). Without a function pointer there is no
+  callback to hand to C.
+- `spec/deferred.md` §2.3: 0.7 locks no ABI on purpose. Vtable symbols are Itanium-shaped names over an
+  MSVC-shaped signature, with no RTTI pair and no `this`-adjustment thunks, and the spec states that
+  passing a class with virtuals, or calling virtuals across Vyn↔C++, **does not work today**.
 
-## 5. Limits you should weigh before acting
+Reopen condition, quoted from the spec: an FFI use case that needs a virtual call or a polymorphic object
+in a C/C++ library, plus one committed ABI pinned by an ABI fixture.
 
-- **Three ports, one of them with FFI.** One module is not a class of modules; `Thread` was chosen because
-  it is small and nasty, not because it is representative.
-- **The ports are sketches, not compiled code.** No behaviour was verified; there is no benchmark.
-- **`D` was measured on cases written by the instrument's own author** (n=17, CI 52.7–90.4). Treat
-  "about three in four" as the unit of that claim, not 76.5%.
-- **The measuring instrument has known blind spots**: a handle spelled differently from the expected
-  pattern is invisible (three independent sightings), and unbalanced braces silently truncate a file scan
-  (11 of 1 756 Poco files, ≈2% of units). Both are recorded, not fixed, so that published numbers stay
-  comparable.
+**Measured:** 0 `pthread` sites in `selfhost/` + `std/`; the whole ask comes from one C++ module.
+**Unknown:** everything about the calling convention — that is exactly what §2.3 defers.
 
-## 6. The ask, plainly
+### Ask 4 — NARROW: `must_use` on `expected`
 
-Take or reject each of the four items above; if taken, the Loki repo already carries the fixtures, the
-three ports, the bug corpus and the scripts that reproduce every figure here (`PLAN.md`, `METRICS.md`
-M0–M10, `SUBSET.md` §7). If only one item can be built this cycle, build **Ask 2**: it is the only one
-where the current subset is measurably *worse* than the C++ it replaces.
+**Spec text (proposed):**
+
+> A value of type `expected<T, E>` must not be discarded. `e;` as a statement is a diagnostic; the
+> explicit form is `discard e;`, a compile-time no-op that records the intent. Existing diagnostic kind,
+> no new mechanism.
+
+**Fixture (Loki):** one rule, `L0160` — an `expected` returned by a call and dropped; the positive twin
+binds it or `discard`s it. Loki’s checker already has the shape (`L0150` unused place), so this costs one
+rule, not a new pass.
+
+**Projected site delta.** 14 `expected<` uses in `std/` + `selfhost/`, 0 of them `must_use`
+(**measured**); the projection is ≤14 new diagnostics, all fixable by `discard`. That is an **upper
+bound, not a promise**: a discarded result may also be pointless and simply deleted.
+
+**What cannot be claimed:** that this finds real bugs. It prevents a silent drop; whether a given drop is
+a bug is context.
+
+### Ask 5 — NEW: make the `unverified` migration safe before it happens
+
+This is the only ask about a *defect*, not an absence. I3b moves 1 723 `unsafe` blocks to `unverified`,
+and `spec/ownership.md` §7.3 already documents how that can go wrong:
+
+> `has_mutable` is a **boolean**, not a counter. If `check_borrow` ran fully and passed, it would set
+> `has_mutable = 1` over a live mutable borrow in an outer scope; when the block exits, release sets it to
+> 0 — the outer borrow disappears from the analysis and a later assignment is no longer caught.
+
+**Ask:** (a) turn `has_mutable` into a depth counter *before* the migration, not after; (b) have
+`--audit-unsafe` report every `unverified` block as a site, so the migration budget is visible and cannot
+shrink silently; (c) announce the C1 tightening (§7.4) as a breaking change for code that moves a
+variable inside `unsafe` today — `unverified` keeps the MIR guard, so programs that compile now will be
+rejected after migration.
+
+**Fixture (Loki, mirrors upstream `hir/move/`):** the spec’s own example —
+`for (i = 0; i < 3; i = i + 1) { unsafe { move(i); } }` compiles today and is rejected under
+`--audit-unsafe` at `3:28`.
+
+**Projected site delta:** 1 723 blocks, 109 B1 sites surface, 0 B2 sites (**measured** at `a1fac03`).
+**Unknown:** how many of the 109 are real bugs rather than the conservatism that produces 85 of them.
+
+## 3. What this proposal does not ask for
+
+- **No C++ retrofit.** Retrofitting was measured (49–59% corrected) and the result is inconclusive; it is
+  the reason for none of the asks here.
+- **No GC or V8 change.** Handles are one instance of Ask 1, not a special case.
+- **No new syntax.** Every ask is a std type with a declared capability (1), a diagnostic (4), or a
+  correctness fix inside an existing mechanism (5).
+- **No change to `unsafe` semantics.** Ask 5 keeps `unverified` = B1-only, as specified.
+
+## 4. Acceptance gate
+
+A feature is accepted when, on a pinned commit and a pinned driver:
+
+1. the spec text lands with a fixture the compiler rejects in the negative case and accepts in the
+   positive case — in upstream’s own corpus, not ours;
+2. `--audit-unsafe` shows the projected delta and no class regresses;
+3. the migration cost is written down before any flag changes meaning.
+
+`diagnostics=2` (the two files upstream does not parse) stays as the arithmetic threshold of the audit
+gate; a change in that number is a deliberate commit, never a silent drift.
+
+## 5. Companion issue (process, not language)
+
+Three defects found while reading at `a1fac03`, none of which need a patch from us:
+
+| # | Defect | Evidence |
+|---|---|---|
+| 1 | The audit table in `selfhost/I_NOTES.md` does not reproduce at HEAD | same command, same commit: 5 608 sites for `selfhost/` (+50 vs 5 558), corpus 413 (+85 vs 328). `std/` 179 reproduces exactly |
+| 2 | The documented audit command uses a flag that does not exist | `I_NOTES.md:825-827` says `-IvmDir`; `audit_unsafe.ps1` declares `-VymDir` (PowerShell: *A parameter cannot be found that matches parameter name* `IvmDir`) |
+| 3 | `-VymDir` is load-bearing and easy to omit | without it: 396 sites for `selfhost/`; with it: 5 608 |
+
+Each line carries command, commit and driver SHA, so it reproduces in one line.
+
+## 6. If only one ask can be built this cycle
+
+**Ask 5.** It is the only one where the status quo is a documented defect rather than an absence, the fix
+is inside an existing mechanism, and the measurement that justifies it (1 723 blocks, 109 B1 sites) is
+already in the tree. Ask 1 is the better long-term bet; Ask 5 is the one that is wrong *today*.
 
 ---
 
-Reproduce: `python research/classify_cpp.py --fixtures fixtures/borrow` · `python research/heimdall_l1.py --fixtures fixtures/borrow` ·
-`python research/report_d.py` · `python research/audit.py score research/audit-strat.json research/audit-labels-strat.txt`.
+Reproduce every number above with `research/measure_vyn.py --up <vyn checkout>` (source patterns) and the
+three `audit_unsafe.ps1` runs listed in `EXTENSION.md` §2.1. Nothing in this repository writes to the Vyn
+checkout; see `EXTENSION.md` §1.

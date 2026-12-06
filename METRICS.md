@@ -80,7 +80,8 @@ Zane chỉ có 48 file được đo. Đây là **đại diện yếu**: nó đo 
 | pcg-cpp | 56 | 130 | 115 | 1 | 14 | **88.5%** | 90.8% | 87.7% | 86.3% | 91.6% |
 | Poco | 3 741 | 35 455 | 23 694 | 2 005 | 9 756 | **66.8%** | 77.2% | 75.7% | 78.3% | 83.9% |
 | Zane (`src`+`libs`) | 48 | 1 029 | 355 | 9 | 665 | **34.5%** | 35.3% | 34.7% | 46.9% | 50.5% |
-| **Gộp 3 corpus thật** | 3 881 | 36 702 | 24 233 | 2 016 | 10 453 | **66.0%** | 76.1% | 74.6% | 77.4% | 83.0% |
+| **Gộp 3 corpus thật** | 3 881 | 36 614 | 24 164 | 2 016 | 10 453 | **66.0%** | 76.1% | 74.6% | 77.4% | 83.0% |
+| *(+88 unit Vyn docs, cộng vào dòng gộp cũ)* | | *36 702* | *24 233* | | | *66.0%* | | | | |
 
 Xu hướng qua năm đời bộ đo: docs 78.4 → … → 78.4 (không đổi); pcg 91.6 → 86.3 → 87.7 → 90.8 → **88.5**;
 Poco 83.9 → 78.3 → 75.7 → 77.2 → **66.8**; Zane 50.5 → 46.9 → 34.7 → 35.3 → **34.5**;
@@ -221,10 +222,12 @@ v3 **đơn điệu**: chỉ chuyển được A → B/C, không bao giờ ngư�
    vỏ runtime 87.4%. Từ v3, ngưỡng áp **theo lớp**, và lớp phải được khai báo trước khi đo.
 4. **Poco 66.8% là con số hai mặt, và mặt thứ hai mới quan trọng.** Thô thì đây là C++ kiểu cũ,
    thiên về giá trị; `NetSSL`/`Foundation` giữ hộp C (handle OS, socket, buffer). Nhưng qua hiệu chỉnh
-   (precision 0.74, M8) thì A% thật của Poco ≈ **49%** — *sát* ngưỡng kill, không qua được một cách rõ ràng.
+   (mẫu tầng M8: precision 0.821) thì A% thật của Poco ≈ **54.9%**; mẫu cũ (M7-B) cho 44.6%. Hai mẫu lệch
+   nhau 10 điểm, nên câu đúng là: Poco *quanh* ngưỡng kill, chưa phân định (xem M11).
    Ngay cả corpus "dễ" nhất cũng không tiến gần 0.75 khi đo bằng thước ngữ nghĩa thay vì thước cú pháp.
 5. **Gộp 66.0% vẫn là con số dễ gây hiểu nhầm.** Nó bị Poco (35k unit) kéo; phân bố thật là hai cực.
-   Sau hiệu chỉnh (M8), con số gộp nên đọc là **≈ 49%**.
+   Sau hiệu chỉnh (M8) con số gộp là **54.3%** (trọng số theo corpus) hoặc **59.1%** (precision gộp); chỉ khi
+   dùng precision gộp của riêng Poco ở mẫu cũ (0.74) mới ra 49.1%. Đọc kèm M11.
 6. **1 739 unit Poco và 20 unit Zane rời hộp A chỉ vì chạm `mutex`/`atomic`.** Trước v3 chúng là A —
    ví dụ rõ nhất cho "`A%` thưởng cho việc giấu ranh giới" (M4).
 7. **`view_member = 0` trên cả ba codebase.** C++ hiện đại gần như không lưu `span`/`string_view` trong
@@ -244,7 +247,8 @@ v3 **đơn điệu**: chỉ chuyển được A → B/C, không bao giờ ngư�
 3. **Zane 48 file** — mẫu nhỏ, và là vỏ runtime. Sai số lớn nhất trong bảng.
 4. **Poco `RemotingNG`** (5 141 unit) là code sinh/template của generator — kéo số về phía 'dễ'.
 5. **A% trong bảng là A% *thô*.** Audit mù (M7, M8) cho precision(A) = 0.65–0.82 tuỳ corpus. Dùng số đo
-   từng corpus: pcg 0.93, Zane 0.94, Poco 0.74 ⇒ gộp ≈ **49%** (thô 66.0%), Poco ≈49%, Zane ≈32%, pcg ≈83%.
+   từng corpus: pcg 0.93, Zane 0.94, Poco 0.82 (mẫu tầng) ⇒ gộp **54.3%** (thô 66.0%), Poco 54.9%, Zane 32.4%,
+   pcg 82.6%. (Cách đọc cũ ≈49% dùng precision gộp Poco 0.74 của mẫu M7; xem M11.4.)
    Đừng trích 66.0% như "phần lớn C++ kiểm được" — nó chỉ nói *dấu hiệu cú pháp* không có mặt.
 
 ---
@@ -646,12 +650,13 @@ kiểm, không chỉ bộ phân hộp.
 ### Hệ quả cho dự án
 
 1. **Bỏ cách trích `A%` thô.** Mọi câu như “77% code C++ nằm trong vùng kiểm được” phải thành
-   “66% theo dấu hiệu cú pháp, **≈49%** theo thước ngữ nghĩa” (con số chốt lấy từ M8; mục này đo ra 43%).
+   “66% theo dấu hiệu cú pháp, **49–59%** theo thước ngữ nghĩa” (M11 chốt dải này; mục này đo ra 43%,
+   M7 đo ra 43.7%, cách đọc cũ ≈49% chỉ đúng khi dùng precision gộp của riêng Poco ở mẫu cũ).
    Bản port giữ 90.9% vì nó không còn
-   hạng mục nào để phạt — nên khoảng cách giữa C++ viết như hiện tại (≈49%) và code đã port (90.9%)
+   hạng mục nào để phạt — nên khoảng cách giữa C++ viết như hiện tại (49–59%) và code đã port (90.9%)
    **lớn hơn** ta tưởng, không nhỏ đi.
-2. **Ngưỡng kill `A% < 0.50` rơi vào giữa khoảng tin cậy của Poco.** Sau hiệu chỉnh, Poco ≈49% (M8:
-   54.9% trên mẫu tầng, 44.6% trên mẫu M7-B; gộp precision 0.74 ⇒ 49.4%), tức *sát* ngưỡng: với 100 unit
+2. **Ngưỡng kill `A% < 0.50` rơi vào giữa khoảng tin cậy của Poco.** Sau hiệu chỉnh, Poco ∈ [44.6%, 54.9%]
+   (M8 mẫu tầng 54.9%, mẫu M7-B 44.6%, gộp precision 0.74 ⇒ 49.4%), tức *sát* ngưỡng: với 100 unit
    không thể tuyên bố “qua” cũng không thể tuyên bố “trượt”. Điều chắc chắn: **không phải 77%**, và không
    corpus C++ nào (trừ pcg, thư viện số học 130 unit) tiến gần 0.75. Cách đọc đúng vẫn là D17: đường đi là
    **viết lại**, không phải **chú thích thêm**.
@@ -694,7 +699,7 @@ D = số ca dương tính có ≥ 1 diagnostic / 17      F = số ca âm tính b
 
 Định nghĩa này cố tình **không** tính ca nằm trong `unsafe` hoặc hộp C: ở đó ngôn ngữ đã *khai báo* là không kiểm,
 nên một lỗi nằm trong đó là chuyện của người viết, không phải của dụng cụ. Nhưng nó cũng có nghĩa `D` chỉ nói về
-phần code mà `A%` bảo là hộp A — và M8 vừa nói phần đó chỉ là **≈49%**.
+phần code mà `A%` bảo là hộp A — và M8 nói phần đó là **49–59%** (M11).
 
 ### Kết quả
 
@@ -719,7 +724,8 @@ Một luật (`L0120`) gánh 6/13 ca. Phân bố lệch hẳn về phía alias, 
 
 `b13`/`b14` là **cặp đối chứng có kiểm soát**: cùng một lỗi, cùng một luật, chỉ khác `v8::Local` so với `Local`.
 Bản có tiền tố `v8::` **bị bắt**, bản không có **lọt**. Đây là cùng một cơ chế với M8: không phải *luật* sai, mà là
-*không biết kiểu*. 65–91% ca false-A của M8 là kiểu; 2/4 ca trượt ở đây cũng là kiểu. Hai phép đo độc lập chỉ
+*không biết kiểu*. 65–91% ca false-A của M8 là kiểu; **3/4** ca trượt ở đây cũng là kiểu (`b06`, `b07`, `b10`
+đều khai `Local<Value>`; chỉ `b09` là ca temporary-binding không liên quan). Hai phép đo độc lập chỉ
 cùng một điểm yếu — đó là kết luận đáng tin nhất của cả bộ tài liệu này.
 
 ### 1 ca báo nhầm — và nó là ca quan trọng nhất
@@ -748,14 +754,15 @@ của L1, không phải việc của hôm nay.
 1. **Ca do tôi viết, sau khi đã biết luật.** 14 ca mới được viết *trước* khi chạy (cả b06/b07 sai dự đoán của tôi),
    nhưng tôi vẫn là người chọn hình dạng. Người khác viết ca thì `D` khác.
 2. **n=17.** Wilson 52.7–90.4. Con số dùng được là “**khoảng ba trong bốn** lỗi hình dạng cú pháp”, không phải 76.5%.
-3. **`D` không đo phần ranh giới.** `D`=76.5% trên phần hộp A (≈49% code) không làm C++ viết như hiện tại an toàn;
+3. **`D` không đo phần ranh giới.** `D`=76.5% trên phần hộp A (49–59% code) không làm C++ viết như hiện tại an toàn;
    nó nói dụng cụ **đáng có**, không nói nó **đã đủ**. Câu “an toàn” vẫn là câu của L2 chưa tồn tại.
 4. **`F`=1/19 nghe tốt nhưng đừng tin thang đo.** 19 ca âm tính đều do tôi viết để *gần* với ca dương tính; một
    checker hẹp thì dễ có `F` thấp. `F` thấp ở đây là lập luận cho chiến lược hẹp, không phải bằng chứng nó đủ rộng.
 5. **Không so sánh được với `D` của công cụ khác** (Clang, Rust, …) vì bộ ca là của riêng dự án này.
 
 > **Cập nhật (M8).** Mẫu **tầng** 3 × 100 (mục dưới) đã trả lời câu “sai số theo corpus”: 71.0% là *đầu thấp*
-> của Poco (gộp hai mẫu Poco (v6): 77.2%), Zane 92.0%, pcg 92.0%, và `A%` hiệu chỉnh của toàn bộ C++ là **≈49%**.
+> của Poco (gộp hai mẫu Poco (v6): 77.2%), Zane 92.0%, pcg 92.0%, và `A%` hiệu chỉnh của toàn bộ C++ là
+> **49–59%** (viết ở đây là ≈49% là cách đọc cũ; xem M11.4).
 > Các số ở mục này giữ nguyên làm biên bản; trích dẫn thì dùng M8.
 
 ---
@@ -778,11 +785,14 @@ của L1, không phải việc của hôm nay.
 | Poco | 100 | 83.0% | 74.3–89.4 | **75.2–90.7** | 12/67 | 82.1% | 66.8% | **54.9%** |
 | Zane | 100 | 92.0% | 85.0–96.5 | **80.0–97.5** | 2/33 | 93.9% | 34.5% | **32.4%** |
 | pcg | 100 | 92.0% | 85.0–96.5 | **76.8–100.0** | 6/90 | 93.3% | 88.5% | **82.6%** |
-| **Gộp** | 300 | **89.0%** | 85.0–92.1 | **82.0–93.6** | 20/190 | 89.5% | 66.0% | **49.1%** |
+| **Gộp** | 300 | **89.0%** | 85.0–92.1 | **82.0–93.6** | 20/190 | 89.5% | 66.0% | **54.3%** |
 
 Dòng gộp 89.0% **không** phải ước lượng cho corpus: mẫu tầng lấy đều 100 mỗi corpus, nên Poco (96.8% khung)
-bị đại diện quá ít. Con số dùng để hiệu chỉnh là dòng **49.1%**, tính bằng cách áp precision *của từng corpus*
-lên `A%` thô *của từng corpus* rồi cộng theo số unit — không phải 89.5% × 66.0% = 59.1%.
+bị đại diện quá ít. Dòng **54.3%** áp precision *của từng corpus* lên `A%` thô *của từng corpus* rồi cộng theo
+số unit (pcg 130×0.933 + Poco 35 455×0.821 + Zane 1 029×0.939 = 54.3%). Cách khác — precision gộp 89.5% ×
+66.0% — cho **59.1%**. Cách cũ ra 49.1% là do lấy precision gộp *của riêng Poco* (0.74) trong khi hai corpus
+kia giữ precision mẫu tầng; nó không phải một phép tính thuần nhất. Ba con số đều hợp lệ về mặt số học, khác
+nhau về **giả định**; vì vậy chỉ được trích dải **49–59%** và phải nói rõ cách tính (M11).
 
 ### Hai mẫu cho Poco — và một lần tự kiểm nhãn
 
@@ -814,9 +824,10 @@ nhìn rồi, thêm luật bây giờ là overfit — đúng D18. Hai luật ứn
 
 ### Đọc số — và số nào thay số nào
 
-1. **`A%` hiệu chỉnh của toàn bộ C++ là ≈49%, không phải 43%.** M7 (hai mẫu toàn-Poco) cho 43.7%; mẫu tầng
-   cho Poco 54.9%, và gộp hai mẫu Poco cho precision 0.74 ⇒ **49–50%**. Khoảng tin cậy thật của con số này
-   rộng (±5 điểm), nên viết “**≈49%**”, đừng viết 49.1%.
+1. **`A%` hiệu chỉnh của toàn bộ C++ là 49–59%, không phải 43% và cũng không phải một con số.** M7 (hai mẫu
+toàn-Poco) cho 43.7%; mẫu tầng cho Poco 54.9%; trọng số theo corpus ⇒ **54.3%**, precision gộp ⇒ **59.1%**,
+và chỉ khi áp precision gộp của riêng Poco (0.74) ⇒ **49.1%**. Ngưỡng kill 0.50 nằm trong dải đó, nên kết
+luận đúng là *chưa phân định*, không phải “≈49% ⇒ retrofit thua”. Xem M11 để biết chốt cuối.
 2. **Zane 32.4% và pcg 82.6% giờ là số đo, không phải suy ra.** M7 từng phải nhân hệ số chung cho Zane;
    giờ có 100 unit: Zane precision 93.9% (dụng cụ đúng trên phần lớn code nó gặp — vì 26/100 unit là stub
    `temporal_rs_*` rỗng, và cả class `http` thiên về giá trị), nhưng `A%` thô đã thấp sẵn (34.5%).
@@ -892,3 +903,77 @@ của C++ thường (52.3% gộp, 23.8% riêng module). Cái port mua được k
 giới hiện rõ**: 8 khối, 23 dòng, một hàm `void*`. Đổi lại nó đòi ba thứ ngôn ngữ chưa có — shared handle,
 guard, và một đường hợp pháp cho `this` qua C. Đó là danh sách tính năng, không phải danh sách luật.
 4. **Cùng thước với M7**, tức thước *ngữ nghĩa*, không phải “Heimdall có bắt được bug không” — đo ở M9.
+
+---
+
+## M11 — Kiểm chứng độc lập và hiệu chỉnh số liệu (2026-12-07)
+
+Toàn bộ mục này đo lại từ một checkout **chỉ đọc** của `vynlang/vyn`, và sửa những chỗ sai trong các mục
+trên. Không có dòng nào trong `selfhost/` của Vyn bị sửa; `git status --porcelain` sau mọi lần chạy là rỗng.
+
+### M11.1 Pin
+
+| Thành phần | Giá trị |
+|---|---|
+| upstream HEAD | `a1fac0373b77298fa6468195c4bdcaaa626031fe` (2026-12-04 19:02 +0700) |
+| seed | `selfhost/bootstrap/vyn-stage0.exe` SHA-256 `89405b0d…893c`, khớp `vyn-stage0.sha256` |
+| driver stage1 | `vyn_selfhost.exe` SHA-256 `C93637A7…C9EE`, 27 257 344 byte, stage1 ≡ stage2 |
+
+### M11.2 Kiểm chứng bộ đo của chính Loki (tất cả **tái lập được**)
+
+| Lệnh | Kết quả in ra | Khớp tài liệu |
+|---|---|---|
+| `python research/classify_cpp.py --fixtures fixtures/borrow` | `fixtures=8 box-match=8 mismatch=0` | ✅ |
+| `python research/heimdall_l1.py --fixtures` | `fixtures=8 fails=0` | ✅ |
+| `python research/report_d.py` | `D = 13/17 = 76.5% (Wilson 52.7–90.4%)`, `F = 1/19 = 5.3%` | ✅ |
+
+### M11.3 Kiểm chứng bộ đo của upstream (`--audit-unsafe` tại `a1fac03`)
+
+| Corpus | site | A | B1 | B2 | C1 | C2 | file | diagnostics |
+|---|---|---|---|---|---|---|---|---|
+| `selfhost` (trừ corpus) | 5 608 | 5 481 | 109 | 0 | 0 | 30 | 31 | 0 |
+| `std` | 179 | 179 | 0 | 0 | 0 | 0 | 13 | 2 |
+| `selfhost/corpus` | 413 | 403 | 18 | 2 | 0 | 4 | 1 158 | 398 |
+
+**Lệch với bảng trong `selfhost/I_NOTES.md`:** compiler+std 5 787 vs 5 737 (+50); `selfhost` A 5 481 vs
+5 438 (+43); B1 109 vs 102 (+7); corpus 413 vs 328 (+85). `std` 179 khớp chính xác. Bảng của I_NOTES
+không tái lập ở HEAD — đây là khiếm khuyết của **tài liệu upstream**, không phải của phép đo; mọi con số
+trích từ nay phải kèm commit + SHA driver (xem `PROPOSAL.md` §5).
+
+Đếm độc lập (`research/measure_vyn.py`): `unsafe {` = **1 662** khối trong 31 file `selfhost/`, **61** trong
+13 file `std/` (I_NOTES: 1 646/1 707 — lệch do quy tắc đếm); `unverified {` = **0** trên cả ba cây, tức
+migration I3b chưa bắt đầu.
+
+### M11.4 Ba con số trong tài liệu Loki bị sai — và số đúng
+
+| Chỗ | Viết cũ | Đúng |
+|---|---|---|
+| `A%` hiệu chỉnh (README, REPORT, PLAN, DESIGN, PROPOSAL cũ) | **≈49%**, “sát ngưỡng kill, retrofit thua” | **49–59%**: 54.3% (trọng số corpus), 59.1% (precision gộp), 49.1% (chỉ với precision gộp Poco 0.74 ở M7). Ngưỡng 0.50 nằm trong dải ⇒ **chưa phân định** |
+| Poco, đồng thuận mẫu tầng (README:85) | **77%** | **83.0%** (Wilson 74.3–89.4; bootstrap theo file 75.2–90.7), false-A 12/67 = 17.9% |
+| 4 ca bug trượt (METRICS M9, PROPOSAL cũ) | **2/4** là `Local` | **3/4**: `b06`, `b07`, `b10` đều `Local<Value>`; chỉ `b09` không |
+| Dòng gộp bảng M2 | 36 702 unit / 24 233 A (đã gộp cả 88 unit docs) | 3 corpus thật = **36 614 / 24 164**; 36 702 là khi cộng 88 unit Vyn docs |
+
+Phép tính 49.1% **không sai về số học** — nó là 66.0% × precision, với precision lấy từ mẫu khác nhau cho
+từng corpus (Poco: gộp 0.74; Zane/pcg: mẫu tầng 0.939/0.933). Nhưng nó *không thuần nhất*, nên không được
+trình bày như “con số duy nhất”. Cùng dữ liệu cho 54.3% nếu dùng mẫu tầng cho cả ba, và 59.1% nếu dùng
+precision gộp. Viết “≈49%” như một chốt là **over-claim**.
+
+### M11.5 Hệ quả cho luận điểm
+
+1. **“Retrofit thua” phải hạ thành “retrofit chưa phân định”.** Cái còn đứng: gán nhãn bằng cú pháp thổi
+   `A%` lên ít nhất 10 điểm, và chỗ sai là mức **kiểu**, không phải mức dấu câu. Ngưỡng 0.50 không được
+   vượt qua hay bị chặn bởi mẫu 300 unit này.
+2. **Port vẫn thắng**, vì port thắng bằng cơ chế (bỏ kiểu không kiểm được), không bằng ngưỡng kill.
+3. Question chuyển sang Vyn 0.7: 5 787 site, 97.8% là lớp A, và 99.3% lớp A là *đi qua con trỏ*
+   (index 3 128, cast 1 536, decl 577, arith 127, reinterpret 76). Đòn bẩy là abstraction có kiểm, không
+   phải borrow checker — xem `EXTENSION.md` §5 (H1–H6) và `PROPOSAL.md` (5 ask).
+
+### M11.6 Ba tầng
+
+- **Đo được:** mọi bảng ở M11.2 và M11.3; 1 662/61 khối `unsafe`; 0 `unverified`; 0 `Mutex`/`thread`
+  trong `selfhost/`+`std/`; 14 `expected<`, 0 `must_use`.
+- **Suy ra:** 54.3/59.1/49.1% là ba cách hiệu chỉnh trên cùng dữ liệu; “retrofit chưa phân định” là kết luận
+  từ dải đó.
+- **Chưa biết:** Poco đúng là 44.6% hay 54.9% (hai mẫu lệch nhau, chưa có phép đo phân xử); số bug thật
+  trong 109 ca B1; mọi tuyên bố về hành vi runtime — READ ONLY không đo được hành vi.
+

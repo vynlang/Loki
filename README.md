@@ -48,7 +48,8 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 | Path | What |
 |---|---|
 | **[REPORT.md](REPORT.md)** | **The whole experiment in one self-contained report** — questions, method, numbers, what transfers, what does not, error bars |
-| **[PROPOSAL.md](PROPOSAL.md)** | **The part addressed to `vynlang/vyn`**: four language asks, each with the measurement behind it and the test that would settle it |
+| **[PROPOSAL.md](PROPOSAL.md)** | **The part addressed to `vynlang/vyn`**: five asks (accept / close / defer / narrow / new), each with the measurement behind it, the fixture, the projected site delta and what cannot be measured |
+| **[EXTENSION.md](EXTENSION.md)** | The design that makes the asks measurable: front-end grammar gap, capability mapping, H1–H6, the read-only CI gate, and the issue/PR checklist |
 | `docs/` | Vyn user documentation, kept as reference (copied verbatim from `vynlang/vyn`) |
 | `research/port/` | Three modules ported by hand into the subset — no FFI, function pointers, and pthread FFI — each measured |
 | **[research/code-memory.html](research/code-memory.html)** | Step-through of three scenes: the Vyn code on the left, and on the right the stack, heap, loans and C pointers it creates at that line |
@@ -72,7 +73,7 @@ a command instead of an argument.
 | Phase | Scope | State |
 |---|---|---|
 | L0 | Semantic delta table, ten OOP patterns, success metrics | ✅ done ([METRICS.md](METRICS.md) M0–M10) |
-| G1–G6 | Instrument gates: oracle audit, ports, blind audit, bug catch rate | ✅ G1 39/40 · G2 +6.1 pts `A%` on the data path · G4 blind audits 89% stratified, 77% on Poco · G5 `D` = 76% of bugs caught, `F` = 1/19 · **G6 the FFI port drops `A%` to 24%, and it loses RAII** ([METRICS.md](METRICS.md) M5–M10) |
+| G1–G6 | Instrument gates: oracle audit, ports, blind audit, bug catch rate | ✅ G1 39/40 · G2 +6.1 pts `A%` on the data path · G4 blind audits 89% stratified, 83% on Poco · G5 `D` = 76% of bugs caught, `F` = 1/19 · **G6 the FFI port drops `A%` to 24%, and it loses RAII** ([METRICS.md](METRICS.md) M5–M10) |
 | L1 | Heimdall frontend, places, CFG | 🚧 subset parser + places + loans; CFG and regions ⏳ |
 | L2 | Borrow core (places, field-disjoint, `mutable`) | 🚧 declaration-time conflicts done; point-set regions ⏳ |
 | L3 | `this`, reborrow, upcast, two-phase calls | ⏳ |
@@ -80,12 +81,15 @@ a command instead of an argument.
 | L5 | Foreign handles, GC scopes, FFI boundary | ⏳ |
 | L6 | Emit C++17, mutation tests, metrics, spec delta | ⏳ |
 
-Box A is measured from syntax, and blind audits ([METRICS.md](METRICS.md) M7, M8) say
-exactly how far that gets: the classifier agrees with a semantic rubric on **89%** of a stratified
-sample, **77%** on Poco (the corpus that matters), and over-calls A on roughly a quarter of Poco's
-units. So the raw `A%` of C++ as written (66% pooled) is worth **≈49%** corrected — while the
-hand-ported module keeps 90.9%, because porting removes the categories the rubric punishes. Both
-numbers are quoted with their revision and their correction factor.
+Box A is measured from syntax, and blind audits ([METRICS.md](METRICS.md) M7, M8, M11) say
+exactly how far that gets: the classifier agrees with a semantic rubric on **89.0%** of a stratified
+3-corpus sample (Wilson 85.0–92.1), and **83.0%** on Poco (the corpus that matters), where it
+over-calls A on **18%** of units. Correcting the pooled 66.0% of C++ as written by that precision gives
+**54.3%** (per-corpus weighting) to **59.1%** (pooled precision); using only the two older Poco samples
+gives **49.1%**. The 50% kill threshold sits *inside* that range, so the retrofit verdict is
+**inconclusive**, not decided — what survives is that syntax-only labelling inflates `A%` by at least
+10 points. The hand-ported module keeps 90.9% because porting removes the categories the rubric
+punishes. Every number is quoted with its revision and its correction factor.
 
 ## Principles
 
@@ -98,7 +102,8 @@ numbers are quoted with their revision and their correction factor.
 ## Related documents
 
 - **[REPORT.md](REPORT.md)** — the single document to read or send: the four questions answered with numbers, the error bars, and what Vyn would have to accept to use the result.
-- **[PROPOSAL.md](PROPOSAL.md)** — the four asks addressed to `vynlang/vyn`, each tied to a measurement and a test.
+- **[PROPOSAL.md](PROPOSAL.md)** — the five asks addressed to `vynlang/vyn`, each tied to a measurement, a fixture and a test.
+- **[EXTENSION.md](EXTENSION.md)** — the extension design behind those asks (grammar, capability mapping, hypotheses, read-only gate).
 - **[PLAN.md](PLAN.md)** — roadmap, metrics, kill criteria, decision log.
 - **[DESIGN.md](DESIGN.md)** — the semantic delta, rules R1–R9, `T&&` effects, GC model.
 - **[SUBSET.md](SUBSET.md)** — what real C++ modules (`http_parser`, a dispatch loop, `Poco::Thread`) cost to rewrite in the target subset.
