@@ -282,7 +282,7 @@ kiểm. Mọi con số ở §4–§5 vẫn là số của Vyn đo bằng dụng 
 
 `research/ast_diff.py` chạy driver `--lex` (token *trước* tiền xử lý) rồi so với lexer của Heimdall theo bộ ba
 (dòng, cột, chữ). Driver ghi `.vym` cạnh file nguồn, nên phép so chạy trên **bản copy** của `selfhost/` +
-`std/` ở `D:\tmp\loki-ast`; checkout không bị chạm.
+`std/` ở `D:\tmp\loki-ast` (tạo bằng `Copy-Item -Recurse` hai thư mục, 35 MB); checkout không bị chạm.
 
 ```text
 $ python research/ast_diff.py --up D:\tmp\vyn-upstream --copy D:\tmp\loki-ast --driver <stage1>

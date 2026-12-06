@@ -1071,7 +1071,12 @@ Vyn. Mục này so **từng token** với driver, để tách hai chuyện đó 
 
 Driver có `--lex` (token trước tiền xử lý). `research/ast_diff.py` chạy nó rồi so với `vyn_front.lex()` theo
 bộ ba `(dòng, cột, chữ)`. Driver ghi một `.vym` cạnh mỗi file nó biên dịch, nên phép so chạy trên bản copy
-`selfhost/` + `std/` ở `D:\tmp\loki-ast`; checkout chỉ được đọc.
+`selfhost/` + `std/` ở `D:\tmp\loki-ast`; checkout chỉ được đọc. Tạo bản copy bằng một lệnh:
+
+```powershell
+New-Item -ItemType Directory -Force D:\tmp\loki-ast | Out-Null
+Copy-Item -Recurse D:\tmp\vyn-upstream\selfhost, D:\tmp\vyn-upstream\std D:\tmp\loki-ast\
+```
 
 ```powershell
 python research\ast_diff.py --up D:\tmp\vyn-upstream --copy D:\tmp\loki-ast --driver <stage1>
