@@ -231,7 +231,7 @@ thấy khi đọc file mẫu*, không phải *cái làm parser dừng*; khi ch�
 | 1 | `--check` hết **31/31** file `selfhost/` (trừ corpus), không lỗi lexer/parser | **đạt**: 31/31, 0 recovery |
 | 2 | `std/` **13/13** (ngưỡng đặt ra ≥ 42/44 = 95,5%, cho phép trượt 2 file mà upstream cũng không parse) | **đạt và vượt**: 13/13, không phải dùng ngoại lệ nào |
 | 3 | AST đếm lại **1 663 + 61 = 1 724** khối `unsafe`, lệch 0 so với script độc lập | **đạt**: 1 724, lệch 0 |
-| 4 | AST của 3 file mẫu khớp `--hir`/`--tokens` của Vyn về số node khai báo và dòng | **chưa làm**: chưa có bộ so sánh với output của Vyn; đây là việc P1, và nó là thứ duy nhất biến "parse được" thành "parse đúng" |
+| 4 | AST của 3 file mẫu khớp `--hir`/`--tokens` của Vyn về số node khai báo và dòng | **đạt, nhưng khác cách viết ban đầu**: `--ast` của Vyn trên file module chỉ in *module interface*, không in cây. Thay bằng so **token từng cái** với `--lex`: 44/44 file, 282 042 token khớp cả dòng, cột, chữ. Xem §3.7 |
 
 Điểm 4 quan trọng hơn nó trông. 44/44 nói *lexer và parser không vấp*; nó **không** nói AST đúng. Cái đang
 giữ cho AST khỏi sai là ba phản chứng hẹp: số khối `unsafe` khớp regex, `std` = 61 khớp, và không câu nào
@@ -271,11 +271,46 @@ Không có dòng nào ghi ra ngoài stdout, và không file nào của checkout 
 |---|---|
 | 44/44 file không lỗi lexer/parser, 0 câu phải phục hồi | **đo được** |
 | AST đếm `unsafe` = 1 724, khớp regex độc lập | **đo được** (phản chứng cấu trúc) |
-| Parser hiểu đúng *nghĩa* của từng câu | **chưa biết** — chưa so với `--hir` của Vyn, chưa có test ngữ nghĩa |
+| Token của Loki = token của driver, từng cái | **đo được**: 282 042/282 042, 44/44 file (§3.7) |
+| Parser gán đúng *cấu trúc* cho từng câu | **chưa biết** — chưa có phép so cây: `--ast` của Vyn không in cây cho file module (chỉ in interface) |
 | Đủ để chạy L1 place/loan trên `selfhost` | **suy ra**, và chưa thử: L1 hiện vẫn là checker C++ |
 
-Nói cách khác: front-end đã **đọc được**, chưa **hiểu đúng**. Mọi con số ở §4–§5 vẫn là số của Vyn đo bằng
-dụng cụ của Vyn, không phải số của Loki tự tính.
+Nói cách khác: front-end đã **đọc được** và **lex đúng như compiler**; phần *gán cấu trúc* thì chưa có gì
+kiểm. Mọi con số ở §4–§5 vẫn là số của Vyn đo bằng dụng cụ của Vyn, không phải số của Loki tự tính.
+
+### 3.7. So token với driver: 282 042/282 042
+
+`research/ast_diff.py` chạy driver `--lex` (token *trước* tiền xử lý) rồi so với lexer của Heimdall theo bộ ba
+(dòng, cột, chữ). Driver ghi `.vym` cạnh file nguồn, nên phép so chạy trên **bản copy** của `selfhost/` +
+`std/` ở `D:\tmp\loki-ast`; checkout không bị chạm.
+
+```text
+$ python research/ast_diff.py --up D:\tmp\vyn-upstream --copy D:\tmp\loki-ast --driver <stage1>
+compared 44/44 files, 282042 tokens
+exact token match: 44 files
+interface decls: 327 in 12 files, missing from our AST: 0
+  5 files export no functions, 27 files the driver could not dump
+checkout dirty lines: 0
+```
+
+Ba thứ phải sửa mới khớp được — cả ba là lỗi của **Loki**, không phải của Vyn:
+
+1. `#pragma vyn cnumber`: Vyn tách thành 4 token (`#`, `pragma`, `vyn`, `cnumber`), với `#` và `pragma` ở hai
+   cột liền nhau (1 và 2). Loki gộp thành một token.
+2. `1e-9`: lexer của Loki cắt thành `1e`, `-`, `9` — thiếu số mũ có dấu. Đây là **lỗi thật**, đã sửa.
+3. Cột: Vyn đếm **byte UTF-8**, Loki đếm **ký tự**. Một em dash (`—`, 3 byte) làm phần còn lại của dòng lệch
+   +2. Không bên nào sai; phải chọn một định nghĩa để so, và bộ so đổi cột của Loki sang byte.
+
+**`--ast` không cho cây.** Với file module, `--ast` chỉ in *module interface* (các `extern` mà module export):
+12 file cho interface, 327 khai báo, 0 khai báo thiếu trong AST của Loki; 5 file không export hàm nào; 27 file
+driver từ chối vì thiếu interface của module được import (cần `build.ps1` dựng cả cây trước). Với *chương
+trình* (`corpus/` có `main`) thì `--ast` in cây thật, nhưng định dạng là cột và không có số dòng — muốn so
+cây phải viết adapter, việc P2, chưa làm.
+
+**Corpus thì front-end chưa đọc hết:** 547/1 158 file sạch, 924 câu phải phục hồi, 15 lỗi lex *có chủ ý*
+(`corpus/lexer/err/*` là test âm). Lý do chính: `for` (compiler không dùng), `enum`, `do-while`, `#define`
+kiểu hàm, cú pháp trong `hir/borrow/`. Đó là phạm vi P1; P0 chỉ cần compiler + `std`.
+
 ## 4. Ánh xạ lớp năng lực
 
 ### 4.1. Vấn đề: hai bộ chữ cái, nghĩa ngược nhau

@@ -126,6 +126,12 @@ def lex(src, path="<src>"):
             j = i
             while j < n and (src[j].isalnum() or src[j] in "._"):
                 j += 1
+            # Exponent with a signed power: 1e-9, 2.5E+7. Without this the
+            # driver's lexer prints one token and ours prints three.
+            if j < n and src[j] in "+-" and src[j - 1] in "eE":
+                j += 1
+                while j < n and src[j].isdigit():
+                    j += 1
             toks.append({"k": "num", "t": src[i:j], "line": line, "col": col})
             col += j - i
             i = j

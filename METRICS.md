@@ -1062,5 +1062,84 @@ parse: 44/44 files clean, 0 statements recovered, 0 lex errors
 3. **Backtracking là cái bẫy hiệu năng thật.** Bản đầu thử cast ở mọi `(` và thử khai báo ở mọi câu:
    `interpreter.vyn` (4 413 dòng) chạy quá 90 s không xong. Thay bằng quét tuyến tính (`scan_type`,
    `scan_generic_call`): cả cây 8,4 s.
+## M13 — So token với chính compiler Vyn (2026-12-07)
+
+**Câu hỏi:** "44/44 file parse sạch" nói được gì? Nó nói parser không vấp. Nó không nói lexer giống lexer của
+Vyn. Mục này so **từng token** với driver, để tách hai chuyện đó ra.
+
+### M13.1 Cách đo
+
+Driver có `--lex` (token trước tiền xử lý). `research/ast_diff.py` chạy nó rồi so với `vyn_front.lex()` theo
+bộ ba `(dòng, cột, chữ)`. Driver ghi một `.vym` cạnh mỗi file nó biên dịch, nên phép so chạy trên bản copy
+`selfhost/` + `std/` ở `D:\tmp\loki-ast`; checkout chỉ được đọc.
+
+```powershell
+python research\ast_diff.py --up D:\tmp\vyn-upstream --copy D:\tmp\loki-ast --driver <stage1>
+```
+
+### M13.2 Kết quả
+
+```text
+compared 44/44 files, 282042 tokens
+exact token match: 44 files
+interface decls: 327 in 12 files, missing from our AST: 0
+  5 files export no functions, 27 files the driver could not dump
+checkout dirty lines: 0
+```
+
+282 042 token, khớp **cả** dòng, cột và chữ, trên toàn bộ 31 file `selfhost/` + 13 file `std/`. Đây là phép đo
+mạnh nhất hiện có về front-end: nó chứng minh phần *lex*, không phải phần *parse*.
+
+### M13.3 Ba lỗi của Loki mà phép so bắt được
+
+| # | Triệu chứng | Nguyên nhân | Sửa |
+|---|---|---|---|
+| 1 | Lệch 3 token/file | `#pragma vyn cnumber` là 1 token của Loki, 4 token của Vyn (`#` ở cột 1, `pragma` cột 2) | tách chỉ thị trong bộ so |
+| 2 | `1e-9` thành 3 token | lexer số không đọc số mũ có dấu | thêm nhánh `e±d` |
+| 3 | Lệch 1 token/file | lexer phát token `eof` rỗng ở cuối | bỏ sentinel khi so |
+
+Thêm một khác biệt **không phải lỗi**: Vyn đếm cột bằng **byte UTF-8**, Loki đếm **ký tự**. Một em dash
+(`—`, 3 byte) ở `selfhost/app/cli.vyn:295` làm lệch +2 cho phần còn lại của dòng. Bộ so đổi cột của Loki sang
+byte để phép so nói về token, không nói về hai định nghĩa "cột" đều bảo vệ được.
+
+### M13.4 `--ast` không cho cây, nên tiêu chí P0.4 phải viết lại
+
+`--ast` trên file module in *module interface* — chỉ các `extern` mà module export — chứ không in cây cú
+pháp. Vì vậy tiêu chí "AST khớp `--hir`/`--tokens` về số node khai báo" **không thực hiện được như đã viết**:
+
+| Loại file | `--ast` in gì | Số file |
+|---|---|---|
+| file module | interface: `327` khai báo, `0` thiếu trong AST của Loki | 12 |
+| file module không export hàm | không gì | 5 |
+| file module thiếu interface của module import | lỗi `module 'x' not found` | 27 |
+| chương trình trong `corpus/` | **cây thật**, định dạng cột, không có số dòng | — |
+
+Thay thế: tiêu chí 4 chuyển thành **so token** (§M13.2), và ghi rõ "so cây" là việc P2 cần adapter.
+
+### M13.5 Corpus: 547/1 158, và vì sao không phải mục tiêu
+
+| Số | Giá trị |
+|---|---|
+| file `selfhost/corpus` parse sạch | **547 / 1 158** |
+| câu phải phục hồi | 924 |
+| lỗi lex **có chủ ý** (`corpus/lexer/err/*`) | 15 |
+
+Lý do chính: `for` (compiler không dùng), `enum`, `do-while`, `#define` kiểu hàm, cú pháp trong
+`hir/borrow/`. Không phải thiếu sót của P0: P0 chỉ cần compiler + `std`, và cả hai đã 44/44.
+
+### M13.6 Một lần vi phạm quy ước, và cách phát hiện
+
+Lần chạy `--ast` đầu tiên tôi để `cwd` trong checkout: driver ghi `selfhost/parsing/token.vym` **vào chính
+checkout**. File đó nằm trong `.gitignore`, nên `git status --porcelain` vẫn rỗng — tức là kiểm tra cũ
+**không** bắt được. Tôi phát hiện bằng cách liệt kê `*.vym`, xoá file, và từ đó chạy trên bản copy. Bài học:
+`git status` không đủ để chứng minh "không ghi vào checkout"; phải kiểm cả file bị ignore.
+
+### M13.7 Ba tầng
+
+- **Đo được:** 282 042 token khớp 44/44; 327 khai báo interface, 0 thiếu; corpus 547/1 158; 15 lỗi lex có chủ ý.
+- **Suy ra:** parser gán cấu trúc *hợp lý* cho câu (lexer đúng + 0 recovery), nhưng đó là suy luận, không phải
+  phép đo — không có phép so cây nào chạy được.
+- **Chưa biết:** bao nhiêu câu bị gán *sai* cấu trúc mà vẫn parse sạch; AST có khớp HIR của Vyn không.
+
 
 

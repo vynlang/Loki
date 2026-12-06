@@ -54,7 +54,7 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 | `research/port/` | Three modules ported by hand into the subset — no FFI, function pointers, and pthread FFI — each measured |
 | **[research/code-memory.html](research/code-memory.html)** | Step-through of three scenes: the Vyn code on the left, and on the right the stack, heap, loans and C pointers it creates at that line |
 | `spec/` | Vyn ownership / lifetime / type specification (copied verbatim) |
-| `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `vyn_front.py` (Vyn 0.7 lexer + parser, read only: 44/44 files), `measure_vyn.py` (read-only measurement of a Vyn checkout), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
+| `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `vyn_front.py` (Vyn 0.7 lexer + parser, read only: 44/44 files), `ast_diff.py` (token-for-token comparison against the upstream driver: 282 042/282 042), `measure_vyn.py` (read-only measurement of a Vyn checkout), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
 | `fixtures/` | One program per rule: positive and negative, each with a machine-checked header |
 
 Eight fixtures run today, and three diagnostics are implemented for real:
