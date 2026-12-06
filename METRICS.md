@@ -1042,6 +1042,7 @@ parse: 44/44 files clean, 0 statements recovered, 0 lex errors
 | `std/` riêng: AST 61 = regex 61 | khớp |
 | Số câu phải phục hồi (recovery) | **0** trên 44 file |
 | Thời gian chạy cả cây | **8,4 s** (một tiến trình Python, không song song) |
+| Issue mở ở upstream (chỉ tài liệu, không sửa `selfhost/`) | [vynlang/vyn#3](https://github.com/vynlang/vyn/issues/3) |
 
 ### M12.5 Ba tầng
 

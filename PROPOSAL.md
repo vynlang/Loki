@@ -175,7 +175,9 @@ Three defects found while reading at `a1fac03`, none of which need a patch from 
 | 2 | The documented audit command uses a flag that does not exist | `I_NOTES.md:825-827` says `-IvmDir`; `audit_unsafe.ps1` declares `-VymDir` (PowerShell: *A parameter cannot be found that matches parameter name* `IvmDir`) |
 | 3 | `-VymDir` is load-bearing and easy to omit | without it: 396 sites for `selfhost/`; with it: 5 608 |
 
-Each line carries command, commit and driver SHA, so it reproduces in one line.
+Each line carries command, commit and driver SHA, so it reproduces in one line. Opened as
+[vynlang/vyn#3](https://github.com/vynlang/vyn/issues/3) (documentation only; no code change requested, no
+change to `selfhost/`).
 
 ## 6. If only one ask can be built this cycle
 
