@@ -13,6 +13,20 @@ collector, no runtime overhead, native C++ ABI.
 
 **Repository:** <https://github.com/vynlang/Loki>
 
+> **Important note — Vyn is not a safe subset of C++, and will not become one.**
+> That road was taken and abandoned, for many reasons (see
+> [research/safe-c.md](research/safe-c.md)). Making C++ memory-safe — from the
+> ground up, or from the compiler — is not possible without forcing its users.
+> C++ has grown too large and too complex over many years; making it safe while
+> keeping so many features is close to impossible. It is already big enough to
+> stop patching. Ivy/Vyn will not go back to fixing C++.
+>
+> Vyn instead defines its own rules and can add syntax C++ cannot: native
+> `lifetime<$a, $b>` on signatures, and no implicit `switch` fallthrough — a
+> non-empty case must end in `break`, `return`, `continue` or an explicit
+> `nextcase`. C/C++ cannot ban implicit fallthrough without breaking existing
+> programs; Vyn can.
+
 ---
 
 ## Why this repository exists
@@ -53,6 +67,7 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 | `docs/` | Vyn user documentation, kept as reference (copied verbatim from `vynlang/vyn`) |
 | `research/port/` | Three modules ported by hand into the subset — no FFI, function pointers, and pthread FFI — each measured |
 | **[research/code-memory.html](research/code-memory.html)** | Step-through of three scenes: the Vyn code on the left, and on the right the stack, heap, loans and C pointers it creates at that line |
+| **[research/safe-c.md](research/safe-c.md)** | Study of Safe C / Safe C++: what it is, why Vyn is **not** a safe subset of C++, and which rule lessons are still worth reading |
 | `spec/` | Vyn ownership / lifetime / type specification (copied verbatim) |
 | `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `vyn_front.py` (Vyn 0.7 lexer + parser, read only: 44/44 files), `ast_diff.py` (token-for-token comparison against the upstream driver: 282 042/282 042), `measure_vyn.py` (read-only measurement of a Vyn checkout), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
 | `fixtures/` | One program per rule: positive and negative, each with a machine-checked header |
