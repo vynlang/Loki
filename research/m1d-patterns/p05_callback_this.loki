@@ -1,0 +1,5 @@
+// R3, delta row 7 (fixtures/borrow/callback_this.loki)
+struct Button {
+    void (*onClick)(Button&);
+    void click() { this.onClick(this); }
+};

@@ -1,0 +1,6 @@
+// R1, negative companion of delta row 4 (fixtures/borrow/alias_field.loki)
+struct Rect { int32 w; int32 h; };
+void grow(Rect& r) {
+    int32& w = r.w;
+    int32& w2 = r.w;
+}

@@ -1,0 +1,6 @@
+// R7, delta row 8: mutable field written through const& needs unverified
+struct Cache {
+    mutable int32 hits;
+    int32 get() const { this.hits = this.hits + 1; return this.hits; }
+};
+void touch(const Cache& c) { c.get(); }

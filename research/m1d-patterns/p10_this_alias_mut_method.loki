@@ -1,0 +1,9 @@
+// R1/R2/R3 negative this pattern, M1 fixture
+struct Cell {
+    int32 v;
+    void bump() { this.v = this.v + 1; }
+    void bad() {
+        int32& r = this.v;
+        this.bump();
+    }
+};

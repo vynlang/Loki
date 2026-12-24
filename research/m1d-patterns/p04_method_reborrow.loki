@@ -1,0 +1,10 @@
+// R2/R3, delta row 6 (fixtures/borrow/method_reborrow.loki)
+struct Shape {
+    virtual void update();
+};
+struct Square : Shape {
+    int32 side;
+    void update() override { this.reset(); }
+    void reset() { this.side = 0; }
+};
+void tick(Shape& s) { s.update(); }

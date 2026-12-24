@@ -1,7 +1,11 @@
 # Thiết kế — Heimdall
 
-> Lab checker cho **Vyn Loki Research**. Đây là thiết kế *đề xuất*, chưa có dòng code nào.
+> Lab checker cho **Vyn Loki Research**. Đây là thiết kế *đề xuất*.
 > Mọi luật dưới đây phải được chứng minh bằng fixture trước khi port về Vyn.
+>
+> **Ghi chú v2 (2026-12-24, M0)**: §1 đã được đối chiếu lại với mã Vyn 0.7.0
+> (`D:\project\Ivy\ivyc` commit `106d8d2`); §4 là **đích thiết kế** của M1/M3,
+> không phải mô tả hành vi hiện tại của Vyn. Bằng chứng: [research/baseline-vyn.md](research/baseline-vyn.md).
 
 ---
 
@@ -24,32 +28,55 @@ Ba câu trả lời ngắn:
 
 ## 1. Điểm xuất phát: Vyn hôm nay
 
+> **Cập nhật v2 (M0, 2026-12-24)** — số dòng theo Vyn 0.7.0 (Olympia, commit
+> `106d8d2`). Bản v1 mô tả 0.6 (`BorrowState { sharedCount, hasMutable }`,
+> borrow sống tới cuối block); chi tiết cũ còn trong lịch sử git. Bằng chứng
+> đầy đủ ở [research/baseline-vyn.md](research/baseline-vyn.md).
+
 `selfhost/mir/mir_builder.vyn` giữ:
 
 ```text
-borrowScopes_ : stack<{ states: map<string, BorrowState>, activeRefs: vector<ActiveRef> }>
-BorrowState   : { sharedCount: int, hasMutable: bool }
-ActiveRef     : { refVar, sourceVar, isMutable }
+BorrowState   : { name, shared_count, mutable_depth }        (:45)
+ActiveRef     : { ref_var, source_var, is_mutable, released } (:55)
+MoveState     : { name, state }                              (:64)
 ```
 
-Bốn diagnostic (`check_borrow`, `check_assign_borrow`, `check_return`,
-`check_ref_binding`) chạy theo tên biến; `release_borrows_in_scope` trả state khi pop
-scope. Move state (`MoveState::MovedOut`) là một stack map riêng, cũng theo tên.
+Bốn diagnostic B1 (`check_borrow` `:1368`, `check_assign_borrow` `:1473`,
+`check_return` `:2301`, `check_ref_binding` `:2427`) chạy theo **tên biến**;
+`register_borrower` (`:1537`) ghi active ref; `release_borrows_in_scope` (`:1572`)
+trả state khi pop scope. Move state là một stack map riêng, cũng theo tên
+(`MoveState`; HIR `mark_moved_out` ở `selfhost/hir/hir_builder.vyn:3528`, gọi
+`:7102`; MIR `mark_moved_out` `:2244`, `is_moved_out` `:2261`).
 
-Ba hệ quả trực tiếp:
+Hai thay đổi 0.7.0 phải nhớ:
+
+- **O3**: `unsafe` = A + C2, **không** tắt B1/B2; `unverified` chỉ suppress
+  thông điệp B1 (spec `ownership.md` §7.1). Riêng **C1 move guard vẫn bị tắt
+  trong `unsafe`** (guard `:2822`, `:3148`) — lỗ hổng có tên, xem baseline §5.
+- **O5 NLL-lite**: `release_early` (`:1774`) nhả ref theo last-use trong một
+  statement-list (`lu_at_` `:237`), không phải point-set trên CFG; member
+  receiver/unary/cast không được đệ quy trong `scan_expr_uses` nên borrow có
+  thể sống lâu hơn. Chưa có place path, `this` như place, hay move theo field
+  (`a.x`) / drop flag.
+
+Ba hệ quả trực tiếp (vẫn đúng):
 
 1. **Không có place.** `p.x` và `p.y` dùng chung một entry `p`.
 2. **Không có `this`.** Method chỉ thấy tham số, không thấy receiver như một place.
-3. **Borrow sống theo block.** Reference dùng xong ở dòng 3 vẫn bị tính tới cuối block.
+3. **Liveness chưa phải point-set.** NLL-lite chỉ nhả theo statement-list; nhánh
+   `if`/`for` và một số dạng biểu thức chưa được xử lý đầy đủ.
 
-Ví dụ dưới đây bị Vyn 0.6 từ chối, nhưng là code C++ hoàn toàn hợp lệ:
+Ví dụ dưới đây là code C++ hợp lệ; theo mã 0.7.0, `r.w` và `r.h` vẫn đi vào cùng
+entry `r` (`BorrowState.name`, `check_borrow(name)`), nên luật tên biến chưa tách
+được hai field. Heimdall chấp nhận nó bằng luật place đích (fixture
+`fixtures/borrow/field_disjoint.loki`):
 
 ```vyn
 struct Rect { int32 w; int32 h; };
 
 void grow(Rect& r) {
     int32& width  = r.w;
-    int32& height = r.h;   // Vyn: 'r' đã borrow mutable — reject
+    int32& height = r.h;   // Vyn 0.7 (theo tên): cùng entry 'r'
     width = width + 1;
     height = height + 1;
 }
@@ -121,6 +148,11 @@ kết quả port được. Không có codegen LLVM — emit C++17 rồi để cl
 
 ## 4. OOP: place và các luật
 
+> **Trạng thái 0.7.0 (v2, M0)**: đây là **đích thiết kế** của M1/M3, không phải mô
+> tả hành vi hiện tại của Vyn hay của Heimdall L1. Vyn 0.7.0 vẫn borrow theo tên
+> (`BorrowState.name`, `check_borrow` `mir_builder.vyn:1368`), chưa có place/`this`;
+> xem G1–G4 trong [research/baseline-vyn.md](research/baseline-vyn.md) §3.
+
 ### 4.1. Place
 
 ```text
@@ -131,6 +163,17 @@ root  := local | temp | this | foreign
 - **Hai place chồng nhau** khi place này là tiền tố của place kia (`a` ⊃ `a.x`).
 - **Rời nhau** khi là anh em ruột (`a.x` ⊥ `a.y`) hoặc khác root.
 - Borrow được ghi nhận trên **place**, không trên tên biến.
+- **Hiện thực**: M1a (`TypeTable` tối thiểu, `Place` `root.field`, `overlaps()`
+  — [research/m1a-type-place.md](research/m1a-type-place.md)), M1b (L0120 theo
+  place, reborrow receiver method + two-phase —
+  [research/m1b-receiver-reborrow.md](research/m1b-receiver-reborrow.md)), M1c
+  (2 fixture `this` mới + mutation test —
+  [research/m1c-fixtures-mutation.md](research/m1c-fixtures-mutation.md)) và M1d
+  (đo `S = 7/10 = 0.70` trên 10 pattern —
+  [research/m1d-s-measurement.md](research/m1d-s-measurement.md), METRICS M14 v2)
+  đã có trong Heimdall. Lưu ý M14.3: upcast R4, two-phase R6 sâu và effect
+  callback chưa được mô hình đầy đủ; Vyn 0.7.0 chưa có phần này nên R1–R6 dưới
+  đây vẫn là luật đích.
 
 ### 4.2. Luật
 

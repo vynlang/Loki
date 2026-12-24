@@ -1,0 +1,13 @@
+// R4, DESIGN/L0 delta row 5 + DESIGN 4.3 (safe side)
+struct Shape {
+    int32 id;
+    int32 area() const { return this.id; }
+};
+struct Square : Shape {
+    int32 side;
+};
+void tick() {
+    Square sq;
+    Shape& base = sq;
+    int32 a = base.area();
+}

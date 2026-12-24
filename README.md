@@ -63,20 +63,34 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 |---|---|
 | **[REPORT.md](REPORT.md)** | **The whole experiment in one self-contained report** — questions, method, numbers, what transfers, what does not, error bars |
 | **[PROPOSAL.md](PROPOSAL.md)** | **The part addressed to `vynlang/vyn`**: five asks (accept / close / defer / narrow / new), each with the measurement behind it, the fixture, the projected site delta and what cannot be measured |
+| **[PLAN.md](PLAN.md)** | **Plan v2 (2026-12-23) - safe OOP for Vyn**: source-review baseline of Vyn 0.7.0 against the research notes, milestones M0-M7, gates and kill criteria, decisions D23-D31. Supersedes the archived L0-L6 roadmap |
 | **[EXTENSION.md](EXTENSION.md)** | The design that makes the asks measurable: front-end grammar gap (now closed — 44/44 files of `selfhost/`+`std/` parse, 0 statements recovered), capability mapping, H1–H6, the read-only CI gate, and the issue/PR checklist |
 | `docs/` | Vyn user documentation, kept as reference (copied verbatim from `vynlang/vyn`) |
 | `research/port/` | Three modules ported by hand into the subset — no FFI, function pointers, and pthread FFI — each measured |
 | **[research/code-memory.html](research/code-memory.html)** | Step-through of three scenes: the Vyn code on the left, and on the right the stack, heap, loans and C pointers it creates at that line |
 | **[research/safe-c.md](research/safe-c.md)** | Study of Safe C / Safe C++: what it is, why Vyn is **not** a safe subset of C++, and which rule lessons are still worth reading |
+| **[research/contracts.md](research/contracts.md)** | Contracts in Vyn: C++26 contracts vs Rattle-style proofs - a 3-tier model (runtime contracts, verified branch with Lean, long-term end-to-end), what not to do, open questions |
+| **[research/safe-cpp-draft.md](research/safe-cpp-draft.md)** | Study of Safe C++ proposal D3390 (`safecpp.org`): how its safety is implemented - safe context, borrow checker on MIR (7 passes), explicit mutation, relocation object model, `choice`, interior mutability, `send`/`sync`, open issues; compared against Vyn 0.7.0 |
+| **[research/baseline-vyn.md](research/baseline-vyn.md)** | **M0 baseline** (2026-12-24): Vyn 0.7.0 source (`106d8d2`) checked against `spec/ownership.md` and the research notes - line evidence, gaps G1-G9, spec doc drift, and the C1-in-`unsafe` hole |
+| **[research/m1a-type-place.md](research/m1a-type-place.md)** | **M1a** (2026-12-24): minimal `TypeTable` (struct/field/base/method/`const`/reference), `Place` `root.field`, `overlaps()`; 16 unit tests + fixture gate 8/8 |
+| **[research/m1b-receiver-reborrow.md](research/m1b-receiver-reborrow.md)** | **M1b** (2026-12-24): place-based L0120 conflict rules + method receiver reborrow (R2/R3/R6); 15 unit tests, M1a 16 tests, fixture gate 8/8 |
+| **[research/m1c-fixtures-mutation.md](research/m1c-fixtures-mutation.md)** | **M1c** (2026-12-24): 2 new `this` fixtures (positive const/disjoint, negative alias+mutable method) and rename-mutation test; fixture gate 10/10 |
+| **[research/m1d-s-measurement.md](research/m1d-s-measurement.md)** | **M1d** (2026-12-24): first `S` on 10 DESIGN/L0 OOP patterns (`research/m1d-patterns/`, `measure_s.py`): **7/10 = 0.70**; M1 gate passes; METRICS M14 v2 |
+| **[issues/](issues/README.md)** | Draft issues for `vynlang/vyn` (not filed): spec line-reference drift; `unsafe` bypassing the MIR C1 move guard |
 | `spec/` | Vyn ownership / lifetime / type specification (copied verbatim) |
 | `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `vyn_front.py` (Vyn 0.7 lexer + parser, read only: 44/44 files), `ast_diff.py` (token-for-token comparison against the upstream driver: 282 042/282 042), `measure_vyn.py` (read-only measurement of a Vyn checkout), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
 | `fixtures/` | One program per rule: positive and negative, each with a machine-checked header |
 
-Eight fixtures run today, and three diagnostics are implemented for real:
+Ten fixtures run today, and three diagnostics are implemented for real:
 
 ```text
 python research/classify_cpp.py --fixtures fixtures/borrow   # syntax -> box A/B/C
 python research/heimdall_l1.py  --fixtures fixtures/borrow   # rules  -> L0101 / L0120 / L0150
+python research/run_fixtures.py                              # M0 gate: header + box + diagnostic (all 10)
+python research/test_m1a.py                                  # M1a: TypeTable + Place + overlaps
+python research/test_m1b.py                                  # M1b: L0120 place rules + receiver reborrow
+python research/test_m1c.py                                  # M1c: this fixtures + rename mutation test
+python research/measure_s.py                                 # M1d: S on 10 DESIGN/L0 OOP patterns (v2 M14)
 ```
 
 The box tool decides *whether* a function can be checked; the L1 checker decides *what is wrong*
@@ -95,6 +109,10 @@ a command instead of an argument.
 | L4 | Temporaries, lifetime extension, `T&&` move effects | ⏳ |
 | L5 | Foreign handles, GC scopes, FFI boundary | ⏳ |
 | L6 | Emit C++17, mutation tests, metrics, spec delta | ⏳ |
+
+The L0-L6/G1-G6 work above is archived on `archive/loki-l0-l6`; the active
+direction is Plan v2 in [PLAN.md](PLAN.md) (safe OOP, starting with the type
+table and place model in Heimdall).
 
 Box A is measured from syntax, and blind audits ([METRICS.md](METRICS.md) M7, M8, M11) say
 exactly how far that gets: the classifier agrees with a semantic rubric on **89.0%** of a stratified

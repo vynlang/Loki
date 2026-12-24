@@ -1,0 +1,14 @@
+// fixtures/borrow/this_alias_mut_method.loki
+//@ expect: reject
+//@ expect-error: L0120 @ 12:14
+//@ expect-box: A
+//@ rules: R1, R2, R3
+
+struct Cell {
+    int32 v;
+    void bump() { this.v = this.v + 1; }
+    void bad() {
+        int32& r = this.v;
+        this.bump();
+    }
+};

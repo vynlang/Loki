@@ -1,0 +1,16 @@
+// fixtures/borrow/this_const_disjoint.loki
+//@ expect: ok
+//@ expect-box: A
+//@ rules: R1, R2, R3, R5
+
+struct Pair {
+    int32 left;
+    int32 right;
+    int32 sum() const { return this.left + this.right; }
+};
+
+void read(Pair& p) {
+    const int32& l = p.left;
+    const int32& r = p.right;
+    int32 s = p.sum();
+}

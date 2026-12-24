@@ -1146,5 +1146,88 @@ checkout**. File đó nằm trong `.gitignore`, nên `git status --porcelain` v�
   phép đo — không có phép so cây nào chạy được.
 - **Chưa biết:** bao nhiêu câu bị gán *sai* cấu trúc mà vẫn parse sạch; AST có khớp HIR của Vyn không.
 
+---
 
+## M14 (v2) — `S` lần đầu: 10 pattern OOP trên Heimdall place-based (2026-12-24)
 
+| | |
+|---|---|
+| Ngày đo | 2026-12-24 |
+| Baseline Vyn | `D:\project\Ivy\ivyc` 0.7.0/Olympia `106d8d2` (chỉ đọc) |
+| Loki | `6d18c1c` + working tree M1a–M1d (chưa commit) |
+| Dụng cụ | `research/heimdall_l1.py` SHA-256 `80f3211509ab…`; `research/measure_s.py`; `research/classify_cpp.py` |
+| Pattern | 10 file trong `research/m1d-patterns/` (DESIGN/L0 §3 dòng 4–11, R1–R9, 2 ca âm) |
+| Metric | `S` = pattern check sạch, không cần `unverified`; ≥ 0.70 tốt, < 0.50 kill |
+| Kết quả | **7/10 = 0.70** |
+
+> Đây là mục **v2** (kế hoạch 2026-12-23), tách khỏi M0–M13 v1 ở trên; số v1 không
+> được trộn vào. M12/M13 đã bị v1 dùng nên mục v2 đầu tiên lấy số **M14**.
+
+### M14.1 Định nghĩa và cách đếm
+
+Archive L0 (`archive/loki-l0-l6`) không có file danh sách 10 pattern riêng; nó
+có bảng delta ngữ nghĩa DESIGN §3 và các ví dụ §4.3. Tập đo hiện thực hóa 10
+pattern OOP thành file trong `research/m1d-patterns/`:
+
+| # | Pattern | Nguồn DESIGN/L0 | Kỳ vọng | Hộp | Kết quả | Sạch? |
+|---|---|---|---|---|---|---|
+| 1 | `p01_field_disjoint` | R1/R5, dòng 4 | safe | A | none | ✅ |
+| 2 | `p02_alias_field` | R1, ca âm dòng 4 | reject `L0120` | A | `L0120` | ✅ |
+| 3 | `p03_upcast` | R4, dòng 5 | safe | A | none | ✅ |
+| 4 | `p04_method_reborrow` | R2/R3, dòng 6 | safe | A | none | ✅ |
+| 5 | `p05_callback_this` | R3, dòng 7 | safe | B | none | ✅ |
+| 6 | `p06_two_phase` | R6, dòng 11 | safe | A | none | ✅ |
+| 7 | `p07_interior_mutable` | R7, dòng 8 | `unverified` | A | `PARSE` | ❌ |
+| 8 | `p08_copy_ctor_alias` | R8, dòng 9 | reject `L0170` | A | `PARSE` | ❌ |
+| 9 | `p09_ownership_cycle` | R9, dòng 10 | `unverified` | A | none | ❌ |
+| 10 | `p10_this_alias_mut_method` | R1/R2/R3, ca `this` âm | reject `L0120` | A | `L0120` | ✅ |
+
+Quy tắc: `safe` sạch khi parse được và không có chẩn đoán; `reject` sạch khi
+parse được và có đúng mã kỳ vọng; `unverified` không bao giờ sạch theo định
+nghĩa `S` (không cần `unverified`).
+
+### M14.2 Kết quả
+
+```text
+clean=7/10  S=0.70  (good>=0.70, kill<0.50)
+```
+
+- **`S = 0.70`**, mép dưới ngưỡng "tốt" (≥ 0.70); trên ngưỡng kill (< 0.50).
+- Cổng fixture/unit: `run_fixtures.py` 10/10 PASS; `test_m1a.py` 16 OK;
+  `test_m1b.py` 15 OK; `test_m1c.py` 8 OK.
+- Kill criteria **không** bị kích hoạt; M1 đạt cổng ra.
+
+### M14.3 Cảnh báo: `S = 0.70` đang tựa vào đâu
+
+Ba pattern sạch cần đọc kèm giới hạn M1:
+
+- `p03_upcast`: R4 (reborrow cùng loan khi `Derived& → Base&`) chưa được mô
+  hình thật; checker chỉ không báo oan.
+- `p06_two_phase`: argument không tạo loan + receiver reborrow tạm thời — đúng
+  phạm vi M1 ("không tạo xung đột oan"), không chứng minh đủ R6.
+- `p05_callback_this`: box B; effect lưu `this` của con trỏ hàm vẫn là Q2 mở.
+- Nếu chỉ tính các pattern có luật được mô hình thực sự (`p01`, `p02`, `p04`,
+  `p10`) thì là **4/10**; đây là cảnh báo độ sâu, không phải định nghĩa `S`.
+
+Ba pattern không sạch đúng dự kiến M1: `p07`/`p09` thiết kế L0 đã cần
+`unverified` (interior mutability, chu trình sở hữu) và M1 chưa có cú pháp/phân
+tích; `p08` cần `L0170` và parser chưa hỗ trợ copy-ctor.
+
+### M14.4 Tái lập
+
+```text
+python research/measure_s.py
+python research/run_fixtures.py
+python research/test_m1a.py
+python research/test_m1b.py
+python research/test_m1c.py
+```
+
+Chi tiết: `research/m1d-s-measurement.md`.
+
+### M14.5 Kết luận và bước tiếp
+
+M1 đạt cổng ra, không kill; `S` lần đầu = **0.70** (sát ngưỡng, còn 3 pattern
+chưa sạch và 3 pattern sạch còn giới hạn mô hình). Bước tiếp theo **M2**:
+owned place, move-state theo place, drop flag + drop elaboration, báo lỗi
+move/drop; giữ 10 fixture và 10 pattern M1d xanh.

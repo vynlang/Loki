@@ -1,0 +1,7 @@
+// R9, DESIGN/L0 delta row 10: ownership graph cycle needs unverified
+struct Node {
+    unique_ptr<Node> next;
+};
+void link(Node& a, Node& b) {
+    a.next = move(b);
+}

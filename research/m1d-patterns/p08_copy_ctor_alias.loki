@@ -1,0 +1,5 @@
+// R8, delta row 9: copy-ctor holding &other.field must reject L0170
+struct View {
+    int32 v;
+    View(const View& other) { int32& r = other.v; this.v = other.v; }
+};

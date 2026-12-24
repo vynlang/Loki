@@ -108,7 +108,7 @@ class Parser:
         return {'k': 'struct', 'name': name, 'base': base, 'members': members}
 
     def parse_member(self):
-        self.skip('virtual', 'const', 'final', 'public', 'private', 'protected')
+        self.skip('virtual', 'final', 'public', 'private', 'protected')
         ty = self.parse_type()
         if self.at('(') and self.peek(1)['t'] == '*':
             self.eat('('); self.eat('*')
@@ -125,6 +125,7 @@ class Parser:
             self.eat('(')
             params = self.parse_params()
             self.eat(')')
+            is_const = self.at('const')
             self.skip('const', 'override', 'noexcept')
             body = None
             if self.at('{'):
@@ -132,7 +133,7 @@ class Parser:
             else:
                 self.eat(';')
             return {'k': 'method', 'name': name_tok['t'], 'type': ty, 'params': params,
-                    'body': body, 'line': name_tok['line'], 'col': name_tok['col']}
+                    'body': body, 'const': is_const, 'line': name_tok['line'], 'col': name_tok['col']}
         self.eat(';')
         return {'k': 'field', 'name': name_tok['t'], 'type': ty, 'line': name_tok['line'],
                 'col': name_tok['col']}
@@ -143,12 +144,17 @@ class Parser:
         self.eat('(')
         params = self.parse_params()
         self.eat(')')
+        is_const = self.at('const')
         self.skip('const', 'override', 'noexcept')
         body = self.parse_block()
         return {'k': 'func', 'name': name_tok['t'], 'type': ty, 'params': params,
-                'body': body, 'line': name_tok['line'], 'col': name_tok['col']}
+                'body': body, 'const': is_const, 'line': name_tok['line'], 'col': name_tok['col']}
 
     def parse_type(self):
+        is_const = False
+        if self.at('const'):
+            self.eat()
+            is_const = True
         parts = [self.eat()['t']]
         while self.at('::'):
             self.eat()
@@ -167,6 +173,11 @@ class Parser:
                     if depth == 0:
                         break
             s += ''.join(out)
+        while self.at('const'):
+            self.eat()
+            is_const = True
+        if is_const:
+            s = 'const ' + s
         while self.peek()['t'] in ('&', '*') and self.classify_ref():
             s += self.eat()['t']
         return s
@@ -180,7 +191,6 @@ class Parser:
         if self.at(')'):
             return params
         while True:
-            self.skip('const')
             ty = self.parse_type()
             name = self.eat()['t'] if self.peek()['k'] == 'ident' else f'_arg{len(params)}'
             params.append({'type': ty, 'name': name})
@@ -327,50 +337,264 @@ class Parser:
         raise ParseError(f'unexpected {tok["t"]!r} at {tok["line"]}:{tok["col"]}')
 
 
+# ---- types --------------------------------------------------------------
+
+def type_is_const(t):
+    t = t.strip()
+    return t.startswith('const ') or t.endswith(' const')
+
+
+def strip_const(t):
+    t = t.strip()
+    if t.startswith('const '):
+        t = t[6:].strip()
+    if t.endswith(' const'):
+        t = t[:-6].strip()
+    return t
+
+
+def strip_ref(t):
+    t = strip_const(t)
+    while t and t[-1] in '&*':
+        t = t[:-1].strip()
+    return t
+
+
+def bare_type(t):
+    """Base type name without const, reference/pointer or template arguments."""
+    if not t:
+        return None
+    t = strip_ref(t)
+    if '<' in t:
+        t = t.split('<', 1)[0].strip()
+    return t or None
+
+
+class TypeTable:
+    """Minimal type table: structs, fields, base classes and methods.
+
+    Types are kept as canonical strings ('const Rect&', 'int32*', 'Shape').
+    Fields and methods include inherited members; cycles in the base chain are
+    recorded in ``cycles`` and never followed forever.
+    """
+
+    def __init__(self, prog):
+        self.structs = {}
+        for d in prog:
+            if d['k'] != 'struct':
+                continue
+            info = {'name': d['name'],
+                    'base': bare_type(d['base']) if d['base'] else None,
+                    'fields': {}, 'methods': {}}
+            for m in d['members']:
+                if m['k'] in ('field', 'funcptr'):
+                    info['fields'][m['name']] = {
+                        'name': m['name'], 'type': m['type'],
+                        'const': type_is_const(m['type']), 'kind': m['k'],
+                        'line': m['line'], 'col': m['col']}
+                elif m['k'] == 'method':
+                    info['methods'].setdefault(m['name'], []).append({
+                        'name': m['name'], 'type': m['type'], 'params': m['params'],
+                        'const': bool(m.get('const', False)),
+                        'line': m['line'], 'col': m['col']})
+            self.structs[d['name']] = info
+        self._field_cache = {}
+        self._method_cache = {}
+        self.cycles = self._find_cycles()
+
+    def _find_cycles(self):
+        cycles = []
+        state = {}
+
+        def dfs(name, stack):
+            state[name] = 1
+            stack.append(name)
+            base = self.structs[name]['base']
+            if base and base in self.structs:
+                if state.get(base) == 1:
+                    i = stack.index(base)
+                    cyc = tuple(stack[i:] + [base])
+                    if cyc not in cycles:
+                        cycles.append(cyc)
+                elif base not in state:
+                    dfs(base, stack)
+            stack.pop()
+            state[name] = 2
+
+        for name in self.structs:
+            if name not in state:
+                dfs(name, [])
+        return cycles
+
+    def base_chain(self, type_name):
+        """[type, base, ...] stopping before a repeated name (cycle-safe)."""
+        name = bare_type(type_name)
+        chain = []
+        while name and name in self.structs and name not in chain:
+            chain.append(name)
+            name = self.structs[name]['base']
+        return chain
+
+    def fields_of(self, type_name):
+        name = bare_type(type_name)
+        if name in self._field_cache:
+            return self._field_cache[name]
+        fields = {}
+        for sname in reversed(self.base_chain(name)):
+            fields.update(self.structs[sname]['fields'])
+        self._field_cache[name] = fields
+        return fields
+
+    def field(self, type_name, field_name):
+        return self.fields_of(type_name).get(field_name)
+
+    def methods_of(self, type_name):
+        name = bare_type(type_name)
+        if name in self._method_cache:
+            return self._method_cache[name]
+        methods = {}
+        for sname in reversed(self.base_chain(name)):
+            for mname, overloads in self.structs[sname]['methods'].items():
+                methods.setdefault(mname, []).extend(overloads)
+        self._method_cache[name] = methods
+        return methods
+
+    def method(self, type_name, method_name, want_const=None):
+        """Method overloads for type_name (inherited included), optionally filtered by const."""
+        out = self.methods_of(type_name).get(method_name, [])
+        if want_const is None:
+            return out
+        return [m for m in out if m['const'] == want_const]
+
+    def resolve_fields(self, type_name, names):
+        """Follow a sequence of field names from type_name; return last field or None."""
+        cur = bare_type(type_name)
+        last = None
+        for n in names:
+            f = self.field(cur, n)
+            if f is None:
+                return None
+            last = f
+            cur = bare_type(f['type'])
+        return last
+
+
 # ---- places -------------------------------------------------------------
 
+class Place:
+    """A place: root + path of field/index/deref segments.
+
+    Segments are tuples: ('field', name), ('index',), ('deref',).  Equality
+    and ``overlaps`` only look at root and segments; resolved types ride along
+    for field/const lookups and are not part of place identity.
+    """
+    __slots__ = ('root_kind', 'root_name', 'segs', 'root_type', 'type')
+
+    def __init__(self, root_kind, root_name, segs=(), root_type=None, type=None):
+        self.root_kind = root_kind
+        self.root_name = root_name
+        self.segs = tuple(segs)
+        self.root_type = root_type
+        self.type = type
+
+    @property
+    def root(self):
+        return (self.root_kind, self.root_name)
+
+    def extended(self, seg, type=None):
+        return Place(self.root_kind, self.root_name, self.segs + (seg,),
+                     self.root_type, type)
+
+    def __getitem__(self, i):
+        return (self.root_kind, self.root_name, self.segs)[i]
+
+    def __eq__(self, other):
+        return (isinstance(other, Place) and self.root == other.root
+                and self.segs == other.segs)
+
+    def __hash__(self):
+        return hash((self.root, self.segs))
+
+    def __repr__(self):
+        return f'Place({render(self)!r})'
+
+
 def place_of(e):
-    """Place := (root_kind, root_name, segs). None when the expression is not a place."""
+    """Syntactic place of expression e, or None. Types are filled by Checker."""
     if e is None:
         return None
     k = e['k']
     if k == 'ident':
-        return ('local', e['name'], ())
+        return Place('local', e['name'])
     if k == 'this':
-        return ('this', 'this', ())
+        return Place('this', 'this')
     if k == 'field':
         base = place_of(e['base'])
-        return None if base is None else (base[0], base[1], base[2] + ('.' + e['name'],))
+        return None if base is None else base.extended(('field', e['name']))
     if k == 'index':
         base = place_of(e['base'])
-        return None if base is None else (base[0], base[1], base[2] + ('[..]',))
+        return None if base is None else base.extended(('index',))
     if k == 'unary' and e['op'] == '*':
         base = place_of(e['e'])
-        return None if base is None else (base[0], base[1], base[2] + ('*',))
+        return None if base is None else base.extended(('deref',))
     if k == 'unary' and e['op'] == '&':
         return place_of(e['e'])
     return None
 
 
-def overlap(a, b):
-    if a is None or b is None or (a[0], a[1]) != (b[0], b[1]):
+def _place_key(p):
+    if isinstance(p, Place):
+        return (p.root_kind, p.root_name, p.segs)
+    return (p[0], p[1], tuple(p[2]))
+
+
+def overlaps(a, b):
+    """True when two places may refer to overlapping storage.
+
+    Same root and one segment path is a prefix of the other. Different roots
+    are disjoint; sibling fields (a.x vs a.y) are disjoint.
+    """
+    if a is None or b is None:
         return False
-    n = min(len(a[2]), len(b[2]))
-    return a[2][:n] == b[2][:n]
+    ka, kb = _place_key(a), _place_key(b)
+    if (ka[0], ka[1]) != (kb[0], kb[1]):
+        return False
+    n = min(len(ka[2]), len(kb[2]))
+    return ka[2][:n] == kb[2][:n]
+
+
+def overlap(a, b):
+    """Backward-compatible alias for overlaps()."""
+    return overlaps(a, b)
 
 
 def strict_inner(a, b):
     """True when place a is strictly inside place b."""
-    if a is None or b is None or (a[0], a[1]) != (b[0], b[1]):
+    if a is None or b is None:
         return False
-    return len(a[2]) > len(b[2]) and a[2][:len(b[2])] == b[2]
+    ka, kb = _place_key(a), _place_key(b)
+    if (ka[0], ka[1]) != (kb[0], kb[1]):
+        return False
+    return len(ka[2]) > len(kb[2]) and ka[2][:len(kb[2])] == kb[2]
+
+
+def _seg_text(seg):
+    if isinstance(seg, tuple):
+        if seg[0] == 'field':
+            return '.' + seg[1]
+        if seg[0] == 'index':
+            return '[..]'
+        if seg[0] == 'deref':
+            return '*'
+        return ''
+    return str(seg)
 
 
 def render(p):
     if p is None:
         return '<temp>'
-    root = p[1]
-    return root + ''.join(p[2])
+    k = _place_key(p)
+    return k[1] + ''.join(_seg_text(s) for s in k[2])
 
 
 # ---- checker ------------------------------------------------------------
@@ -393,6 +617,11 @@ class Checker:
         self.prog = prog
         self.diags = []
         self.known = set()
+        self.types = TypeTable(prog)
+        self.env = {}
+        self.loans = []
+        self.moved = {}
+        self.this_type = None
 
     def collect(self):
         for d in self.prog:
@@ -412,23 +641,65 @@ class Checker:
             if d['k'] == 'struct':
                 for m in d['members']:
                     if m['k'] == 'method' and m['body'] is not None:
-                        self.check_func(m, self_place=('this', d['name'], ()))
+                        self.check_func(m, self_type=d['name'])
             elif d['k'] == 'func':
-                self.check_func(d, self_place=None)
+                self.check_func(d, self_type=None)
         return self.diags
 
-    def check_func(self, fn, self_place):
+    def resolve_place(self, e):
+        """Resolve e to a Place, filling root/field types from the type table."""
+        p = place_of(e)
+        if p is None:
+            return None
+        root_ty = None
+        if p.root_kind == 'this':
+            root_ty = self.this_type
+        elif p.root_kind == 'local':
+            v = self.env.get(p.root_name)
+            root_ty = bare_type(v['type']) if v else None
+        cur = root_ty
+        ty = root_ty
+        for seg in p.segs:
+            kind = seg[0]
+            if kind == 'field':
+                f = self.types.field(cur, seg[1]) if cur else None
+                if f is None:
+                    ty = None
+                    cur = None
+                    break
+                ty = f['type']
+                cur = bare_type(ty)
+            elif kind == 'deref':
+                raw = strip_const(ty or '')
+                if raw.endswith('*'):
+                    ty = raw[:-1].strip()
+                    cur = bare_type(ty)
+                else:
+                    ty = None
+                    cur = None
+            else:  # index: element type is not tracked in M1a
+                ty = None
+                cur = None
+        return Place(p.root_kind, p.root_name, p.segs, root_ty, ty)
+
+    def check_func(self, fn, self_type=None):
         self.env = {}
         self.loans = []
         self.moved = {}
-        if self_place is not None:
-            self.loans.append({'place': self_place, 'mut': 'const' not in fn['type'],
+        self.this_type = bare_type(self_type) if self_type else None
+        if self_type is not None:
+            self_place = Place('this', 'this', (), root_type=self.this_type, type=self.this_type)
+            self.loans.append({'place': self_place,
+                               'mut': not bool(fn.get('const', False)),
                                'kind': 'this', 'line': fn['line'], 'col': fn['col']})
         for p in fn['params']:
-            self.env[p['name']] = {'type': p['type'], 'ref': is_ref(p['type']),
-                                   'handle': is_handle(p['type'])}
-            if is_ref(p['type']):
-                self.loans.append({'place': ('local', p['name'], ()), 'mut': is_mut_ref(p['type']),
+            ty = p['type']
+            root_ty = bare_type(ty)
+            self.env[p['name']] = {'type': ty, 'root_type': root_ty,
+                                   'ref': is_ref(ty), 'handle': is_handle(ty)}
+            if is_ref(ty):
+                self.loans.append({'place': Place('local', p['name'], (), root_type=root_ty, type=ty),
+                                   'mut': is_mut_ref(ty),
                                    'kind': 'param', 'line': fn['line'], 'col': fn['col']})
         self.walk_stmts(fn['body'])
 
@@ -451,16 +722,17 @@ class Checker:
         elif k == 'vardecl':
             self.walk_expr(st['init'])
             ty = st['type']
-            self.env[st['name']] = {'type': ty, 'ref': is_ref(ty), 'handle': is_handle(ty)}
+            self.env[st['name']] = {'type': ty, 'root_type': bare_type(ty),
+                                    'ref': is_ref(ty), 'handle': is_handle(ty)}
             if is_ref(ty):
-                target = place_of(st['init'])
+                target = self.resolve_place(st['init'])
                 if target is not None:
                     self.add_loan(st, target, is_mut_ref(ty))
         elif k == 'assign':
             self.walk_expr(st['rhs'])
-            p = place_of(st['lhs'])
-            if p is not None and not p[2]:
-                self.moved.pop(p[1], None)
+            p = self.resolve_place(st['lhs'])
+            if p is not None and not p.segs:
+                self.moved.pop(p.root_name, None)
         elif k == 'expr':
             self.walk_expr(st['e'])
         elif k == 'return':
@@ -474,7 +746,7 @@ class Checker:
     def mark_moved(self, e, place):
         # moving a field moves the whole object: C++ leaves the source in a valid-but-unspecified
         # state, and Vyn decides that state is 'uninitialized' (DESIGN 5.2).
-        root = place[1]
+        root = place.root_name
         if root in self.moved:
             at = self.moved[root]
             self.diag('L0101', e['line'], e['col'],
@@ -484,10 +756,10 @@ class Checker:
             self.moved[root] = (e['line'], e['col'])
 
     def check_read(self, e):
-        p = place_of(e)
+        p = self.resolve_place(e)
         if p is None:
             return False
-        at = self.moved.get(p[1])
+        at = self.moved.get(p.root_name)
         if at is None:
             return False
         self.diag('L0101', e['line'], e['col'],
@@ -495,22 +767,81 @@ class Checker:
                   note=f"moved at {at[0]}:{at[1]}")
         return True
 
+    def _loan_conflict(self, old, target, mut, reborrow=False):
+        """Return a conflict reason for new loan target vs old loan, or None.
+
+        Borrowing a subplace from an existing whole loan (projection) is a
+        reborrow and is allowed when mutability permits.  Borrowing the whole
+        while a part is loaned (broadening) or aliasing the exact same place
+        conflicts when either side is mutable.  A method receiver reborrow may
+        also reuse an existing loan of the same place when mutability permits.
+        """
+        oldp = old['place']
+        if not overlaps(oldp, target):
+            return None
+        if strict_inner(target, oldp):
+            if mut and not old['mut']:
+                return 'không thể borrow mutable từ borrow shared'
+            return None
+        if strict_inner(oldp, target):
+            if mut or old['mut']:
+                return 'borrow chồng lên phần đang được borrow'
+            return None
+        # same place
+        if reborrow:
+            if mut and not old['mut']:
+                return 'không thể gọi method mutable qua borrow shared'
+            return None
+        if mut or old['mut']:
+            return 'hai mutable borrow' if (mut and old['mut']) else 'borrow chồng place'
+        return None
+
     def add_loan(self, st, target, mut):
         for old in self.loans:
-            if not overlap(old['place'], target):
+            why = self._loan_conflict(old, target, mut, reborrow=False)
+            if why is None:
                 continue
-            if strict_inner(target, old['place']) or strict_inner(old['place'], target):
-                continue  # reborrow of a part: R3
-            if mut or old['mut']:
-                why = 'hai mutable borrow' if (mut and old['mut']) else 'borrow chồng place'
-                self.diag('L0120', st['line'], st['col'],
-                          f"cannot borrow '{render(target)}' as "
-                          f"{'mutable' if mut else 'shared'}: {why}",
-                          note=f"previous borrow of '{render(old['place'])}' at "
-                               f"{old['line']}:{old['col']}")
-                return
+            self.diag('L0120', st['line'], st['col'],
+                      f"cannot borrow '{render(target)}' as "
+                      f"{'mutable' if mut else 'shared'}: {why}",
+                      note=f"previous borrow of '{render(old['place'])}' at "
+                           f"{old['line']}:{old['col']}")
+            return
         self.loans.append({'place': target, 'mut': mut, 'kind': 'borrow',
                            'line': st['line'], 'col': st['col']})
+
+    def method_call_receiver(self, callee):
+        """Return (place, mut) for a method call on a place, else (None, False).
+
+        A function-pointer member call (callback) has no direct receiver borrow.
+        Unknown methods on known/unknown receiver types are treated as mutable
+        unless the type table knows all overloads to be const.
+        """
+        if callee['k'] != 'field':
+            return None, False
+        mname = callee['name']
+        rp = self.resolve_place(callee['base'])
+        if rp is None:
+            return None, False
+        rtype = bare_type(rp.type) or rp.root_type
+        if rtype and self.types.field(rtype, mname) is not None:
+            return None, False  # function-pointer field: callback reborrow, handled as arg
+        overloads = self.types.method(rtype, mname) if rtype else []
+        recv_mut = any(not m['const'] for m in overloads) if overloads else True
+        return rp, recv_mut
+
+    def check_receiver_reborrow(self, receiver, mut, line, col):
+        """Method call receiver is a temporary reborrow; conflict with other loans."""
+        for old in self.loans:
+            why = self._loan_conflict(old, receiver, mut, reborrow=True)
+            if why is None:
+                continue
+            self.diag('L0120', line, col,
+                      f"cannot reborrow receiver '{render(receiver)}' as "
+                      f"{'mutable' if mut else 'shared'}: {why}",
+                      note=f"previous borrow of '{render(old['place'])}' at "
+                           f"{old['line']}:{old['col']}")
+            return
 
     def walk_expr(self, e):
         if e is None:
@@ -523,13 +854,19 @@ class Checker:
             name = callee['name'] if callee['k'] == 'ident' else None
             if name in ('move', 'std::move'):
                 for a in e['args']:
-                    p = place_of(a)
+                    p = self.resolve_place(a)
                     if p is not None:
                         self.mark_moved(e, p)
                 return
             self.walk_expr(callee)
             for a in e['args']:
                 self.walk_expr(a)
+            # Two-phase call (R6): arguments are evaluated before the receiver
+            # borrow is activated.  The receiver reborrow is temporary and is
+            # not added to the lexical loan list.
+            receiver, recv_mut = self.method_call_receiver(callee)
+            if receiver is not None:
+                self.check_receiver_reborrow(receiver, recv_mut, e['line'], e['col'])
             if name is not None and name not in self.known:
                 for a in e['args']:
                     if a['k'] == 'ident':

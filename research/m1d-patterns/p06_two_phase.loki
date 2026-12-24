@@ -1,0 +1,9 @@
+// R6, DESIGN/L0 delta row 11 (fixtures/borrow/receiver_two_phase.loki)
+struct Item { int32 v; };
+struct vector {
+    int32 len() const { return 0; }
+    void push(const Item& item) { }
+};
+void sink(vector<Item>& v) {
+    v.push(v[0]);
+}
