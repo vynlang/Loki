@@ -1,0 +1,10 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M4, contract, invariant, runtime
+struct Counter {
+    invariant(count >= 0)
+    int64 count;
+    requires(delta > 0)
+    ensures(result >= 0)
+    int64 add(int64 delta) { return this.count + delta; }
+};

@@ -1,0 +1,10 @@
+//@ delta: D-M1-4
+//@ expect: reject
+//@ expect-error: L0150
+//@ syntax: native
+//@ stage: checker
+
+void bad() {
+    v8::Local<Value> v = get();
+    store(v);
+}

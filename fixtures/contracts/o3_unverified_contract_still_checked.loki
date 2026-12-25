@@ -1,0 +1,13 @@
+//@ expect: reject
+//@ expect-error: L0181 @ 11:19
+//@ expect-box: A
+//@ rules: M4, contract, O3, unverified
+requires(n > 0)
+int32 check_pos(int32 n) {
+    return n;
+}
+void f() {
+    unverified {
+        int32 x = check_pos(0);
+    }
+}

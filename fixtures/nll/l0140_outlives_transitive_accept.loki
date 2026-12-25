@@ -1,0 +1,5 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M3, lifetime, outlives, transitive
+lifetime<$a, $b, $c where $a: $b, $b: $c>
+const int32& $c get(const int32& $a x, const int32& $b y, const int32& $c z) { return x; }

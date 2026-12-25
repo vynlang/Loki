@@ -1,0 +1,14 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M4, contract, borrow-boundary
+struct Box {
+    int32 value;
+    requires(value >= 0)
+    int32 get() const { return this.value; }
+};
+void f() {
+    Box b;
+    const int32& r = b.value;
+    int32 x = b.get();
+    int32 y = r;
+}

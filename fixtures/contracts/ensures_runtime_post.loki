@@ -1,0 +1,7 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M4, contract, ensures, runtime
+ensures(result <= n)
+int32 identity(int32 n) {
+    return n;
+}

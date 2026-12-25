@@ -1,0 +1,10 @@
+//@ delta: D-M3-3
+//@ expect: ok
+//@ syntax: proposed-attr
+//@ stage: checker
+
+lifetime<$a, $b>
+[[vyn::outlives($a, $b)]]
+fn ok(const int32& $a x, const int32& $b y) -> const int32& $b {
+    return x;
+}

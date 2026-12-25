@@ -1,0 +1,13 @@
+//@ expect: reject
+//@ expect-error: L0101 @ 12:9
+//@ expect-box: A
+//@ rules: M3, CFG, if-join, move-state, L0101
+struct Node { int32 v; };
+
+void f(bool c) {
+    Node n = make();
+    if (c) {
+        move(n);
+    }
+    use(n);
+}

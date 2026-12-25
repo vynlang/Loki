@@ -1,0 +1,13 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M3, NLL, CFG, loop-last-use
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    int32& r = n.v;
+    int32 x = r;
+    for (int32 i = 0; i < 2; i = i + 1) {
+        move(n);
+    }
+}

@@ -1,0 +1,11 @@
+//@ expect: reject
+//@ expect-error: L0101 @ 10:5
+//@ expect-box: A
+//@ rules: M2, drop-flag, L0101
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    move(n);
+    drop(n);
+}

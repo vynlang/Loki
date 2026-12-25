@@ -1,0 +1,11 @@
+//@ expect: reject
+//@ expect-error: L0101 @ 10:14
+//@ expect-box: A
+//@ rules: M2, move-state, L0101
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    Node m = move(n);
+    Node k = move(n);
+}

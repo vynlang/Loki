@@ -1,0 +1,12 @@
+//@ expect: reject
+//@ expect-error: L0120 @ 10:5
+//@ expect-box: A
+//@ rules: M3, borrow-conflict, NLL, L0120
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    int32& r = n.v;
+    int32& s = n.v;
+    int32 x = r + s;
+}

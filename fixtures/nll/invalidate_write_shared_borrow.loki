@@ -1,0 +1,12 @@
+//@ expect: reject
+//@ expect-error: L0120 @ 10:5
+//@ expect-box: A
+//@ rules: M3, invalidating-write, NLL, L0120
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    const int32& r = n.v;
+    n = make();
+    int32 x = r;
+}

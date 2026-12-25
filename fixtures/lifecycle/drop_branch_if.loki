@@ -1,0 +1,11 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M2, drop-elaboration, CFG, drop-flag
+struct Node { int32 v; };
+
+void f(bool c) {
+    Node n = make();
+    if (c) {
+        drop(n);
+    }
+}

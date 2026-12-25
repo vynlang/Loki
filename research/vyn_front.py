@@ -26,14 +26,24 @@ import os
 import sys
 
 KEYWORDS = {
-    "export", "module", "import", "extern", "struct", "template", "typename",
-    "this", "if", "else", "while", "return", "break", "continue", "unsafe",
-    "unverified", "operator", "sizeof", "true", "false", "deref", "const",
+    "export", "module", "import", "extern", "struct", "class", "template",
+    "typename", "this", "if", "else", "while", "for", "do", "return", "break",
+    "continue", "unsafe", "unverified", "operator", "sizeof", "true", "false",
+    "deref", "const", "fn", "lifetime", "virtual", "override", "final",
+    "public", "private", "protected", "noexcept",
 }
 
+# Proposed Vyn 0.7+ extensions (M7 SPEC-DELTA).  The upstream parser accepts
+# `[[vyn::name(args)]]` in several positions but validates the attribute name
+# against a small fixed list (`lt_def`, `lt_ret`, `lt`) and parses arguments as
+# raw single tokens separated by commas.  These four names are Loki's proposal:
+# attribute arguments are full expressions (or lifetime variables for
+# `outlives`) and the attributes may attach to functions, methods and structs.
+PROPOSED_ATTRS = {"requires", "ensures", "invariant", "outlives"}
+
 PUNCT = [
-    "<<=", ">>=", "<<", ">>", "<=", ">=", "==", "!=", "&&", "||", "->", "::",
-    "+=", "-=", "*=", "/=", "|=", "&=", "^=", "++", "--",
+    "...", "<<=", ">>=", "<<", ">>", "<=", ">=", "==", "!=", "&&", "||", "->",
+    "::", "+=", "-=", "*=", "/=", "%=", "|=", "&=", "^=", "++", "--",
     "{", "}", "(", ")", "[", "]", ";", ",", ".", ":", "?", "~", "!", "=",
     "+", "-", "*", "/", "%", "<", ">", "&", "|", "^", "$", "@", "#",
 ]
@@ -136,6 +146,16 @@ def lex(src, path="<src>"):
             col += j - i
             i = j
             continue
+        if c == "$" and i + 1 < n and (src[i + 1].isalpha() or src[i + 1] == "_"):
+            # Native lifetime variable token: `$a` in `lifetime<$a>` and
+            # `const int32& $a x`.  The upstream lexer emits one lifetime token.
+            j = i + 1
+            while j < n and (src[j].isalnum() or src[j] == "_"):
+                j += 1
+            toks.append({"k": "lifetime", "t": src[i:j], "line": line, "col": col})
+            col += j - i
+            i = j
+            continue
         if c.isalpha() or c == "_":
             j = i
             while j < n and (src[j].isalnum() or src[j] == "_"):
@@ -168,6 +188,9 @@ class Parser:
 
     def at(self, *texts):
         return self.peek()["t"] in texts
+
+    def at_lifetime(self):
+        return self.peek()["k"] == "lifetime"
 
     def at_kind(self, kind):
         return self.peek()["k"] == kind
@@ -221,6 +244,133 @@ class Parser:
                 self.skip_to_sync()
         return items
 
+    def parse_attr_name(self):
+        tok = self.peek()
+        if tok["k"] == "ident" or tok["t"] in KEYWORDS:
+            return self.eat()["t"]
+        raise ParseError("expected attribute name, got %r" % (tok["t"],), tok)
+
+    def parse_attrs(self):
+        """Parse zero or more `[[vyn::name(args)]]` attributes.
+
+        Native attributes keep raw comma-separated token arguments (matching
+        Vyn 0.7's parser).  The proposed M7 attributes `requires`, `ensures`,
+        `invariant`, `outlives` are parsed with real expression / lifetime
+        argument grammar and marked `proposed: True` so callers can report
+        extension nodes separately from native syntax.
+        """
+        attrs = []
+        while self.at("[") and self.peek(1)["t"] == "[":
+            start = self.eat()
+            self.eat("[")
+            first = self.parse_attr_name()
+            ns = ""
+            name = first
+            if self.at("::"):
+                self.eat()
+                ns = first
+                name = self.parse_attr_name()
+            proposed = ns == "vyn" and name in PROPOSED_ATTRS
+            has_args = False
+            args = []
+            expr_args = []
+            lifetime_args = []
+            label = None
+            if self.at("("):
+                has_args = True
+                self.eat("(")
+                if proposed and name == "outlives":
+                    if self.at(")"):
+                        raise ParseError("outlives(...) needs at least one lifetime", self.peek())
+                    while not self.at(")"):
+                        if not self.at_lifetime():
+                            raise ParseError(
+                                "expected lifetime variable ($name) in outlives(...)",
+                                self.peek())
+                        lt = self.eat()
+                        lifetime_args.append(lt["t"])
+                        args.append(lt["t"])
+                        if self.at(","):
+                            self.eat()
+                            continue
+                        break
+                    if not self.at(")"):
+                        raise ParseError("expected ')' to close attribute argument list",
+                                         self.peek())
+                elif proposed:
+                    if name == "ensures" and self.peek()["k"] == "ident" and self.peek(1)["t"] == ":":
+                        label = self.eat()["t"]
+                        self.eat(":")
+                    e = self.parse_expr()
+                    expr_args.append(e)
+                    args.append("<expr>")
+                    if self.at(","):
+                        raise ParseError(
+                            "%s(...) takes one clause per attribute; repeat the attribute"
+                            % name, self.peek())
+                    if not self.at(")"):
+                        raise ParseError("expected ')' to close attribute argument list",
+                                         self.peek())
+                else:
+                    depth = 0
+                    cur = []
+                    groups = []
+                    while not self.at(")") and not self.at_kind("eof"):
+                        t = self.peek()
+                        if t["t"] in ("(", "[", "{"):
+                            depth += 1
+                        elif t["t"] in (")", "]", "}"):
+                            if t["t"] == ")" and depth == 0:
+                                break
+                            depth -= 1
+                        if t["t"] == "," and depth == 0:
+                            groups.append("".join(cur).strip())
+                            cur = []
+                            self.eat()
+                            continue
+                        cur.append(self.eat()["t"])
+                    if cur:
+                        groups.append("".join(cur).strip())
+                    args = groups
+                    if not self.at(")"):
+                        raise ParseError("expected ')' to close attribute argument list",
+                                         self.peek())
+                self.eat(")")
+            if not self.at("]"):
+                raise ParseError("expected ']' to close attribute", self.peek())
+            self.eat("]")
+            if not self.at("]"):
+                raise ParseError("expected ']' to close attribute", self.peek())
+            self.eat("]")
+            a = {"k": "attr", "ns": ns, "name": name, "args": args,
+                 "has_args": has_args, "proposed": proposed, **self.line_of(start)}
+            if proposed:
+                a["expr_args"] = expr_args
+                a["lifetime_args"] = lifetime_args
+                if label is not None:
+                    a["label"] = label
+            attrs.append(a)
+        return attrs
+
+    def parse_lifetime_decl(self):
+        """Parse `lifetime<$a, $b>` and return the lifetime tokens."""
+        self.eat("lifetime")
+        self.eat("<")
+        names = []
+        while not self.at(">"):
+            if self.at_kind("eof"):
+                raise ParseError("unterminated lifetime<...>", self.peek())
+            if not self.at_lifetime():
+                raise ParseError("expected a lifetime variable ($name) in lifetime<...>",
+                                 self.peek())
+            names.append(self.eat()["t"])
+            if self.at(","):
+                self.eat()
+                continue
+            break
+        self.eat(">")
+        return names
+
     def parse_item(self):
         tok = self.peek()
         if tok["k"] == "directive":
@@ -231,10 +381,18 @@ class Parser:
             self.eat()
             exported = True
         generics = None
-        if self.at("template"):
-            gt = self.eat()
-            generics = self.parse_generic_params()
-            tok = gt
+        lifetimes = []
+        # `lifetime<...> template<...>` and `template<...>` prefixes.
+        while True:
+            if self.at("lifetime"):
+                lifetimes = self.parse_lifetime_decl()
+                continue
+            if self.at("template") and generics is None:
+                gt = self.eat()
+                generics = self.parse_generic_params()
+                tok = gt
+                continue
+            break
         if self.at("module"):
             self.eat()
             name = self.ident("module name")
@@ -268,24 +426,95 @@ class Parser:
             self.eat(";")
             return {"k": "import", "name": ".".join(parts), **self.line_of(tok)}
         if self.at("extern"):
+            return self.parse_extern(tok)
+        attrs = self.parse_attrs()
+        if self.at("lifetime"):
+            lifetimes = self.parse_lifetime_decl()
+            attrs = attrs + self.parse_attrs()
+        if self.at("struct", "class"):
+            return self.parse_struct(exported, generics, tok, attrs, lifetimes)
+        if self.at("fn"):
+            return self.parse_fn_native(attrs, lifetimes)
+        return self.parse_function(tok, top=True, attrs=attrs, lifetimes=lifetimes)
+
+    def parse_extern(self, tok):
+        self.eat("extern")
+        if self.at_kind("str"):
             self.eat()
-            if self.at_kind("str"):
-                self.eat()
-            ty = self.parse_type()
-            name = self.ident("extern name")
-            self.eat("(")
-            params = self.parse_params()
-            self.eat(")")
-            if self.at("{"):
-                body = self.parse_block()
-                return {"k": "func", "name": name["t"], "type": ty, "params": params,
-                        "body": body, **self.line_of(name)}
-            self.eat(";")
-            return {"k": "extern", "name": name["t"], "type": ty, "params": params,
-                    **self.line_of(name)}
-        if self.at("struct"):
-            return self.parse_struct(exported, generics, tok)
-        return self.parse_function(tok, top=True)
+        if self.at("{"):
+            self.eat("{")
+            items = []
+            while not self.at("}"):
+                if self.at_kind("eof"):
+                    raise ParseError("unterminated extern block", self.peek())
+                start = self.i
+                try:
+                    eattrs = self.parse_attrs()
+                    ty = self.parse_type()
+                    name = self.ident("extern name")
+                    self.eat("(")
+                    params = self.parse_params()
+                    self.eat(")")
+                    if self.at("{"):
+                        body = self.parse_block()
+                        items.append({"k": "func", "name": name["t"], "type": ty,
+                                      "params": params, "body": body, "attrs": eattrs,
+                                      **self.line_of(name)})
+                    else:
+                        self.eat(";")
+                        items.append({"k": "extern", "name": name["t"], "type": ty,
+                                      "params": params, "attrs": eattrs,
+                                      **self.line_of(name)})
+                except ParseError as e:
+                    self.recovered.append((e.tok.get("line", 0), "extern: " + str(e)))
+                    self.i = max(self.i, start + 1)
+                    self.skip_to_sync()
+            self.eat("}")
+            return {"k": "extern_block", "items": items, **self.line_of(tok)}
+        ty = self.parse_type()
+        name = self.ident("extern name")
+        self.eat("(")
+        params = self.parse_params()
+        self.eat(")")
+        if self.at("{"):
+            body = self.parse_block()
+            return {"k": "func", "name": name["t"], "type": ty, "params": params,
+                    "body": body, **self.line_of(name)}
+        self.eat(";")
+        return {"k": "extern", "name": name["t"], "type": ty, "params": params,
+                **self.line_of(name)}
+
+    def parse_fn_native(self, attrs, lifetimes):
+        ftok = self.eat("fn")
+        attrs = attrs + self.parse_attrs()
+        name = self.ident("function name")
+        if self.at("<"):
+            self.parse_type_args()
+        self.eat("(")
+        params = self.parse_params()
+        self.eat(")")
+        if not self.at("->"):
+            raise ParseError("expected '->' after parameter list in 'fn' declaration",
+                             self.peek())
+        self.eat("->")
+        ret = self.parse_type()
+        # `-> const int32& $a`: parse_type already consumed the lifetime after
+        # `&`/`*`; accept a direct trailing lifetime too.
+        if self.at_lifetime():
+            ret += self.eat()["t"]
+        if self.at("noexcept"):
+            self.parse_noexcept_spec()
+        attrs = attrs + self.parse_attrs()
+        if self.at("{"):
+            body = self.parse_block()
+        elif self.at(";"):
+            self.eat()
+            body = None
+        else:
+            raise ParseError("expected '{' or ';' after fn signature", self.peek())
+        return {"k": "func", "name": name["t"], "type": ret, "params": params,
+                "body": body, "attrs": attrs, "lifetimes": lifetimes,
+                "native_fn": True, **self.line_of(ftok)}
 
     def parse_generic_params(self):
         self.eat("<")
@@ -301,12 +530,29 @@ class Parser:
         self.eat(">")
         return names
 
-    def parse_struct(self, exported, generics, tok):
-        self.eat("struct")
+    def parse_struct(self, exported, generics, tok, attrs=None, lifetimes=None):
+        self.eat()  # `struct` or `class`
         name = self.ident("struct name")
+        if self.at("<"):
+            self.parse_type_args()  # explicit specialization arguments
+        bases = []
+        if self.at(":"):
+            self.eat()
+            while True:
+                while self.at("public", "private", "protected", "virtual"):
+                    self.eat()
+                bases.append(self.parse_type())
+                if self.at(","):
+                    self.eat()
+                    continue
+                break
+        if self.at("final"):
+            self.eat()
         members = []
         self.eat("{")
         while not self.at("}"):
+            if self.at_kind("eof"):
+                raise ParseError("unterminated struct body", self.peek())
             start = self.i
             try:
                 members.append(self.parse_member(name["t"]))
@@ -318,28 +564,117 @@ class Parser:
         if self.at(";"):
             self.eat()
         return {"k": "struct", "name": name["t"], "exported": exported,
-                "generics": generics or [], "members": members, **self.line_of(name)}
+                "generics": generics or [], "bases": bases,
+                "attrs": attrs or [], "lifetimes": lifetimes or [],
+                "members": members, **self.line_of(name)}
+
+    def parse_noexcept_spec(self):
+        if not self.at("noexcept"):
+            return False
+        self.eat()
+        if self.at("("):
+            self.eat("(")
+            depth = 1
+            while depth and not self.at_kind("eof"):
+                t = self.eat()["t"]
+                if t == "(":
+                    depth += 1
+                elif t == ")":
+                    depth -= 1
+        return True
+
+    def parse_method_tail(self):
+        """Parse method qualifiers and body/declaration.
+
+        Returns (body, flags).  `= 0;` marks a pure virtual (abstract) method;
+        a trailing `;` is a declaration with no body.
+        """
+        const = False
+        override = False
+        pure = False
+        noexcept = False
+        while True:
+            if self.at("const"):
+                self.eat()
+                const = True
+                continue
+            if self.at("override"):
+                self.eat()
+                override = True
+                continue
+            if self.at("final"):
+                self.eat()
+                continue
+            if self.at("noexcept"):
+                noexcept = self.parse_noexcept_spec()
+                continue
+            break
+        body = None
+        if self.at("{"):
+            body = self.parse_block()
+        elif self.at("="):
+            self.eat()
+            val = self.eat()
+            if val["t"] != "0":
+                raise ParseError("expected '0' for pure virtual method", val)
+            self.eat(";")
+            pure = True
+        elif self.at(";"):
+            self.eat()
+        else:
+            raise ParseError("expected method body, '= 0;' or ';'", self.peek())
+        return body, {"const": const, "override": override, "pure_virtual": pure,
+                      "noexcept": noexcept}
+
+    def skip_ctor_inits(self):
+        """Skip `: field(expr), base(expr)` between a constructor and its body."""
+        self.eat(":")
+        while not self.at("{") and not self.at(";") and not self.at_kind("eof"):
+            self.eat()
 
     def parse_member(self, owner):
         tok = self.peek()
+        attrs = self.parse_attrs()
+        is_virtual = False
+        if self.at("virtual"):
+            self.eat()
+            is_virtual = True
         if self.at("~"):
             self.eat()
             nm = self.ident("destructor name")
             self.eat("(")
             params = self.parse_params()
             self.eat(")")
-            body = self.parse_block()
+            self.parse_noexcept_spec()
+            body, flags = self.parse_method_tail()
             return {"k": "dtor", "name": "~" + nm["t"], "params": params, "body": body,
-                    **self.line_of(nm)}
-        ty = self.parse_type()
-        if self.at("("):
-            # constructor: the type name is the struct name
+                    "owner": owner, "attrs": attrs, "virtual": is_virtual,
+                    **flags, **self.line_of(nm)}
+        if self.at(owner) and self.peek(1)["t"] == "(":
+            nm = self.eat()
             self.eat("(")
             params = self.parse_params()
             self.eat(")")
-            body = self.parse_block()
-            return {"k": "method", "name": owner, "type": ty, "params": params,
-                    "body": body, "owner": owner, "ctor": True, **self.line_of(tok)}
+            self.parse_noexcept_spec()
+            if self.at(":"):
+                self.skip_ctor_inits()
+            body, flags = self.parse_method_tail()
+            return {"k": "method", "name": owner, "type": "void", "params": params,
+                    "body": body, "owner": owner, "ctor": True, "attrs": attrs,
+                    "virtual": is_virtual, **flags, **self.line_of(nm)}
+        ty = self.parse_type()
+        if self.at("(") and self.peek(1)["t"] == "*":
+            # Function-pointer field: `ret (*name)(params);`
+            self.eat("(")
+            self.eat("*")
+            fname = self.ident("function pointer field name")
+            self.eat(")")
+            self.eat("(")
+            fparams = self.parse_params()
+            self.eat(")")
+            self.eat(";")
+            return {"k": "field", "name": fname["t"], "type": ty, "funcptr": True,
+                    "fn_params": fparams, **self.line_of(fname)}
         if self.at("operator"):
             self.eat()
             if self.at("["):
@@ -351,46 +686,83 @@ class Parser:
             self.eat("(")
             params = self.parse_params()
             self.eat(")")
-            body = self.parse_block()
+            self.parse_noexcept_spec()
+            body, flags = self.parse_method_tail()
             return {"k": "method", "name": "operator" + op, "type": ty, "params": params,
-                    "body": body, "owner": owner, **self.line_of(tok)}
+                    "body": body, "owner": owner, "attrs": attrs,
+                    "virtual": is_virtual, **flags, **self.line_of(tok)}
         name = self.ident("member name")
         if self.at("("):
             self.eat("(")
             params = self.parse_params()
             self.eat(")")
-            body = self.parse_block()
+            self.parse_noexcept_spec()
+            body, flags = self.parse_method_tail()
             return {"k": "method", "name": name["t"], "type": ty, "params": params,
-                    "body": body, "owner": owner, **self.line_of(name)}
+                    "body": body, "owner": owner, "attrs": attrs,
+                    "virtual": is_virtual, **flags, **self.line_of(name)}
+        dims = []
+        while self.at("["):
+            self.eat()
+            dims.append(None if self.at("]") else self.parse_expr())
+            self.eat("]")
+        init = None
+        if self.at("="):
+            self.eat()
+            init = self.parse_expr()
         self.eat(";")
-        return {"k": "field", "name": name["t"], "type": ty, **self.line_of(name)}
+        return {"k": "field", "name": name["t"], "type": ty, "dims": dims, "init": init,
+                **self.line_of(name)}
 
-    def parse_function(self, tok, top=False):
+    def parse_function(self, tok, top=False, attrs=None, lifetimes=None):
         ty = self.parse_type()
         name = self.ident("function name")
         self.eat("(")
         params = self.parse_params()
         self.eat(")")
+        if self.at("noexcept"):
+            self.parse_noexcept_spec()
+        if self.at(";"):
+            self.eat()
+            return {"k": "func_decl", "name": name["t"], "type": ty, "params": params,
+                    "attrs": attrs or [], "lifetimes": lifetimes or [],
+                    **self.line_of(name)}
         body = self.parse_block()
         return {"k": "func", "name": name["t"], "type": ty, "params": params,
-                "body": body, **self.line_of(name)}
+                "body": body, "attrs": attrs or [], "lifetimes": lifetimes or [],
+                **self.line_of(name)}
 
     def parse_params(self):
         params = []
         if self.at(")"):
             return params
         while True:
+            if self.at("..."):
+                self.eat()
+                params.append({"type": "...", "name": None, "variadic": True})
+                break
             ptype = self.parse_type()
+            if self.at("..."):
+                self.eat()
+            lifetime = None
+            if self.at_lifetime():
+                lifetime = self.eat()["t"]
             name = None
             if self.at_kind("ident"):
                 name = self.eat()["t"]
+            elif self.at("[") and self.peek(1)["t"] == "[":
+                raise ParseError("attribute must follow the parameter name", self.peek())
+            pattrs = self.parse_attrs()
             default = None
             if self.at("="):
                 self.eat()
                 default = self.parse_expr()
-            params.append({"type": ptype, "name": name})
+            params.append({"type": ptype, "name": name, "lifetime": lifetime,
+                           "attrs": pattrs, "default": default})
             if self.at(","):
                 self.eat()
+                if self.at(")"):
+                    break
                 continue
             break
         return params
@@ -425,7 +797,10 @@ class Parser:
             ty += self.parse_type_args()
         while self.at("*", "&"):
             ty += self.eat()["t"]
-            if self.at("lifetime"):
+            if self.at_lifetime():
+                # Native `& $a` suffix (Vyn 0.7 `lifetime<$a>` parameter type).
+                ty += self.eat()["t"]
+            elif self.at("lifetime"):
                 self.eat()
                 ty += "lifetime" + self.parse_type_args()
         return ty
@@ -506,6 +881,17 @@ class Parser:
             val = None if self.at(";") else self.parse_expr()
             self.eat(";")
             return {"k": "return", "e": val, **self.line_of(tok)}
+        if self.at("for"):
+            return self.parse_for(tok)
+        if self.at("do"):
+            self.eat()
+            body = self.parse_stmt()
+            self.eat("while")
+            self.eat("(")
+            cond = self.parse_expr()
+            self.eat(")")
+            self.eat(";")
+            return {"k": "do", "body": body, "cond": cond, **self.line_of(tok)}
         if self.at("break", "continue"):
             kind = self.eat()["t"]
             self.eat(";")
@@ -517,13 +903,62 @@ class Parser:
         if decl is not None:
             return decl
         e = self.parse_expr()
-        if self.at("="):
-            self.eat()
+        if self.at("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>="):
+            op = self.eat()["t"]
             rhs = self.parse_expr()
             self.eat(";")
-            return {"k": "assign", "lhs": e, "rhs": rhs, **self.line_of(tok)}
+            return {"k": "assign", "op": op, "lhs": e, "rhs": rhs,
+                    **self.line_of(tok)}
         self.eat(";")
         return {"k": "expr", "e": e, **self.line_of(tok)}
+
+    ASSIGN_OPS = ("=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=")
+
+    def parse_assign_expr(self, tok=None):
+        e = self.parse_expr()
+        if self.at(*self.ASSIGN_OPS):
+            op = self.eat()["t"]
+            rhs = self.parse_assign_expr(tok)
+            return {"k": "assign", "op": op, "lhs": e, "rhs": rhs,
+                    **self.line_of(tok or self.peek())}
+        return e
+
+    def parse_for(self, tok):
+        self.eat()  # `for`
+        self.eat("(")
+        save = self.i
+        # Range-for: `for (T x : xs)` or `for (const T& $a x : xs)`.
+        try:
+            k = 1 if self.at("const") else 0
+            end = self.scan_type(k)
+            if (end is not None and self.peek(end)["k"] == "ident"
+                    and self.peek(end + 1)["t"] == ":"):
+                ty = self.parse_type()
+                lt = self.eat()["t"] if self.at_lifetime() else None
+                name = self.ident("range variable")["t"]
+                self.eat(":")
+                rng = self.parse_expr()
+                self.eat(")")
+                body = self.parse_stmt()
+                return {"k": "for_range", "type": ty, "name": name,
+                        "lifetime": lt, "range": rng, "body": body,
+                        **self.line_of(tok)}
+        except ParseError:
+            pass
+        self.i = save
+        init = None
+        if not self.at(";"):
+            init = self.try_decl(semi=False)
+            if init is None:
+                init = self.parse_assign_expr(tok)
+        self.eat(";")
+        cond = None if self.at(";") else self.parse_expr()
+        self.eat(";")
+        update = None if self.at(")") else self.parse_assign_expr(tok)
+        self.eat(")")
+        body = self.parse_stmt()
+        return {"k": "for", "init": init, "cond": cond, "update": update,
+                "body": body, **self.line_of(tok)}
 
     def scan_type(self, k=0):
         """Index just past a type starting at offset k, or None if there is none.
@@ -560,7 +995,10 @@ class Parser:
                     break
         while self.peek(k)["t"] in ("*", "&"):
             k += 1
-            if self.peek(k)["t"] == "lifetime":
+            if self.peek(k)["k"] == "lifetime":
+                # Native `& $a` suffix.
+                k += 1
+            elif self.peek(k)["t"] == "lifetime":
                 k += 1
                 if self.peek(k)["t"] in ("<", "<="):
                     depth = 0
@@ -595,7 +1033,7 @@ class Parser:
             if depth <= 0:
                 return self.peek(j)["t"] == "("
 
-    def try_decl(self):
+    def try_decl(self, semi=True):
         save = self.i
         k = 0
         if self.at("const"):
@@ -614,6 +1052,7 @@ class Parser:
             return None
         decls = []
         while True:
+            lt = self.eat()["t"] if self.at_lifetime() else None
             tok = self.ident("declared name")
             dims = []
             while self.at("["):
@@ -625,12 +1064,13 @@ class Parser:
                 self.eat()
                 init = self.parse_expr()
             decls.append({"k": "decl", "type": ty, "name": tok["t"], "init": init,
-                          "dims": dims, **self.line_of(tok)})
+                          "dims": dims, "lifetime": lt, **self.line_of(tok)})
             if self.at(","):
                 self.eat()
                 continue
             break
-        self.eat(";")
+        if semi:
+            self.eat(";")
         if len(decls) == 1:
             return decls[0]
         return {"k": "decls", "items": decls, **self.line_of(decls[0])}
@@ -676,7 +1116,7 @@ class Parser:
 
     def parse_unary(self):
         tok = self.peek()
-        if tok["t"] in ("&", "*", "!", "-", "+", "~"):
+        if tok["t"] in ("&", "*", "!", "-", "+", "~", "++", "--"):
             self.eat()
             return {"k": "unary", "op": tok["t"], "e": self.parse_unary(),
                     **self.line_of(tok)}
@@ -737,6 +1177,9 @@ class Parser:
                         break
                 self.eat(")")
                 e = {"k": "call", "fn": e, "args": args, **self.line_of(tok)}
+            elif tok["t"] in ("++", "--"):
+                self.eat()
+                e = {"k": "postfix", "op": tok["t"], "e": e, **self.line_of(tok)}
             else:
                 return e
 
@@ -796,20 +1239,30 @@ def walk(node, fn):
 
 def stats(items):
     acc = {"structs": 0, "fields": 0, "methods": 0, "funcs": 0, "externs": 0,
-           "imports": 0, "unsafe": 0, "unverified": 0, "errors": 0, "decls": 0}
+           "imports": 0, "unsafe": 0, "unverified": 0, "errors": 0, "decls": 0,
+           "attrs": 0, "proposed_attrs": 0, "lifetimes": 0, "native_fn": 0,
+           "fors": 0, "dos": 0, "extern_blocks": 0}
 
     def visit(node):
         k = node.get("k")
         if k == "struct":
             acc["structs"] += 1
+            if node.get("lifetimes"):
+                acc["lifetimes"] += 1
         elif k == "field":
             acc["fields"] += 1
         elif k == "method":
             acc["methods"] += 1
         elif k == "func":
             acc["funcs"] += 1
+            if node.get("native_fn"):
+                acc["native_fn"] += 1
+            if node.get("lifetimes"):
+                acc["lifetimes"] += 1
         elif k == "extern":
             acc["externs"] += 1
+        elif k == "extern_block":
+            acc["extern_blocks"] += 1
         elif k == "import":
             acc["imports"] += 1
         elif k == "unsafe":
@@ -820,9 +1273,31 @@ def stats(items):
             acc["errors"] += 1
         elif k == "decl":
             acc["decls"] += 1
+        elif k == "attr":
+            acc["attrs"] += 1
+            if node.get("proposed"):
+                acc["proposed_attrs"] += 1
+        elif k in ("for", "for_range"):
+            acc["fors"] += 1
+        elif k == "do":
+            acc["dos"] += 1
 
     walk(items, visit)
     return acc
+
+
+def proposed_attrs(items):
+    """Return every proposed (M7 extension) attribute node, in source order."""
+    found = []
+
+    def visit(node):
+        if node.get("k") == "attr" and node.get("proposed"):
+            found.append({"line": node.get("line"), "col": node.get("col"),
+                          "ns": node.get("ns", ""), "name": node.get("name"),
+                          "args": node.get("args", [])})
+
+    walk(items, visit)
+    return found
 
 
 def parse_source(src, path="<src>"):
@@ -905,6 +1380,10 @@ def main():
         print("  unsafe=%d unverified=%d decls=%d errors=%d" % (
             st.get("unsafe", 0), st.get("unverified", 0), st.get("decls", 0),
             st.get("errors", 0)))
+        print("  attrs=%d proposed_attrs=%d lifetimes=%d native_fn=%d fors=%d dos=%d" % (
+            st.get("attrs", 0), st.get("proposed_attrs", 0),
+            st.get("lifetimes", 0), st.get("native_fn", 0),
+            st.get("fors", 0), st.get("dos", 0)))
     return 0 if total_rec == 0 else 1
 
 

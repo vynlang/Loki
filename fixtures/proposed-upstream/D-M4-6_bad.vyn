@@ -1,0 +1,18 @@
+//@ delta: D-M4-6
+//@ expect: reject
+//@ expect-error: L0120
+//@ syntax: proposed-attr
+//@ stage: checker
+
+struct Box {
+    int32 value;
+    [[vyn::requires(value >= 0)]]
+    void set(int32 v) { this.value = v; }
+};
+
+void bad() {
+    Box b;
+    const int32& r = b.value;
+    b.set(1);
+    int32 y = r;
+}

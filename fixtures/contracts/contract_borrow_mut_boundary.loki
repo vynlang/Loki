@@ -1,0 +1,15 @@
+//@ expect: reject
+//@ expect-error: L0120 @ 13:7
+//@ expect-box: A
+//@ rules: M4, contract, borrow-boundary, L0120
+struct Box {
+    int32 value;
+    requires(value >= 0)
+    void set(int32 v) { this.value = v; }
+};
+void f() {
+    Box b;
+    const int32& r = b.value;
+    b.set(1);
+    int32 y = r;
+}

@@ -1,0 +1,8 @@
+//@ expect: reject
+//@ expect-error: L0180 @ 5:1
+//@ expect-box: A
+//@ rules: M4, contract, ensures, fragment
+ensures(old(x) > 0)
+int32 f(int32 x) {
+    return x;
+}

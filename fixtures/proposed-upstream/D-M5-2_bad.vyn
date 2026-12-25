@@ -1,0 +1,12 @@
+//@ delta: D-M5-2
+//@ expect: reject
+//@ expect-error: L0190
+//@ syntax: lowering
+//@ stage: runtime
+
+void bad() {
+    int32 a[2];
+    a[0] = 10;
+    int32 x = a[5];
+    use(x);
+}

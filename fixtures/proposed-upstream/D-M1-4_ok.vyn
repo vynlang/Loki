@@ -1,0 +1,9 @@
+//@ delta: D-M1-4
+//@ expect: ok
+//@ syntax: native
+//@ stage: checker
+
+void ok() {
+    v8::Local<Value> v = get();
+    use(v);
+}

@@ -1,0 +1,13 @@
+//@ delta: D-M2-4
+//@ expect: reject
+//@ expect-error: L0101
+//@ syntax: native
+//@ stage: checker
+
+struct Node { int32 v; };
+
+void bad(bool c) {
+    Node n = make();
+    if (c) { move(n); }
+    use(n);
+}

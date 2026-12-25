@@ -1,0 +1,9 @@
+//@ expect: reject
+//@ expect-error: L0140 @ 8:5
+//@ expect-box: B
+//@ rules: M3, lifetime, dangling, alias, L0140
+int32& bad() {
+    int32 x = 1;
+    int32& r = x;
+    return r;
+}

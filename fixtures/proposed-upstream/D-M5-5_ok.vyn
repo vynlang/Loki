@@ -1,0 +1,16 @@
+//@ delta: D-M5-5
+//@ expect: ok
+//@ syntax: lowering
+//@ stage: lowering
+
+struct Button {
+    void (*onClick)(Button&);
+    void click() { this.onClick(this); }
+};
+
+void save(Button& b) {
+}
+
+void install(Button& b) {
+    b.onClick = &save;
+}

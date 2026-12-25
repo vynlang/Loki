@@ -1,0 +1,9 @@
+//@ delta: D-M5-5
+//@ expect: reject
+//@ expect-error: UnsupportedFeature
+//@ syntax: lowering
+//@ stage: lowering
+
+void bad() {
+    unknown_fn(1);
+}

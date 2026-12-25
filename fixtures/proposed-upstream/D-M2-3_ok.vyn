@@ -1,0 +1,11 @@
+//@ delta: D-M2-3
+//@ expect: ok
+//@ syntax: proposed-builtin
+//@ stage: checker
+
+struct Node { int32 v; };
+
+void ok() {
+    Node n = make();
+    drop(n);
+}

@@ -1,0 +1,10 @@
+//@ delta: D-M5-1
+//@ expect: ok
+//@ syntax: lowering
+//@ stage: checker
+
+fn ok() -> void {
+    Node n = make();
+    Node m = move(n);
+    use(m);
+}

@@ -1,0 +1,13 @@
+//@ delta: D-M5-4
+//@ expect: ok
+//@ syntax: lowering
+//@ stage: checker
+
+struct Node { int32 v; };
+
+void ok() {
+    Node n = make();
+    unsafe {
+        move(n);
+    }
+}

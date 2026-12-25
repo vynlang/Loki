@@ -1,0 +1,10 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M4, contract, requires, runtime
+requires(n > 0)
+int32 safe_div(int32 a, int32 n) {
+    return a / n;
+}
+void use() {
+    int32 x = safe_div(10, 2);
+}

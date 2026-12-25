@@ -1,0 +1,14 @@
+//@ expect: reject
+//@ expect-error: L0182 @ 13:11
+//@ expect-box: A
+//@ rules: M4, contract, Liskov, override
+struct Shape {
+    requires(x > 0)
+    ensures(result >= x)
+    int32 area(int32 x) const { return x; }
+};
+struct Square : Shape {
+    requires(x > 1)
+    ensures(result >= x)
+    int32 area(int32 x) const override { return x; }
+};

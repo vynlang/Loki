@@ -1,0 +1,19 @@
+//@ delta: D-M4-6
+//@ expect: ok
+//@ syntax: proposed-attr
+//@ stage: checker
+
+struct Box {
+    int32 value;
+    [[vyn::requires(value >= 0)]]
+    int32 get() const { return this.value; }
+};
+
+void ok() {
+    Box b;
+    const int32& r = b.value;
+    int32 x = b.get();
+    int32 y = r;
+    use(x);
+    use(y);
+}

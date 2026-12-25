@@ -1,0 +1,14 @@
+//@ delta: D-M2-2
+//@ expect: ok
+//@ syntax: native
+//@ stage: checker
+
+struct Pair { int32 a; int32 b; };
+
+void ok() {
+    Pair p = make();
+    int32 m = move(p.a);
+    int32 x = p.b;
+    use(m);
+    use(x);
+}

@@ -1,0 +1,16 @@
+//@ delta: D-M1-2
+//@ expect: reject
+//@ expect-error: L0120
+//@ syntax: native
+//@ stage: checker
+
+struct Cell {
+    int32 v;
+    void bump() { this.v = this.v + 1; }
+};
+
+void bad(Cell& c) {
+    int32& r = c.v;
+    c.bump();
+    int32 x = r;
+}

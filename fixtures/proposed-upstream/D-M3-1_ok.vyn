@@ -1,0 +1,14 @@
+//@ delta: D-M3-1
+//@ expect: ok
+//@ syntax: native
+//@ stage: checker
+
+struct Node { int32 v; };
+
+void ok() {
+    Node n = make();
+    int32& r = n.v;
+    int32 x = r;
+    move(n);
+    use(x);
+}

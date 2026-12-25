@@ -1,0 +1,9 @@
+//@ expect: reject
+//@ expect-error: L0180 @ 6:1
+//@ expect-box: A
+//@ rules: M4, contract, requires, fragment
+struct Box { int32 v; };
+requires(b > 0)
+int32 f(Box b) {
+    return b.v;
+}

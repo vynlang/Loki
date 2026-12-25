@@ -1,0 +1,13 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M3, NLL, scope, release
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    {
+        int32& r = n.v;
+        int32 x = r;
+    }
+    move(n);
+}

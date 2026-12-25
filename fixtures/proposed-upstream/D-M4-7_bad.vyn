@@ -1,0 +1,16 @@
+//@ delta: D-M4-7
+//@ expect: reject
+//@ expect-error: L0181
+//@ syntax: proposed-attr
+//@ stage: checker
+
+[[vyn::requires(n > 0)]]
+int32 check_pos(int32 n) {
+    return n;
+}
+
+void bad() {
+    unverified {
+        int32 x = check_pos(0);
+    }
+}

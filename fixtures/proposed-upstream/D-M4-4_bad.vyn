@@ -1,0 +1,16 @@
+//@ delta: D-M4-4
+//@ expect: reject
+//@ expect-error: L0183
+//@ syntax: proposed-attr
+//@ stage: runtime
+
+[[vyn::requires(n > 0)]]
+fn bad(int32 n) -> int32 {
+    return n;
+}
+
+int32 zero() { return 0; }
+
+void caller() {
+    int32 x = bad(zero());
+}

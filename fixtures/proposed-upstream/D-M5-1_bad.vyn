@@ -1,0 +1,11 @@
+//@ delta: D-M5-1
+//@ expect: reject
+//@ expect-error: L0101
+//@ syntax: lowering
+//@ stage: checker
+
+fn bad() -> void {
+    Node n = make();
+    Node m = move(n);
+    use(n);
+}

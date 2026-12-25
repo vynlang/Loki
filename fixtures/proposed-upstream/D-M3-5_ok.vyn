@@ -1,0 +1,9 @@
+//@ delta: D-M3-5
+//@ expect: ok
+//@ syntax: native
+//@ stage: checker
+
+lifetime<$a>
+const int32& $a ok(const int32& $a x) {
+    return x;
+}

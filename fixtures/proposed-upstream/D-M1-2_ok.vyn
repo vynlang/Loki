@@ -1,0 +1,19 @@
+//@ delta: D-M1-2
+//@ expect: ok
+//@ syntax: native
+//@ stage: checker
+
+struct Shape {
+    virtual void update() = 0;
+};
+
+struct Square : public Shape {
+    int32 side;
+    void update() override { this.reset(); }
+    void reset() { this.side = 0; }
+};
+
+void tick(Shape& s) {
+    s.update();
+    s.update();
+}

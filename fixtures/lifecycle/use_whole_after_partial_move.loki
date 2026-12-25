@@ -1,0 +1,11 @@
+//@ expect: reject
+//@ expect-error: L0101 @ 10:14
+//@ expect-box: A
+//@ rules: M2, move-state-place, L0101
+struct Pair { int32 a; int32 b; };
+
+void f() {
+    Pair p = make();
+    int32 m = move(p.a);
+    Pair q = p;
+}

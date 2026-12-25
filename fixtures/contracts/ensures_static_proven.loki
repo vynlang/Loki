@@ -1,0 +1,7 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M4, contract, ensures, static-proven
+ensures(result == 1)
+int32 one() {
+    return 1;
+}

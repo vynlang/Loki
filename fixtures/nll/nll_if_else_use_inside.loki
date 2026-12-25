@@ -1,0 +1,11 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M3, NLL, CFG, if-else
+struct Node { int32 v; };
+
+void f(bool c) {
+    Node n = make();
+    int32& r = n.v;
+    if (c) { int32 x = r; } else { int32 y = r; }
+    move(n);
+}

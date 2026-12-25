@@ -1,0 +1,13 @@
+//@ expect: reject
+//@ expect-error: L0101 @ 10:21
+//@ expect-box: A
+//@ rules: M3, CFG, loop-carry, move-state, L0101
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    for (int32 i = 0; i < 2; i = i + 1) {
+        int32 x = n.v;
+        move(n);
+    }
+}

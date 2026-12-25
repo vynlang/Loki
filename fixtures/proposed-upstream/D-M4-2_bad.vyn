@@ -1,0 +1,10 @@
+//@ delta: D-M4-2
+//@ expect: reject
+//@ expect-error: L0180
+//@ syntax: proposed-attr
+//@ stage: checker
+
+[[vyn::requires(check(n))]]
+int32 bad(int32 n) {
+    return n;
+}

@@ -1,0 +1,20 @@
+//@ delta: D-M4-1
+//@ expect: ok
+//@ syntax: proposed-attr
+//@ stage: checker
+
+[[vyn::requires(n > 0)]]
+[[vyn::ensures(result >= 0)]]
+int32 ok(int32 n) {
+    return n;
+}
+
+[[vyn::invariant(balance >= 0)]]
+struct Account {
+    int64 balance;
+    [[vyn::requires(delta > 0)]]
+    [[vyn::ensures(result >= 0)]]
+    int64 add(int64 delta) {
+        return this.balance + delta;
+    }
+};

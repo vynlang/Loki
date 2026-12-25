@@ -76,21 +76,51 @@ the myths Loki's nemesis. Loki proposes, Heimdall watches.
 | **[research/m1b-receiver-reborrow.md](research/m1b-receiver-reborrow.md)** | **M1b** (2026-12-24): place-based L0120 conflict rules + method receiver reborrow (R2/R3/R6); 15 unit tests, M1a 16 tests, fixture gate 8/8 |
 | **[research/m1c-fixtures-mutation.md](research/m1c-fixtures-mutation.md)** | **M1c** (2026-12-24): 2 new `this` fixtures (positive const/disjoint, negative alias+mutable method) and rename-mutation test; fixture gate 10/10 |
 | **[research/m1d-s-measurement.md](research/m1d-s-measurement.md)** | **M1d** (2026-12-24): first `S` on 10 DESIGN/L0 OOP patterns (`research/m1d-patterns/`, `measure_s.py`): **7/10 = 0.70**; M1 gate passes; METRICS M14 v2 |
-| **[issues/](issues/README.md)** | Draft issues for `vynlang/vyn` (not filed): spec line-reference drift; `unsafe` bypassing the MIR C1 move guard |
+| **[research/m2-lifecycle.md](research/m2-lifecycle.md)** | **M2** (2026-12-24): owned place, place move-state, drop flags/drop elaboration, `move()`/`drop()` (lab), O3 `unsafe`/`unverified`; 13 lifecycle fixtures, 31 unit tests, `D = 14/14 = 1.00` on classified lifecycle bugs; METRICS M15 v2 |
+| **[research/m2-lifecycle-spec-delta.md](research/m2-lifecycle-spec-delta.md)** | **M2 spec-delta draft**: owned place, explicit move/drop, drop flag/elaboration, `L0101`/`L0120`, O3 boundary, copy semantics kept, not-modeled list (final `SPEC-DELTA.md` at M7) |
+| **[research/m3-nll.md](research/m3-nll.md)** | **M3** (2026-12-24): NLL-lite on statement-level CFG (reverse liveness for reference locals), active loans, invalidating actions, loop-carried move-state, lifetime params/outlives/`L0140` minimal, B/A/U notes; 28 NLL fixtures, 42 unit tests, `D = 16/16 = 1.00` on classified borrow/lifetime bugs; METRICS M16 v2 |
+| **[research/m3-nll-spec-delta.md](research/m3-nll-spec-delta.md)** | **M3 spec-delta draft**: NLL-lite region/loan liveness, invalidating action/reborrow, lifetime params/outlives/free-region minimal, `L0140`, B/A/U diagnostics, O3 boundary, explicit not-modeled list (variance/SCC/constraint solver, free-region inference, statement-level liveness, `for` header) |
+| **[research/m4-contracts.md](research/m4-contracts.md)** | **M4** (2026-12-24): contracts Tier 0 (`requires`/`ensures`, optional named result, `invariant`), pure/decidable predicate fragment (`L0180`), minimal static proofs + constant call-site `requires` (`L0181`), Liskov ordered syntactic identity (`L0182`), deterministic runtime trap (`L0183`) via `contract_runtime.py`, borrow-boundary intersection table; 22 contract fixtures, 38 unit tests, `D_contract = 19/19 = 1.00`; METRICS M17 v2 |
+| **[research/m4-contracts-spec-delta.md](research/m4-contracts-spec-delta.md)** | **M4 spec-delta draft**: lab-only contract/invariant syntax (Vyn 0.7.0 has no native contract syntax yet), pure/decidable fragment, static/runtime split, Liskov syntactic identity, contract × borrow/lifetime boundary, `L0180`–`L0183`, explicit not-modeled list and open questions (const-method calls/index/`old`/quantifiers, full proof engine, `verified`) |
+| **[research/m5-lowering.md](research/m5-lowering.md)** | **M5** (2026-12-24): Python→C++17 reference lowering (`research/lowering.py`), runtime traps bounds/body div-mod (`L0190`) + contracts/invariants/predicate div-mod (`L0183`), generated harness with funcptr stubs, 29/29 positive fixtures compiled and run, 44/44 rejected fixtures refused before lowering, 14 mutation cases caught (`D_m5 = 14/14 = 1.00`, `F_m5 = 0/29`), 23 unit tests; METRICS M19 v2 |
+| **[research/m5-lowering-spec-delta.md](research/m5-lowering-spec-delta.md)** | **M5 spec-delta draft**: checker-gated lower-or-reject contract, C++17 type/expression mapping, `L0190`/`L0183` trap format, no implicit `unsafe`, fixture-only extern/placeholder + harness rules, explicit non-modeled list and M7 open questions |
+| **[research/m6-lean-spike.md](research/m6-lean-spike.md)** | **M6** (2026-12-24): Lean 4.37.1 narrow spike for drop elaboration/drop flags (`lean/M6DropElaboration.lean`, 491 lines, no mathlib); proves `dropElaboration_sound` conservation theorem (abstract soundness, epilogue availability/drop safety, moved-or-dropped exactly once); explicit `not modeled` list; 7 unit tests; METRICS M20 v2 |
+| **[lean/README.md](lean/README.md)** | M6 Lean spike scope, run command, theorem list, axioms (no `sorryAx`), line budget, and **explicitly not modeled** list (not a proof of the whole Loki safety model) |
+| **[SPEC-DELTA.md](SPEC-DELTA.md)** | **M7 final spec delta** in Vyn 0.7 syntax + proposed `[[vyn::...]]` attributes: 28 delta IDs, each with valid/invalid examples and error code; `L0190`/`L0183` split; not-modeled lists; 57 ```vyn fences parse with 0 recovery via `research/vyn_front.py` |
+| **[fixtures/proposed-upstream/](fixtures/proposed-upstream/README.md)** | **M7 proposed upstream fixtures**: 56 `.vyn` files (28 ok/bad pairs), `manifest.tsv` (exactly 6 columns), placement guide for `selfhost/corpus/mir/ownership_delta/` and `selfhost/corpus/parser/ownership_delta/`; **not run on upstream Vyn**, no upstream files/golden touched |
+| **[issues/](issues/README.md)** | Draft issues for `vynlang/vyn` (not filed): spec line-reference drift (0001); `unsafe` bypassing the MIR C1 move guard (0002); spec delta + 56 proposed fixtures + `L0190` split (0003) |
+| **[research/safe-oop-report.md](research/safe-oop-report.md)** | **M7 report v2**: questions → method → numbers with commits/tool hashes → what transfers → error bars → mandatory "not measured / not modeled" list |
 | `spec/` | Vyn ownership / lifetime / type specification (copied verbatim) |
-| `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, `L0120`/`L0150`), `vyn_front.py` (Vyn 0.7 lexer + parser, read only: 44/44 files), `ast_diff.py` (token-for-token comparison against the upstream driver: 282 042/282 042), `measure_vyn.py` (read-only measurement of a Vyn checkout), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `METRICS.md`, worked-example pages |
-| `fixtures/` | One program per rule: positive and negative, each with a machine-checked header |
+| `research/` | **Heimdall** — `classify_cpp.py` (A/B/C boxes), `heimdall_l1.py` (places, loans, lifecycle move/drop state, statement-level CFG + reverse liveness/NLL-lite, active-loan invalidating actions, lifetime params/`L0140`, contracts Tier 0 `requires`/`ensures`/`invariant` + `L0180`–`L0182`, `L0101`/`L0120`/`L0150`), `contract_runtime.py` (M4 deterministic boundary evaluator/trap `L0183`), `lowering.py` (M5 Python→C++17 reference lowering, runtime trap prelude, harness + compile/run), `test_m5.py`, `measure_lowering.py` (M5 mutation/positive measurement), `vyn_front.py` (Vyn 0.7 lexer + parser, read only: 44/44 files), `ast_diff.py` (token-for-token comparison against the upstream driver: 282 042/282 042), `measure_vyn.py` (read-only measurement of a Vyn checkout), `audit.py` (blind audit harness), `report_d.py` + `bugs/` (bug catch rate), `measure_s.py` (M1d `S`), `measure_d.py` (M2 `D`), `measure_borrow.py` (M3 borrow/lifetime `D`), `measure_contract.py` (M4 contract `D`), `METRICS.md`, worked-example pages |
+| `fixtures/` | One program per rule: positive and negative, each with a machine-checked header — `borrow/` (10 M1 files), `lifecycle/` (13 M2 files), `nll/` (28 M3 files) and `contracts/` (22 M4 files) |
 
-Ten fixtures run today, and three diagnostics are implemented for real:
+Seventy-three `.loki` fixtures run today (10 borrow + 13 lifecycle + 28 nll + 22 contracts), and diagnostics are implemented for real: `L0101`, `L0120`, `L0140`, `L0150`, plus contract `L0180`–`L0182` in the checker and deterministic runtime trap `L0183` in `contract_runtime.py`. The 56 M7 `.vyn` files in `fixtures/proposed-upstream/` are a separate **proposal** fixture set, not part of `run_fixtures.py` and not run on upstream Vyn:
 
 ```text
-python research/classify_cpp.py --fixtures fixtures/borrow   # syntax -> box A/B/C
-python research/heimdall_l1.py  --fixtures fixtures/borrow   # rules  -> L0101 / L0120 / L0150
-python research/run_fixtures.py                              # M0 gate: header + box + diagnostic (all 10)
+python research/classify_cpp.py --fixtures fixtures          # syntax -> box A/B/C
+python research/heimdall_l1.py  --fixtures fixtures          # rules  -> L0101 / L0120 / L0140 / L0150 / L0180-L0182
+python research/run_fixtures.py                              # gate: header + box + diagnostic (all 73; borrow + lifecycle + nll + contracts)
+python research/run_fixtures.py --fixtures fixtures/borrow   # M0/M1 borrow fixtures only (10)
+python research/run_fixtures.py --fixtures fixtures/lifecycle # M2 lifecycle fixtures only (13)
+python research/run_fixtures.py --fixtures fixtures/nll      # M3 NLL/lifetime fixtures only (28)
+python research/run_fixtures.py --fixtures fixtures/contracts # M4 contract fixtures only (22)
 python research/test_m1a.py                                  # M1a: TypeTable + Place + overlaps
 python research/test_m1b.py                                  # M1b: L0120 place rules + receiver reborrow
 python research/test_m1c.py                                  # M1c: this fixtures + rename mutation test
+python research/test_m2.py                                   # M2: move-state, drop elaboration, O3 (31 tests)
+python research/test_m3.py                                   # M3: CFG/NLL, invalidating actions, lifetimes (42 tests)
+python research/test_m4.py                                   # M4: contracts Tier 0, Liskov, runtime traps (38 tests)
 python research/measure_s.py                                 # M1d: S on 10 DESIGN/L0 OOP patterns (v2 M14)
+python research/measure_d.py                                 # M2: D on classified lifecycle bugs (v2 M15; historical 14/14)
+python research/measure_borrow.py                            # M3: D on classified borrow/lifetime bugs (v2 M16; 16/16)
+python research/measure_contract.py                          # M4: D on classified contract bugs (v2 M17; 19/19)
+python research/test_m5.py                                   # M5: lowering + traps + mutation (23 tests; compiles fixtures with clang++ if available)
+python research/measure_lowering.py                          # M5: mutation D_m5 and positive F_m5 (v2 M19; 14/14, 0/29)
+python research/lowering.py --file fixtures/borrow/field_disjoint.loki --harness --run  # lower one fixture to C++17 and run
+python research/test_m6.py                                   # M6: Lean narrow spike checks (7 tests; compiles Lean if lean is on PATH)
+lean lean/M6DropElaboration.lean                             # M6: compile the drop-elaboration model and print axioms
+python research/test_m7.py                                   # M7: SPEC-DELTA fences, 56 proposed fixtures, manifest, issues/report (10 tests)
+python research/vyn_front.py --up D:\project\Ivy\ivyc        # M7: read-only Vyn 0.7 syntax gate (no writes upstream)
 ```
 
 The box tool decides *whether* a function can be checked; the L1 checker decides *what is wrong*
@@ -103,8 +133,8 @@ a command instead of an argument.
 |---|---|---|
 | L0 | Semantic delta table, ten OOP patterns, success metrics | ✅ done ([METRICS.md](METRICS.md) M0–M10) |
 | G1–G6 | Instrument gates: oracle audit, ports, blind audit, bug catch rate | ✅ G1 39/40 · G2 +6.1 pts `A%` on the data path · G4 blind audits 89% stratified, 83% on Poco · G5 `D` = 76% of bugs caught, `F` = 1/19 · **G6 the FFI port drops `A%` to 24%, and it loses RAII** ([METRICS.md](METRICS.md) M5–M10) |
-| L1 | Heimdall frontend, places, CFG | 🚧 subset parser + places + loans; CFG and regions ⏳ |
-| L2 | Borrow core (places, field-disjoint, `mutable`) | 🚧 declaration-time conflicts done; point-set regions ⏳ |
+| L1 | Heimdall frontend, places, CFG | 🚧 subset parser + places + loans + statement-level CFG/liveness (M3); full expression CFG ⏳ |
+| L2 | Borrow core (places, field-disjoint, `mutable`) | 🚧 declaration-time conflicts + NLL-lite active-loan invalidating actions done (M3); variance/free-region inference ⏳ |
 | L3 | `this`, reborrow, upcast, two-phase calls | ⏳ |
 | L4 | Temporaries, lifetime extension, `T&&` move effects | ⏳ |
 | L5 | Foreign handles, GC scopes, FFI boundary | ⏳ |
@@ -112,7 +142,18 @@ a command instead of an argument.
 
 The L0-L6/G1-G6 work above is archived on `archive/loki-l0-l6`; the active
 direction is Plan v2 in [PLAN.md](PLAN.md) (safe OOP, starting with the type
-table and place model in Heimdall).
+table and place model in Heimdall):
+
+| Plan v2 milestone | Scope | State |
+|---|---|---|
+| M0 | v2 baseline, fixture runner, G9 issue draft | ✅ done |
+| M1 | type table, places, receiver reborrow, first `S` | ✅ done (`S = 7/10 = 0.70`, METRICS M14) |
+| M2 | owned place, place move-state, drop flags/elaboration, O3 | ✅ done (`D = 14/14 = 1.00`, 23/23 fixtures, METRICS M15) |
+| M3 | NLL-lite on CFG + loans/regions, `L0140` minimal | ✅ done (`D = 16/16 = 1.00`, 28 NLL fixtures, 51/51 total at M3, METRICS M16) |
+| M4 | contracts Tier 0 (`requires`/`ensures`/`invariant`), Liskov, runtime trap | ✅ done (`D_contract = 19/19 = 1.00`, 22 contract fixtures, 73/73 total, 38 tests, METRICS M17) |
+| M5 | Python→C++17 reference lowering, runtime traps, mutation tests | ✅ done (`D_m5 = 14/14 = 1.00`, `F_m5 = 0/29`, 29/29 positive fixtures compile/run, 23 tests, METRICS M19) |
+| M6 | Lean narrow spike (drop elaboration / drop flags), `not modeled` list | ✅ done (491 Lean lines, `dropElaboration_sound`, no `sorryAx`, 7 tests, METRICS M20) |
+| M7 | Final spec delta + proposed fixtures + Vyn syntax check | ✅ done (28 delta IDs, 56 proposed `.vyn` fixtures, 57 spec fences parse clean, 10 tests, 190 total M1–M7, METRICS M21) |
 
 Box A is measured from syntax, and blind audits ([METRICS.md](METRICS.md) M7, M8, M11) say
 exactly how far that gets: the classifier agrees with a semantic rubric on **89.0%** of a stratified

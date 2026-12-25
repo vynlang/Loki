@@ -1,0 +1,14 @@
+//@ expect: reject
+//@ expect-error: L0120 @ 11:9
+//@ expect-box: A
+//@ rules: M3, CFG, loop-backedge, NLL, L0120
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    int32& r = n.v;
+    for (int32 i = 0; i < 2; i = i + 1) {
+        move(n);
+    }
+    int32 x = r;
+}

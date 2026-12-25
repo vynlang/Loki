@@ -1,0 +1,13 @@
+//@ delta: D-M3-2
+//@ expect: reject
+//@ expect-error: L0120
+//@ syntax: native
+//@ stage: checker
+
+struct Box { int32 v; };
+
+void bad(Box& b) {
+    const int32& r = b.v;
+    b.v = 2;
+    int32 x = r;
+}

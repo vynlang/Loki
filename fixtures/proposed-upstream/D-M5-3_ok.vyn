@@ -1,0 +1,8 @@
+//@ delta: D-M5-3
+//@ expect: ok
+//@ syntax: lowering
+//@ stage: runtime
+
+int32 ok(int32 a) {
+    return a / 2;
+}

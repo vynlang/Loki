@@ -1,0 +1,13 @@
+//@ expect: reject
+//@ expect-error: L0101 @ 11:13
+//@ expect-box: A
+//@ rules: M2, O3, C1
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    unverified {
+        move(n);
+        use(n);
+    }
+}

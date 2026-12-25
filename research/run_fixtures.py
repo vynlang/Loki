@@ -129,8 +129,8 @@ def print_table(results):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--fixtures', default=str(HERE.parent / 'fixtures' / 'borrow'),
-                        help='fixture directory (default: fixtures/borrow)')
+    parser.add_argument('--fixtures', default=str(HERE.parent / 'fixtures'),
+                        help='fixture directory (default: fixtures; borrow + lifecycle + nll + contracts)')
     parser.add_argument('--json', action='store_true', help='emit JSON instead of a table')
     args = parser.parse_args(argv)
 

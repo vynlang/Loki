@@ -1,0 +1,10 @@
+//@ delta: D-M1-3
+//@ expect: reject
+//@ expect-error: L0140
+//@ syntax: native
+//@ stage: checker
+
+int32& bad() {
+    int32 x = 1;
+    return x;
+}

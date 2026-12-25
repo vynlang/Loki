@@ -1,0 +1,8 @@
+//@ expect: reject
+//@ expect-error: L0181 @ 5:1
+//@ expect-box: A
+//@ rules: M4, contract, requires, static-false
+requires(false)
+int32 f(int32 x) {
+    return x;
+}

@@ -1,0 +1,13 @@
+//@ delta: D-M2-3
+//@ expect: reject
+//@ expect-error: L0101
+//@ syntax: proposed-builtin
+//@ stage: checker
+
+struct Node { int32 v; };
+
+void bad() {
+    Node n = make();
+    drop(n);
+    drop(n);
+}

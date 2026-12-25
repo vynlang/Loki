@@ -171,9 +171,32 @@ root  := local | temp | this | foreign
   [research/m1c-fixtures-mutation.md](research/m1c-fixtures-mutation.md)) và M1d
   (đo `S = 7/10 = 0.70` trên 10 pattern —
   [research/m1d-s-measurement.md](research/m1d-s-measurement.md), METRICS M14 v2)
-  đã có trong Heimdall. Lưu ý M14.3: upcast R4, two-phase R6 sâu và effect
-  callback chưa được mô hình đầy đủ; Vyn 0.7.0 chưa có phần này nên R1–R6 dưới
-  đây vẫn là luật đích.
+  đã có trong Heimdall. M2 bổ sung **vòng đời giá trị** trên cùng place model:
+  owned place (local giá trị, field không ref/handle), move-state may/must theo
+  place, drop flag/drop elaboration, `move()`/`drop()` (drop là cú pháp lab), O3
+  (`unsafe` vẫn check; `unverified` chỉ suppress B1 `L0120`) —
+  [research/m2-lifecycle.md](research/m2-lifecycle.md),
+  [research/m2-lifecycle-spec-delta.md](research/m2-lifecycle-spec-delta.md),
+  METRICS M15 v2. M3 bổ sung **NLL-lite trên CFG**: liveness ngược theo
+  reference local, loan chỉ hoạt động khi reference còn `live_in`, invalidating
+  action (đọc/ghi/move/drop/reborrow), carry-state vòng lặp, lifetime
+  params/`where` outlives/receiver elision với `L0140` tối thiểu và ghi chú
+  B/A/U — [research/m3-nll.md](research/m3-nll.md),
+  [research/m3-nll-spec-delta.md](research/m3-nll-spec-delta.md), METRICS M16 v2;
+  **variance/SCC/constraint solver và free-region inference chưa model**, nên
+  nested-reference/variance nằm ngoài mô hình. M4 bổ sung **Contracts Tier 0**:
+  `requires`/`ensures` (alias lab `pre`/`post`, tên kết quả tùy chọn),
+  `invariant` trong struct/class, fragment pure/decidable reject `L0180`,
+  chứng tĩnh tối thiểu + call-site hằng `L0181`, Liskov ordered syntactic
+  identity `L0182`, và trap runtime xác định `L0183` qua
+  `research/contract_runtime.py`; contract trực giao borrow, không bị
+  `unverified`/`unsafe` suppress — [research/m4-contracts.md](research/m4-contracts.md),
+  [research/m4-contracts-spec-delta.md](research/m4-contracts-spec-delta.md),
+  METRICS M17 v2. Fragment M4 **hẹp** (không const-method call/index/`old`/
+  lượng từ), **chưa có `verified`**, và invariant chưa gắn constructor/destructor/
+  dropck. Lưu ý M14.3: upcast R4, two-phase
+  R6 sâu và effect callback chưa được mô hình đầy đủ; Vyn 0.7.0 chưa có phần
+  này nên R1–R6 dưới đây vẫn là luật đích.
 
 ### 4.2. Luật
 
@@ -399,6 +422,13 @@ Loan { place, mutability, origin_point, two_phase, region }
 - Với mỗi reference variable, chạy liveness ngược trên CFG ⇒ điểm bắt đầu/kết thúc của loan.
 - Reborrow (`this`, upcast, `&*r`, `&r.field`) tạo loan con **thuộc** loan cha: cha
   không bị coi là conflict với con.
+- **Hiện thực M3** ([research/heimdall_l1.py](research/heimdall_l1.py),
+  [research/m3-nll.md](research/m3-nll.md)): CFG câu lệnh (`if`/`else`, `loop` với
+  back-edge), liveness ngược fixed point cho `refkey`, loan của reference local
+  hoạt động khi `refkey ∈ live_in[current]`; loan của `param`/`this` luôn hoạt
+  động. Reference local không có use nào nhận synthetic use tại scope exit để giữ
+  hành vi bảo thủ tương thích M1/M2. Reborrow cha/con **đầy đủ** và variance/SCC/
+  constraint solver **chưa model**.
 
 ### 7.2. Conflict
 
@@ -410,24 +440,111 @@ overlap(p, q) và (mut(p) hoặc mut(q))  ⇒  error
 
 `overlap` là quan hệ tiền tố trên place. Reborrow được miễn trừ theo §7.1.
 
+**Hiện thực M3**: conflict chỉ xét loan **đang hoạt động** theo liveness. Các
+invalidating action đều gây `L0120`: đọc place khi có mutable loan chồng lấn;
+ghi/khởi tạo lại, `move(p)` hoặc `drop(p)` khi có bất kỳ loan chồng lấn; tạo
+borrow mới/reborrow khi xung đột exclusivity. Self-access của `param`/`this`
+được phép đọc trên root của chính loan, ghi chỉ khi loan mutable. Chẩn đoán
+mang ghi chú ba điểm **B/A/U** (borrow / action / use cuối); `msg` và vị trí
+chính giữ tương thích M1/M2.
+
 ### 7.3. Move
+
+**Hiện thực M2** (`LifecycleState`: `any` = chưa khởi tạo trên ít nhất một
+đường đi, `all` = trên mọi đường đi; `analyze_source` trả thêm `drop_plan`;
+xem [research/m2-lifecycle.md](research/m2-lifecycle.md)):
 
 | Sự kiện | Hệ quả |
 |---|---|
-| `move(p)` | `p` → `MovedOut`; loan vào `p` hoặc tổ tiên `p` bị chặn |
-| gán `p = v` | `p` → `Initialized` |
-| đọc `p` khi `MovedOut` | `L0101` |
-| `move(p)` khi `p` đã `MovedOut` | `L0101` |
+| `move(p)` / `std::move(p)` trên owned place | `p` chưa khởi tạo; whole move gộp subplace; loan chồng `p` → `L0120` |
+| `move(p.a)` | chỉ `p.a` moved-out; `p.b` vẫn dùng được; đọc whole `p` → `L0101` |
+| gán `p = v` (owned place) | `p` khởi tạo lại, không đọc lhs |
+| đọc `p` khi moved-out/partially moved | `L0101` |
+| `move(p)`/`drop(p)` khi đã moved-out hoặc không owned | `L0101` |
+| `T x = y;` | copy, không move (giữ ngữ nghĩa Vyn) |
+| `if`/`else`, `loop` | gộp may/must; loop bảo thủ `[trước, thân]` |
+
+**Hiện thực M3** (trên nền M2): liveness ngược trên CFG giới hạn loan hoạt
+động; vòng lặp có back-edge nên reference dùng trong thân vẫn live ở đầu vòng
+kế tiếp. Thân vòng lặp được walk lại từ trạng thái gộp `merge([trước, sau])`
+để bắt use-after-move mang theo vòng (`for (...) { int32 x = n.v; move(n); }`),
+lọc chẩn đoán mới `use of ...` để không nhân đôi double-move. Nhánh `if` gộp
+trạng thái tại join; nhiều ca NLL hợp lệ (move/write/drop/reborrow sau last-use,
+reference trong scope lồng) được chấp nhận.
+
+Chưa làm: liveness bên trong biểu thức (statement-level); `for` header bị parser
+bỏ qua; split ancestor khi khởi tạo lại từng field sau whole move; gán khi
+borrowed chưa kiểm conflict đầy đủ. Variance/SCC/constraint solver không model
+(§7.5).
 
 ### 7.4. Drop
 
-Luật dropck-lite: một giá trị giữ reference phải có lifetime param bao trùm thời điểm
-hủy. Không mô phỏng đầy đủ dropck của Rust ở L2 — chỉ bắt trường hợp field reference
-rõ ràng (xem §9).
+**Hiện thực M2**: mỗi local owned có drop point khi rời scope theo thứ tự
+khai báo ngược; flag `always` (chưa move lần nào), `maybe` (chỉ move/drop trên
+một số đường đi → cần drop flag), `none` (move/drop trên mọi đường đi).
+`drop(p)`/`std::drop(p)` là cú pháp **lab** ghi entry `explicit`, đánh dấu `p`
+chưa khởi tạo; double-drop/drop sau move → `L0101`, drop khi borrowed →
+`L0120`. Xem [research/m2-lifecycle-spec-delta.md](research/m2-lifecycle-spec-delta.md).
 
-### 7.5. Độ phức tạp
+**Đích (chưa làm)**: luật dropck-lite: một giá trị giữ reference phải có
+lifetime param bao trùm thời điểm hủy. Không mô phỏng đầy đủ dropck của Rust ở
+L2 — chỉ bắt trường hợp field reference rõ ràng (xem §9).
+
+### 7.5. Độ phức tạp và giới hạn M3
 
 Naive `O(points × loans²)` là đủ cho lab (fixture ≤ 200 dòng). Không tối ưu trước L6.
+**Not modeled ở M3**: variance của tham số kiểu, SCC/constraint solver, nested
+reference/region lồng sâu và free-region inference tự động. Các ca này phải nằm
+ngoài phép đo `D` (xem `research/measure_borrow.py`, ca `variance_nested_ref`),
+không được báo bừa.
+
+### 7.6. Contracts Tier 0 (M4)
+
+Trục độc lập với borrow/lifetime; cú pháp dưới đây là **lab** (Vyn 0.7.0 chưa
+có contract/invariant gốc, xem [research/m4-contracts-spec-delta.md](research/m4-contracts-spec-delta.md)):
+
+- `requires(expr)` / `ensures(expr)` trước chữ ký hàm/method, lặp được nhiều lần;
+  alias lab `pre`/`post`; `ensures(r: expr)` đặt tên kết quả, mặc định `result`.
+- `invariant(expr)` là member của struct/class; kế thừa base invariant ở runtime.
+- **Fragment pure/decidable**: hằng số, tham số/field/result scalar, toán tử số
+  học/so sánh/logic, `this.field`/bare field, `result` chỉ trong `ensures`.
+  Từ chối bằng **`L0180`**: mọi call (kể cả const method/`old`/`alloc`/FFI),
+  indexing, string, deref/address, non-scalar, `this` trần, `result` sai ngữ
+  cảnh, định danh không xác định. Không có `ignore`/`observe`.
+- **Tĩnh (`L0181` / status `static`)**: `requires`/`invariant` hằng false hoặc
+  trap tĩnh; `ensures` hằng hoặc hàm top-level single constant return; call-site
+  `requires` khi mọi tham số hằng (hàm top-level hoặc method có receiver type
+  tĩnh). Clause đúng hằng → `static`; còn lại → obligation `runtime` trong
+  `contract_plan`. Không có SMT/symbolic/interval/flow-sensitive proof.
+- **Runtime (`L0183`, `contract_runtime.py`)**: caller cung cấp args, snapshot
+  field trước/sau method và `result`; entry `static` bỏ qua. Hàm kiểm
+  `requires` → `ensures`; method kiểm invariant trước → `requires` → `ensures` →
+  invariant sau; `check_invariant` kiểm cả base chain. Predicate false, thiếu
+  giá trị, chia/modulo 0, operand sai kiểu hoặc không khớp signature đều trap
+  `L0183` xác định, không UB. Đây là boundary evaluator, không phải interpreter
+  thân hàm.
+- **Liskov (`L0182`)**: override trong derived phải lặp danh sách
+  `requires`/`ensures` **giống hệt theo thứ tự cấu trúc** của base chain
+  (ordered syntactic identity); khác/bỏ/thêm/đổi thứ tự → `L0182`. Chưa so
+  sánh ngữ nghĩa mạnh/yếu, chưa kiểm đầy đủ overload/`virtual`/`final`/dispatch.
+- **O3**: `unsafe` vẫn kiểm contract; `unverified` chỉ suppress B1 `L0120`,
+  không suppress contract.
+
+Bảng giao cắt contract × borrow:
+
+| Tình huống tại biên | Contract | Borrow/lifetime | Kết quả |
+|---|---|---|---|
+| Predicate thuần đọc scalar | Không side effect, không tạo loan | Không thêm loan | Chấp nhận |
+| Method `const` có `requires` khi có shared borrow | Kiểm trên giá trị biên | Reborrow receiver (R3), không xung đột mới | Chấp nhận nếu contract đạt |
+| Method mutable khi field đang shared-borrow | Không miễn trừ exclusivity | `L0120` tại call/action | Reject `L0120` |
+| Ghi field khi shared borrow còn sống | Contract không mở quyền ghi | `L0120` tại hành động ghi | Reject `L0120` |
+| Contract sai trong `unverified`/`unsafe` | Vẫn báo `L0180`/`L0181` | `unverified` chỉ suppress `L0120` | Không suppress contract |
+| `L0183` runtime trap | Báo tại biên | Không suppress borrow/lifetime | Hai trục độc lập |
+
+**Not modeled ở M4**: const-method call/index/`length`/`old`/lượng từ/đệ quy
+trong predicate; chứng minh thân method/bảo toàn invariant; constructor/
+destructor/dropck invariant; contract propagation qua virtual dispatch; Tier 1
+`verified`. Các ca này nằm ngoài `D_contract` (xem `research/measure_contract.py`).
 
 ---
 
@@ -437,25 +554,33 @@ Naive `O(points × loans²)` là đủ cho lab (fixture ≤ 200 dòng). Không t
 
 ```text
 fixtures/borrow/alias_field.loki:9:5: error[L0120]: cannot borrow 'r.w' as mutable: hai mutable borrow
-  note: previous borrow of 'r.w' at 8:5
+  note: B previous borrow of 'r.w' at 8:5; A action at 9:5; U last use at 10:9
 ```
 
+Từ M3, `note` của `L0120` ghi ba điểm B/A/U: **B** nơi tạo loan, **A** hành
+động gây xung đột, **U** điểm dùng cuối giữ loan sống (`last use at L:C`,
+`scope end` hoặc `function end`). `msg` và vị trí chính giữ tương thích M1/M2.
 `--json` xuất cùng dữ liệu để script đếm `S`, `U`, `D`, `F`.
 
 ### 8.2. Mã lỗi
 
 | Mã | Nghĩa |
 |---|---|
-| `L0101` | use of moved-out place — ✅ L1 |
+| `L0101` | use/move/drop moved-out, partially moved hoặc non-owned place — ✅ L1/M2/M3 (loop-carried use-after-move) |
 | `L0110` | shared borrow while mutably borrowed |
 | `L0111` | hai mutable borrow chồng nhau |
-| `L0120` | borrow chồng place — ✅ L1 |
+| `L0120` | borrow chồng place; invalidating action (đọc/ghi/move/drop/reborrow) khi place đang borrowed — ✅ L1/M2/M3 (B1, bị `unverified` suppress) |
 | `L0130` | dùng loan sau khi nguồn bị move/destroy |
-| `L0140` | trả reference tới local |
+| `L0140` | trả reference tới local/alias, lifetime mismatch/unknown/ambiguous hoặc `this` explicit — ✅ M3 tối thiểu (lab; không bị `unverified` suppress) |
 | `L0141` | temporary thoát khỏi full-expression |
 | `L0150` | foreign handle thoát scope — ✅ L1 (over-approximate) |
 | `L0160` | ghi qua `mutable` ngoài `unverified` |
-| `L0170` | copy-ctor giữ địa chỉ nguồn |
+| `L0170` | copy-ctor giữ địa chỉ nguồn — ⏳ chưa model |
+| `L0180` | contract predicate ngoài fragment pure/decidable hoặc không hợp lệ — ✅ M4 (không bị `unverified` suppress) |
+| `L0181` | contract statically false/trap tĩnh hoặc call-site `requires` hằng vi phạm — ✅ M4 (không bị `unverified` suppress) |
+| `L0182` | override không lặp `requires`/`ensures` giống hệt base (Liskov syntactic identity) — ✅ M4 |
+| `L0183` | runtime trap contract/invariant violation hoặc evaluation không xác định — ✅ M4 (`contract_runtime.py`, boundary evaluator); ✅ M5 phát lại trong C++17 emit (`loki::check`) |
+| `L0190` | **mã trap runtime chính thức của code emit** (M7 chốt, khớp `SPEC-DELTA.md` §1): index ngoài bounds và chia/modulo 0 trong thân hàm (`loki::at`/`loki::div`/`loki::mod`), định dạng `LOKI-TRAP L0190 @ line:col: message` rồi `std::abort()`. Không phải chẩn đoán của checker và không bị `unverified` suppress; khác `L0183` (trap tại biên contract/invariant, kể cả chia/modulo 0 trong predicate) |
 
 ### 8.3. Fixture
 
@@ -490,10 +615,19 @@ python research/classify_cpp.py --fixtures fixtures/borrow   # hộp A/B/C theo 
 python research/heimdall_l1.py --fixtures fixtures/borrow    # chẩn đoán L01xx theo luật
 ```
 
-`heimdall_l1.py` hiện thực `L0101`, `L0120` và `L0150` trên một parser tối giản (struct, method, field
-con trỏ hàm, biểu thức place). Nó **không** kiểm move/drop, không có region theo point, và
-miễn trừ mọi call site (R3/R6), và coi move một field là move cả object — nên nó chứng minh ba mã
-chạy đúng, không chứng minh R1–R9 đúng.
+`heimdall_l1.py` hiện thực `L0101`, `L0120`, `L0140` và `L0150` trên một parser
+tối giản (struct, method, field con trỏ hàm, biểu thức place, `lifetime<...>`).
+Từ M2/M3 nó **có** kiểm move/drop theo place, drop flag/elaboration và NLL-lite
+trên CFG câu lệnh (liveness ngược, loan hoạt động, invalidating action,
+loop-carried move-state). Nó vẫn **chưa** có variance/SCC/constraint solver,
+free-region inference, liveness bên trong biểu thức, `for` header hay tóm tắt
+lifetime của call; vẫn miễn trừ/over-approximate call site theo R3/R6 (M1d), và
+`L0140` là mã lab gộp nhiều thông điệp. Từ M4, `heimdall_l1.py` còn kiểm
+contract Tier 0 (`L0180`–`L0182`) và trả `contract_plan`; `contract_runtime.py`
+sinh trap `L0183` tại biên. Từ M5, `lowering.py` hạ subset đã kiểm sang C++17
+với trap `L0190` (bounds/chia-modulo 0) và `L0183` (contract/invariant) — xem
+§9.6. Vì vậy nó chứng minh các mã đã hiện thực chạy đúng trên fixture, không
+chứng minh R1–R9 hay toàn bộ ngữ nghĩa contract OOP đúng đầy đủ.
 
 ## 9. Phân lớp an toàn A/B/C (bản chỉnh lý sau L0)
 
@@ -547,6 +681,53 @@ tool nào bắt**, kể cả `-Wlifetime-safety-all -strict -dangling-field-move
 
 Đó là lỗi **relocation**, không phải lỗi vòng đời view. Sửa bằng object model (§9.3), không
 bằng thêm rule vào bộ luật hiện có.
+
+### 9.6. Reference lowering C++17 (M5)
+
+- Cổng vào duy nhất của `research/lowering.py` là chương trình đã qua
+  `heimdall_l1.check_source`; còn diagnostic thì không lower. Cấu trúc ngoài
+  subset raise `UnsupportedFeature`, không bỏ im lặng.
+- `move(x)` → `std::move(x)`, `drop(x)` → `loki::drop(x)`, `T x = make()` →
+  `T x = T{};`, `v[i]` → `loki::at(...)`, `/`/`%` → `loki::div`/`loki::mod`,
+  `requires`/`ensures`/`invariant` runtime → `loki::check(..., "L0183", ...)`.
+- Trap in `LOKI-TRAP <code> @ <line>:<col>: <message>` rồi `std::abort()`:
+  `L0190` cho bounds/chia-modulo 0 trong thân hàm, `L0183` cho contract/invariant
+  kể cả khi predicate contract chia/modulo 0 (khớp `contract_runtime.py`).
+- `unsafe`/`unverified` chỉ tồn tại phía checker; emitter chỉ hạ thân an toàn
+  và không bao giờ sinh từ `unsafe` hay escape hatch thứ ba.
+- Không có runtime moved-state trap (checker M2/M3 đã quyết định); emit không
+  đọc object đã move trong chương trình được chấp nhận. Đúng D6: check ở tầng
+  Vyn, code emit không chạm object đã move.
+- Method abstract → `virtual ... = 0`; override → `virtual` trước kiểu trả về,
+  `override` sau `const`. Funcptr field giữ signature; hàm/kiểu fixture-only
+  chưa định nghĩa được emit prototype/placeholder tường minh, harness cung cấp
+  stub rỗng và khởi tạo funcptr field bằng stub no-op cùng chữ ký (method như
+  `Button.click` chạy thật).
+- Không phải backend sản xuất: không ABI layout, MIR/LLVM, dynamic dispatch
+  propagation, template/operator overloading.
+
+### 9.7. Lean narrow spike — drop elaboration / drop flags (M6)
+
+- `lean/M6DropElaboration.lean` (Lean 4 core, 491 dòng, không mathlib) model
+  **một** luật hẹp của M2: place sở hữu độc lập trong một scope, `skip`/`move`/
+  `drop`/`seq`/`ite`, trạng thái `knownInit`/`maybeInit`/`knownUninit`, merge
+  nhánh, drop plan `always`/`maybe`/`none`, runtime `avail` + bộ đếm
+  `moved`/`dropped`, và epilogue drop flag lúc thoát scope.
+- Định lý bảo toàn chính `dropElaboration_sound`: với statement được
+  `execStatic` chấp nhận từ trạng thái khởi đầu, mọi đường chạy giữ
+  abstract-sound; epilogue xoá hết `avail`; drop có điều kiện chỉ bắn vào place
+  còn `avail` (`dropPlan_matches_avail`, `epilogue_drop_safe`); mỗi place ban
+  đầu được move hoặc drop đúng một lần (`run_balanced`, `epilogue_balanced`,
+  `epilogue_accounts_exactly_once`). Không `sorry`, không `sorryAx`; chỉ axiom
+  nền của Lean (`propext`, `Classical.choice`, `Quot.sound`).
+- `lean/README.md` ghi rõ **explicitly not modeled**: loop/CFG, tái khởi tạo
+  sau move, partial move/field/index, borrow/NLL/lifetime, scope lồng nhau,
+  destructor/ABI/trap, `unsafe`/`unverified`, contracts, OOP/generic/call, Vyn
+  parser/HIR/CFG, lowering M5, và mọi tuyên bố về toàn bộ mô hình an toàn.
+  Đây **không** phải chứng minh toàn bộ Loki/Vyn hay backend.
+- Kiểm chứng: `lean lean/M6DropElaboration.lean` exit 0;
+  `python research/test_m6.py` 7 test OK. Chi tiết:
+  `research/m6-lean-spike.md`.
 
 ---
 

@@ -1,0 +1,6 @@
+//@ expect: reject
+//@ expect-error: L0140 @ 6:39
+//@ expect-box: A
+//@ rules: M3, lifetime, unknown, L0140
+lifetime<$a>
+const int32& $a get(const int32& x) { return x; }

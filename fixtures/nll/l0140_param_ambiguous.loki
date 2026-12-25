@@ -1,0 +1,5 @@
+//@ expect: reject
+//@ expect-error: L0140 @ 5:24
+//@ expect-box: B
+//@ rules: M3, lifetime, ambiguous, L0140
+int32& get(int32& x) { return x; }

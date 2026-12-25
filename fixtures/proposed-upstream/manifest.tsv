@@ -1,0 +1,57 @@
+delta_id	fixture	expect	error_code	syntax_status	destination
+D-M1-1	D-M1-1_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M1-1	D-M1-1_bad.vyn	reject	L0120	native	selfhost/corpus/mir/ownership_delta/
+D-M1-2	D-M1-2_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M1-2	D-M1-2_bad.vyn	reject	L0120	native	selfhost/corpus/mir/ownership_delta/
+D-M1-3	D-M1-3_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M1-3	D-M1-3_bad.vyn	reject	L0140	native	selfhost/corpus/mir/ownership_delta/
+D-M1-4	D-M1-4_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M1-4	D-M1-4_bad.vyn	reject	L0150	native	selfhost/corpus/mir/ownership_delta/
+D-M2-1	D-M2-1_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M2-1	D-M2-1_bad.vyn	reject	L0101	native	selfhost/corpus/mir/ownership_delta/
+D-M2-2	D-M2-2_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M2-2	D-M2-2_bad.vyn	reject	L0101	native	selfhost/corpus/mir/ownership_delta/
+D-M2-3	D-M2-3_ok.vyn	ok		proposed-builtin	selfhost/corpus/parser/ownership_delta/
+D-M2-3	D-M2-3_bad.vyn	reject	L0101	proposed-builtin	selfhost/corpus/parser/ownership_delta/
+D-M2-4	D-M2-4_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M2-4	D-M2-4_bad.vyn	reject	L0101	native	selfhost/corpus/mir/ownership_delta/
+D-M2-5	D-M2-5_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M2-5	D-M2-5_bad.vyn	reject	L0120	native	selfhost/corpus/mir/ownership_delta/
+D-M2-6	D-M2-6_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M2-6	D-M2-6_bad.vyn	reject	L0101	native	selfhost/corpus/mir/ownership_delta/
+D-M2-7	D-M2-7_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M2-7	D-M2-7_bad.vyn	reject	L0101	native	selfhost/corpus/mir/ownership_delta/
+D-M3-1	D-M3-1_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M3-1	D-M3-1_bad.vyn	reject	L0120	native	selfhost/corpus/mir/ownership_delta/
+D-M3-2	D-M3-2_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M3-2	D-M3-2_bad.vyn	reject	L0120	native	selfhost/corpus/mir/ownership_delta/
+D-M3-3	D-M3-3_ok.vyn	ok		proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M3-3	D-M3-3_bad.vyn	reject	L0140	proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M3-4	D-M3-4_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M3-4	D-M3-4_bad.vyn	reject	L0120	native	selfhost/corpus/mir/ownership_delta/
+D-M3-5	D-M3-5_ok.vyn	ok		native	selfhost/corpus/mir/ownership_delta/
+D-M3-5	D-M3-5_bad.vyn	reject	L0140	native	selfhost/corpus/mir/ownership_delta/
+D-M4-1	D-M4-1_ok.vyn	ok		proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-1	D-M4-1_bad.vyn	reject	L0181	proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-2	D-M4-2_ok.vyn	ok		proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-2	D-M4-2_bad.vyn	reject	L0180	proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-3	D-M4-3_ok.vyn	ok		proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-3	D-M4-3_bad.vyn	reject	L0181	proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-4	D-M4-4_ok.vyn	ok		proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-4	D-M4-4_bad.vyn	reject	L0183	proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-5	D-M4-5_ok.vyn	ok		proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-5	D-M4-5_bad.vyn	reject	L0182	proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-6	D-M4-6_ok.vyn	ok		proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-6	D-M4-6_bad.vyn	reject	L0120	proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-7	D-M4-7_ok.vyn	ok		proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M4-7	D-M4-7_bad.vyn	reject	L0181	proposed-attr	selfhost/corpus/parser/ownership_delta/
+D-M5-1	D-M5-1_ok.vyn	ok		lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-1	D-M5-1_bad.vyn	reject	L0101	lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-2	D-M5-2_ok.vyn	ok		lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-2	D-M5-2_bad.vyn	reject	L0190	lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-3	D-M5-3_ok.vyn	ok		lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-3	D-M5-3_bad.vyn	reject	L0190	lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-4	D-M5-4_ok.vyn	ok		lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-4	D-M5-4_bad.vyn	reject	L0101	lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-5	D-M5-5_ok.vyn	ok		lowering	selfhost/corpus/mir/ownership_delta/
+D-M5-5	D-M5-5_bad.vyn	reject	UnsupportedFeature	lowering	selfhost/corpus/mir/ownership_delta/

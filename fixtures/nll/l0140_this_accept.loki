@@ -1,0 +1,4 @@
+//@ expect: ok
+//@ expect-box: B
+//@ rules: M3, lifetime, receiver-elision, this
+struct Box { int32 v; int32& get() { return this.v; } };

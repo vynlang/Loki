@@ -1,0 +1,9 @@
+//@ delta: D-M4-2
+//@ expect: ok
+//@ syntax: proposed-attr
+//@ stage: checker
+
+[[vyn::requires(n > 0 && n < 100)]]
+int32 ok(int32 n) {
+    return n;
+}

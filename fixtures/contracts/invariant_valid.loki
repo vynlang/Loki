@@ -1,0 +1,8 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M4, contract, invariant, runtime
+struct Account {
+    invariant(balance >= 0)
+    int64 balance;
+    int64 get() const { return this.balance; }
+};

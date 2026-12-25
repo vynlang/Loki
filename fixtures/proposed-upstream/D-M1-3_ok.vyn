@@ -1,0 +1,16 @@
+//@ delta: D-M1-3
+//@ expect: ok
+//@ syntax: native
+//@ stage: checker
+
+struct Pair {
+    int32 left;
+    int32 right;
+    int32 sum() const { return this.left + this.right; }
+};
+
+void ok(Pair& p) {
+    const int32& l = p.left;
+    const int32& r = p.right;
+    int32 s = p.sum();
+}

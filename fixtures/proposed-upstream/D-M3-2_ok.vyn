@@ -1,0 +1,13 @@
+//@ delta: D-M3-2
+//@ expect: ok
+//@ syntax: native
+//@ stage: checker
+
+struct Box { int32 v; };
+
+void ok(Box& b) {
+    int32& r = b.v;
+    int32 x = r;
+    b.v = 2;
+    use(x);
+}

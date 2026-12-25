@@ -1,0 +1,12 @@
+//@ expect: ok
+//@ expect-box: A
+//@ rules: M3, NLL, last-use, reborrow
+struct Node { int32 v; };
+
+void f() {
+    Node n = make();
+    int32& r = n.v;
+    int32 x = r;
+    int32& s = n.v;
+    s = 1;
+}

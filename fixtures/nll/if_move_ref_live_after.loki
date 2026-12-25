@@ -1,0 +1,12 @@
+//@ expect: reject
+//@ expect-error: L0120 @ 10:14
+//@ expect-box: A
+//@ rules: M3, CFG, NLL, borrow-move, L0120
+struct Node { int32 v; };
+
+void f(bool c) {
+    Node n = make();
+    int32& r = n.v;
+    if (c) { move(n); }
+    int32 x = r;
+}

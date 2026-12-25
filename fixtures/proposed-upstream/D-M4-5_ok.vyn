@@ -1,0 +1,19 @@
+//@ delta: D-M4-5
+//@ expect: ok
+//@ syntax: proposed-attr
+//@ stage: checker
+
+struct Shape {
+    [[vyn::requires(x > 0)]]
+    [[vyn::ensures(result >= x)]]
+    virtual int32 area(int32 x) const = 0;
+};
+
+struct Square : public Shape {
+    int32 side;
+    [[vyn::requires(x > 0)]]
+    [[vyn::ensures(result >= x)]]
+    int32 area(int32 x) const override {
+        return x;
+    }
+};

@@ -1,0 +1,8 @@
+//@ expect: reject
+//@ expect-error: L0181 @ 5:1
+//@ expect-box: A
+//@ rules: M4, contract, ensures, static-false
+ensures(result == 1)
+int32 one() {
+    return 2;
+}

@@ -1,0 +1,15 @@
+//@ delta: D-M4-4
+//@ expect: ok
+//@ syntax: proposed-attr
+//@ stage: runtime
+
+[[vyn::requires(n > 0)]]
+fn ok(int32 n) -> int32 {
+    return n;
+}
+
+int32 one() { return 1; }
+
+void caller() {
+    int32 x = ok(one());
+}

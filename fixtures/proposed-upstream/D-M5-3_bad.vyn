@@ -1,0 +1,15 @@
+//@ delta: D-M5-3
+//@ expect: reject
+//@ expect-error: L0190
+//@ syntax: lowering
+//@ stage: runtime
+
+int32 bad(int32 a, int32 b) {
+    return a / b;
+}
+
+int32 zero() { return 0; }
+
+int32 trigger() {
+    return bad(1, zero());
+}

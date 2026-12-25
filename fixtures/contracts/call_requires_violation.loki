@@ -1,0 +1,11 @@
+//@ expect: reject
+//@ expect-error: L0181 @ 10:15
+//@ expect-box: A
+//@ rules: M4, contract, call-site, requires
+requires(n > 0)
+int32 safe_div(int32 a, int32 n) {
+    return a / n;
+}
+void use() {
+    int32 x = safe_div(10, 0);
+}

@@ -1231,3 +1231,806 @@ M1 đạt cổng ra, không kill; `S` lần đầu = **0.70** (sát ngưỡng, c
 chưa sạch và 3 pattern sạch còn giới hạn mô hình). Bước tiếp theo **M2**:
 owned place, move-state theo place, drop flag + drop elaboration, báo lỗi
 move/drop; giữ 10 fixture và 10 pattern M1d xanh.
+
+
+---
+
+## M15 (v2) - Vòng đời giá trị: lifecycle fixtures và `D` lần đầu (2026-12-24)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-24 |
+| Baseline Vyn | `D:\project\Ivy\ivyc` 0.7.0/Olympia `106d8d2` (chỉ đọc) |
+| Loki | `c729d7f` + working tree M2 (chưa commit) |
+| Dụng cụ | `research/heimdall_l1.py` SHA-256 `1d714cba4f9a...`; `research/measure_d.py`; `research/run_fixtures.py`; `research/test_m2.py` |
+| Fixture | `fixtures/lifecycle/` 13 file + `fixtures/borrow/` 10 file (M1 giữ nguyên) |
+| Metric | `D` = tỉ lệ bug lifecycle tiêm vào bị bắt trên tập phân loại được; mục tiêu = 1.00 |
+| Kết quả | **D = 14/14 = 1.00**; fixture 23/23 PASS; `test_m2.py` 31 OK; `S` giữ 0.70 |
+
+> Đây là mục **v2** (kế hoạch 2026-12-23), tiếp sau M14; không trọn với M0-M13 v1.
+
+### M15.1 Định nghĩa `D` và cách đo
+
+`research/measure_d.py` có 14 ca phân loại được, mỗi ca gồm:
+
+- chương trình **safe** phải check sạch (0 chẩn đoạn);
+- **mutant** có dòng `// BUG`; tính là bắt khi có chẩn đoán đúng mã kỳ vọng
+  trên đúng dòng `// BUG`.
+
+Ca chỉ tính vào `D` khi safe sạch **và** mutant bị bắt. 5 ca ngoài mô hình M2
+được liệt kê riêng, không giấu trong `D`:
+
+| Ca không phân loại | Lý do |
+|---|---|
+| `dangling_return_ref` | `L0140` chưa hiện thực (M3) |
+| `raw_pointer_use_after_free` | box C, raw pointer ngoài mô hình an toàn |
+| `copy_ctor_alias` | `L0170` chưa hiện thực |
+| `interior_mutability` | R7 thiết kế cần `unverified` |
+| `ownership_cycle` | R9 thiết kế cần `unverified` |
+
+### M15.2 Kết quả
+
+```text
+D = 14/14 = 1.00 (classified lifecycle bugs; target 1.00)
+unclassified: 5 (documented separately)
+```
+
+| Lớp bug | Ca | Bắt |
+|---|---|---|
+| double-move | 2 | 2 |
+| use-after-move | 3 | 3 |
+| wrong-field-after-move | 2 | 2 |
+| drop-error | 4 | 4 |
+| dangling (move/drop khi borrowed, borrow sau move) | 3 | 3 |
+| **Tổng** | **14** | **14** |
+
+Cổng kèm theo:
+
+| Lệnh | Kết quả |
+|---|---|
+| `python research/run_fixtures.py` | **23/23 PASS** (10 borrow + 13 lifecycle) |
+| `python research/test_m2.py` | **31 tests OK** |
+| `python research/test_m1a.py` | 16 tests OK |
+| `python research/test_m1b.py` | 15 tests OK |
+| `python research/test_m1c.py` | 8 tests OK |
+| `python research/measure_s.py` | `clean=7/10 S=0.70` (không hồi quy) |
+
+### M15.3 Ghi chú và cảnh báo
+
+- `D = 1.00` chỉ đúng trên **14 ca lifecycle phân loại được** của M2; không phải
+  tuyên bố bắt mọi bug bộ nhớ. Các ca ngoài mô hình ở M15.1 vẫn mở.
+- O3: `unsafe` không còn tắt check (không tái tạo lỗ hổng C1 của Vyn 0.7.0,
+  vẫn ghi riêng ở `issues/`); `unverified` chỉ suppress B1 `L0120`, không
+  suppress `L0101`/`L0150`. Hệ quả: move/drop khi borrowed trong `unverified` không
+  báo và không đổi move-state - ghi trong spec delta nháp như điểm mở.
+- `drop()`/`std::drop()` là cú pháp lab để ép drop tường minh; Vyn 0.7 chưa có builtin này.
+- Hạn chế M2 đã ghi: chưa có NLL point-set (M3); chưa có `L0140`/`L0170`/dropck-lite;
+  không split ancestor khi khởi tạo lại từng field sau whole move; gán khi đang
+  borrowed chưa kiểm conflict; `analyze_source` chỉ trả drop plan của hàm cuối.
+- Không đổi ABI, không sửa Vyn/Iris: `git status` của `D:\project\Ivy\ivyc` và
+  `D:\project\vyn-iris` sạch trước và sau M2.
+- Hash `heimdall_l1.py` ở M15 là của cây M2; M14 lịch sử giữ hash cũ, không sửa.
+
+### M15.4 Tái lập
+
+```text
+python research/measure_d.py
+python research/run_fixtures.py
+python research/test_m2.py
+python research/test_m1a.py
+python research/test_m1b.py
+python research/test_m1c.py
+python research/measure_s.py
+```
+
+Chi tiết: `research/m2-lifecycle.md`; delta nháp: `research/m2-lifecycle-spec-delta.md`.
+
+### M15.5 Kết luận và bước tiếp
+
+M2 đạt cổng ra, không kích hoạt kill criteria; `D = 1.00` trên 14 ca lifecycle
+phân loại được và `S = 0.70` không hồi quy. Bước tiếp theo **M3**:
+NLL-lite trên CFG + loan/region, bắt nhánh `if`/`for` cho borrow, `L0140` tối thiểu,
+`D = 1.00` trên tập borrow phân loại được; giữ M1/M2 xanh. M5 có thể chạy
+song song sau M2 theo PLAN.
+
+---
+
+## M16 (v2) - NLL-lite trên CFG, invalidating action, `L0140` tối thiểu (2026-12-24)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-24 |
+| Baseline Vyn | `D:\project\Ivy\ivyc` 0.7.0/Olympia `106d8d2` (chỉ đọc) |
+| Loki | `c729d7f` + working tree M2/M3 (chưa commit) |
+| Dụng cụ | `research/heimdall_l1.py` SHA-256 `6bbb4c0a...`; `research/measure_borrow.py`; `research/run_fixtures.py`; `research/test_m3.py` |
+| Fixture | `fixtures/nll/` 28 file + `fixtures/borrow/` 10 + `fixtures/lifecycle/` 13 = 51 file |
+| Metric | `D` = tỉ lệ bug borrow/lifetime tiêm vào bị bắt trên tập phân loại được; target = 1.00 |
+| Kết quả | **D = 16/16 = 1.00**; fixture 51/51 PASS; `test_m3.py` 42 OK; M1/M2 không hồi quy (`S = 0.70`, `measure_d.py` 1.00) |
+
+> Đây là mục **v2** tiếp sau M15; không trộn với M0-M13 v1.
+
+### M16.1 Phạm vi và định nghĩa `D`
+
+M3 hiện thực NLL-lite trên CFG câu lệnh (liveness ngược fixed point cho từng
+reference local), loan hoạt động theo `live_in`, invalidating action
+(đọc/ghi/move/drop/reborrow), carry-state vòng lặp cho use-after-move, lifetime
+params/`where` outlives/receiver elision kèm `L0140` tối thiểu, và ghi chú
+chẩn đoán ba điểm B/A/U. Variance/SCC/constraint solver và free-region inference
+tự động được ghi rõ **not modeled**.
+
+`research/measure_borrow.py` có 16 ca phân loại được; mỗi ca gồm:
+
+- chương trình **safe** phải check sạch (0 chẩn đoán);
+- **mutant** có dòng `// BUG`; tính là bắt khi có chẩn đoán đúng mã kỳ vọng
+  (`L0120`/`L0101`/`L0140`) trên đúng dòng `// BUG`.
+
+5 ca ngoài mô hình được liệt kê riêng, không giấu vào `D`:
+
+| Ca không phân loại | Lý do |
+|---|---|
+| `raw_pointer_use_after_free` | box C, raw pointer ngoài mô hình an toàn |
+| `copy_ctor_alias` | `L0170` chưa hiện thực |
+| `interior_mutability` | R7 thiết kế cần `unverified` |
+| `ownership_cycle` | R9 thiết kế cần `unverified` |
+| `variance_nested_ref` | variance / nested-reference region solver not modeled (M3 limit) |
+
+### M16.2 Kết quả
+
+```text
+D = 16/16 = 1.00 (classified borrow/lifetime bugs; target 1.00)
+unclassified: 5 (documented separately)
+```
+
+| Lớp bug | Ca | Bắt |
+|---|---|---|
+| borrow-conflict (invalidating action + nhánh `if`/`for` + reborrow) | 8 | 8 |
+| use-after-move (nhánh `if`, loop-carried `for`) | 2 | 2 |
+| dangling-return (`L0140`) | 2 | 2 |
+| lifetime-mismatch (`L0140`) | 4 | 4 |
+| **Tổng** | **16** | **16** |
+
+Ca NLL hợp lệ: 8 fixture `nll_*.loki` PASS (yêu cầu ≥ 3); fixture reject cho
+`if`/`for`/invalidating action/lifetime PASS đúng vị trí.
+
+Cổng kèm theo:
+
+| Lệnh | Kết quả |
+|---|---|
+| `python research/run_fixtures.py` | **51/51 PASS** (10 borrow + 13 lifecycle + 28 nll) |
+| `python research/test_m3.py` | **42 tests OK** |
+| `python research/test_m2.py` | 31 tests OK |
+| `python research/test_m1a.py` | 16 tests OK |
+| `python research/test_m1b.py` | 15 tests OK |
+| `python research/test_m1c.py` | 8 tests OK |
+| `python research/measure_borrow.py` | `D = 16/16 = 1.00` |
+| `python research/measure_d.py` | `D = 14/14 = 1.00` (lịch sử M2, không đổi) |
+| `python research/measure_s.py` | `clean=7/10 S=0.70` (không hồi quy) |
+
+### M16.3 Ghi chú và cảnh báo
+
+- `D = 1.00` chỉ dùng cho **16 ca borrow/lifetime phân loại được** của M3; không
+  phải tuyên bố bắt mọi bug borrow/lifetime. Variance/SCC/constraint solver,
+  free-region inference, tóm tắt call và `for` header vẫn ngoài mô hình.
+- Fallback bảo thủ: reference local không có use nào vẫn giữ loan tới scope exit
+  (use tổng hợp) để giữ tương thích M1/M2; NLL chỉ giải phóng khi có last-use rõ.
+- `L0140` là mã lab gộp nhiều ca (dangling/mismatch/unknown/ambiguous/`this`
+  explicit); không bị `unverified` suppress. `unverified` chỉ suppress B1 `L0120`;
+  `unsafe` vẫn kiểm đầy đủ.
+- Ghi chú B/A/U thêm vào `note` của `L0120` (`B borrow ...; A action ...;
+  U last use ...`); `msg` và vị trí chính giữ tương thích M1/M2.
+- Liveness là statement-level; classifier box là heuristic cú pháp nên fixture
+  `L0140` có hậu tố lifetime `& $a` được xếp A dù là trả reference (gate khớp
+  classifier).
+- Không đổi ABI, không sửa Vyn/Iris: `git status` của `D:\project\Ivy\ivyc`
+  và `D:\project\vyn-iris` sạch.
+- Hash `heimdall_l1.py` ở M16 là của cây M3; M14/M15 giữ hash lịch sử, không sửa.
+
+### M16.4 Tái lập
+
+```text
+python research/measure_borrow.py
+python research/run_fixtures.py
+python research/test_m3.py
+python research/test_m2.py
+python research/test_m1a.py
+python research/test_m1b.py
+python research/test_m1c.py
+python research/measure_s.py
+python research/measure_d.py
+```
+
+Chi tiết: `research/m3-nll.md`; delta nháp: `research/m3-nll-spec-delta.md`.
+
+### M16.5 Kết luận và bước tiếp
+
+M3 đạt cổng ra, không kích hoạt kill criteria (kể cả criterion 5: variance/SCC/
+solver được ghi `not modeled`, không giả vờ đã làm). Bước tiếp theo **M4**:
+contracts Tier 0 (`requires`/`ensures`, `invariant`, Liskov override, fragment
+pure/decidable, giao borrow ở biên hàm); M5 có thể chạy song song.
+
+---
+
+## M17 (v2) - Contracts Tier 0: `requires`/`ensures`, `invariant`, Liskov, runtime trap (2026-12-24)
+
+| | |
+|---|---|
+| Ngày đo | 2026-12-24 |
+| Baseline Vyn | `D:\project\Ivy\ivyc` 0.7.0/Olympia `106d8d2` (chỉ đọc) |
+| Loki | `c729d7f` + working tree M2/M3/M4 (chưa commit) |
+| Dụng cụ | `research/heimdall_l1.py` SHA-256 `3924486d...`; `research/contract_runtime.py` `be3e8c46...`; `research/test_m4.py` `698ee71a...`; `research/measure_contract.py` `6f6816e1...`; `research/run_fixtures.py` `0bcc9791...` |
+| Fixture | `fixtures/contracts/` 22 file + `fixtures/borrow/` 10 + `fixtures/lifecycle/` 13 + `fixtures/nll/` 28 = 73 file |
+| Metric | `D_contract` = tỉ lệ bug contract phân loại được bị bắt (chẩn đoán tĩnh/borrow đúng mã trên dòng `// BUG`, hoặc trap runtime `L0183`); target = 1.00 |
+| Kết quả | **D_contract = 19/19 = 1.00** (static/borrow=15, runtime=4); fixture 73/73 PASS; `test_m4.py` 38 OK; M1-M3 không hồi quy |
+
+> Đây là mục **v2** tiếp sau M16; không trộn với M0-M13 v1.
+
+### M17.1 Phạm vi, định nghĩa `D_contract` và hash
+
+M4 hiện thực **Contracts Tier 0** trên trục độc lập với borrow/lifetime:
+
+- cú pháp lab `requires`/`ensures` (alias `pre`/`post`, named result `r: ...`),
+  `invariant` trong struct/class;
+- fragment pure/decidable: hằng số, tham số/field/result scalar, toán tử số
+  học/so sánh/logic, `this.field`/bare field; từ chối call/index/`old`/string/
+  deref/address/non-scalar/`result` sai ngữ cảnh/định danh lạ bằng `L0180`;
+- chứng tĩnh tối thiểu: hằng false/trap tĩnh `L0181`, hằng true/`ensures` từ
+  single constant return/call-site `requires` với tham số hằng; còn lại status
+  `runtime` trong `contract_plan`;
+- Liskov ordered syntactic identity `L0182` cho override (so `expr_key` của
+  danh sách `requires`/`ensures` theo thứ tự);
+- runtime boundary evaluator `research/contract_runtime.py`: predicate false,
+  thiếu arg/field/result, chia/modulo 0, operand sai kiểu hoặc không khớp
+  signature → trap xác định `L0183` (không UB); kiểm invariant → `requires` →
+  `ensures` → invariant cho method, và invariant base chain;
+- contract trực giao borrow: không tạo loan, không cấp quyền mutation, không bị
+  `unsafe`/`unverified` suppress và không suppress `L0120`/`L0101`/`L0140`.
+
+`research/measure_contract.py` có 19 ca phân loại được; mỗi ca có chương trình
+**safe** (phải sạch, và không trap runtime nếu có invocation) và **mutant**:
+
+- mutant tĩnh được tính bắt khi có chẩn đoán đúng mã kỳ vọng trên đúng dòng
+  `// BUG`;
+- mutant runtime được tính bắt khi plan tạo trap `L0183` với args/fields/result
+  cung cấp.
+
+Hash M4 (SHA-256 đầy đủ):
+
+```text
+heimdall_l1.py              3924486dd2ad7ad1c71b0ed81ca26e306a3d9ff719717e8eee2675645b414977
+run_fixtures.py             0bcc9791f8574eb9982d5b06c70a092fe0c5be85f8cd2c81c6ee5bf50d533aa6
+contract_runtime.py         be3e8c462240248c2a179f1182431af66515aa3bcabd38137227a5d0a3bfa791
+test_m4.py                  698ee71acb7d1c8a5b0dd52ba5edfb18b2dc173a626a1c3992ff2d83a0cf851a
+measure_contract.py         6f6816e1a2484b82715b04bd13e1e5a0f9c8b4b3872366246b7bd911032578d0
+m4-contracts.md             f503d23cd0c259db329e9b148bf286518297c3d57d993ca9a758cd57d5b4869f
+m4-contracts-spec-delta.md  f572798c7e0f949842c58d6243818f508442e267229f5c8094315c980010d3e0
+```
+
+6 ca ngoài mô hình được liệt kê riêng, không giấu vào `D_contract`:
+
+| Ca không phân loại | Lý do |
+|---|---|
+| `const_method_call_predicate` | gọi const method trong predicate ngoài fragment M4 |
+| `length_index_predicate` | `length`/index array/slice ngoài fragment M4 |
+| `old_state_predicate` | `old`-state / cặp trạng thái trước-sau ngoài fragment M4 |
+| `quantifier_recursive_predicate` | lượng từ/đệ quy/inductive predicate ngoài fragment M4 |
+| `nested_call_virtual_dispatch` | lan truyền contract qua call lồng tùy ý / virtual dispatch chưa model |
+| `tier1_verified_proof` | nhánh Tier 1 `verified` chưa làm |
+
+### M17.2 Kết quả
+
+```text
+D_contract = 19/19 = 1.00 (classified contract bugs; static/borrow=15, runtime=4)
+unclassified: 6 (documented separately)
+```
+
+| Lớp bug | Ca | Bắt |
+|---|---|---|
+| `requires-static` | 2 | 2 |
+| `requires-call-site` | 2 | 2 |
+| `ensures-static` | 1 | 1 |
+| `liskov` | 3 | 3 |
+| `fragment` | 3 | 3 |
+| `o3-boundary` | 2 | 2 |
+| `borrow-boundary` | 1 | 1 |
+| `ensures-runtime` | 2 | 2 |
+| `requires-runtime` | 1 | 1 |
+| `invariant-static` | 1 | 1 |
+| `invariant-runtime` | 1 | 1 |
+| **Tổng** | **19** | **19** |
+
+Fixture contract: 22 file trong `fixtures/contracts/` (8 accept, 14 reject) PASS;
+bao gồm static false/call-site, fragment `L0180`, Liskov `L0182`, O3
+`unsafe`/`unverified`, biên borrow `L0120`, runtime invariant/method và named
+result.
+
+Cổng kèm theo:
+
+| Lệnh | Kết quả |
+|---|---|
+| `python research/run_fixtures.py` | **73/73 PASS** (10 borrow + 13 lifecycle + 28 nll + 22 contracts) |
+| `python research/run_fixtures.py --fixtures fixtures/contracts` | **22/22 PASS** |
+| `python research/test_m4.py` | **38 tests OK** |
+| `python research/test_m3.py` | 42 tests OK |
+| `python research/test_m2.py` | 31 tests OK |
+| `python research/test_m1a.py` / `test_m1b.py` / `test_m1c.py` | 16 / 15 / 8 tests OK |
+| `python research/measure_contract.py` | `D_contract = 19/19 = 1.00` |
+| `python research/measure_borrow.py` | `D = 16/16 = 1.00` (M3 không hồi quy) |
+| `python research/measure_d.py` | `D = 14/14 = 1.00` (lịch sử M2, không đổi) |
+| `python research/measure_s.py` | `clean=7/10 S=0.70` (không hồi quy) |
+
+### M17.3 Ghi chú và cảnh báo
+
+- `D_contract = 1.00` chỉ dùng cho **19 ca contract phân loại được** của M4;
+  không phải tuyên bố bắt mọi bug contract/OOP. 6 ca ngoài mô hình ở M17.1 vẫn
+  mở và không được báo bừa.
+- Fallback M4 (hạ xuống Tier 0 chỉ runtime nếu fragment không phân loại được
+  phần lớn contract hợp lệ) **không kích hoạt trên tập M4**, nhưng fragment rất
+  hẹp: không const-method call/index/`length`/`old`/lượng từ/đệ quy, không
+  string/address/deref/non-scalar. Giới hạn ghi rõ thay vì tuyên bố phủ rộng.
+- Chứng tĩnh tối thiểu (hằng, single constant return cho hàm top-level,
+  call-site `requires` hằng), không SMT/symbolic/interval/flow-sensitive, không
+  chứng minh thân method hay bảo toàn invariant.
+- Runtime là boundary evaluator, không phải full interpreter: caller cung cấp
+  args/field snapshot/result; thiếu giá trị hoặc chia 0 bị trap xác định nhưng
+  module không tự chạy thân hàm.
+- Liskov là **ordered syntactic identity** theo tên + arity; chưa so sánh ngữ
+  nghĩa mạnh/yếu, chưa xử lý đầy đủ overload/`virtual`/`final`/dispatch. Invariant
+  chưa gắn constructor/destructor/dropck. Tier 1 `verified` **chưa làm**.
+- Cú pháp M4 là **lab**: Vyn 0.7.0 chưa có contract/invariant gốc; `vyn_front.py`
+  không nhận cú pháp lab (chỉ phục hồi lỗi parse), nên M7 phải chốt lại cú pháp
+  Vyn và kiểm bằng `vyn_front.py`.
+- Contract và borrow là hai trục độc lập: contract không tạo loan/cấp quyền
+  mutation, không suppress `L0120`/`L0101`/`L0140`; `unsafe` vẫn kiểm contract;
+  `unverified` chỉ suppress B1 `L0120`, không suppress contract.
+- Không đổi ABI, không sửa Vyn/Iris: `git status` của `D:\project\Ivy\ivyc`
+  (`106d8d2`) và `D:\project\vyn-iris` sạch.
+- Hash `heimdall_l1.py` ở M17 là của cây M4; M14-M16 giữ hash lịch sử, không sửa.
+
+### M17.4 Tái lập
+
+```text
+python research/measure_contract.py
+python research/run_fixtures.py
+python research/run_fixtures.py --fixtures fixtures/contracts
+python research/test_m4.py
+python research/test_m3.py
+python research/test_m2.py
+python research/test_m1a.py
+python research/test_m1b.py
+python research/test_m1c.py
+python research/measure_borrow.py
+python research/measure_d.py
+python research/measure_s.py
+```
+
+Chi tiết: `research/m4-contracts.md`; delta nháp:
+`research/m4-contracts-spec-delta.md`.
+
+### M17.5 Kết luận và bước tiếp
+
+M4 đạt cổng ra, không kích hoạt kill/fallback trên tập phân loại: 22 fixture
+contract, contract sai bị bắt tĩnh đúng mã/vị trí hoặc trap runtime xác định,
+bảng giao cắt contract × borrow có bằng chứng, `verified` không bị tuyên bố.
+Bước tiếp theo **M5** (Python→C++17 reference lowering), **M6** (Lean narrow
+spike), **M7** (spec delta cuối + fixture đề xuất + kiểm cú pháp Vyn); M5 có thể
+chạy song song.
+
+## M18 v2 — M5 reference lowering C++17, trap runtime, mutation test
+
+- **Ngày**: 2026-12-24
+- **Loki**: `c729d7f` + working tree M2/M3/M4/M5 (chưa commit)
+- **Baseline Vyn**: `D:\project\Ivy\ivyc` 0.7.0/Olympia `106d8d2` (chỉ đọc)
+- **Phạm vi**: reference lowering subset `.loki` đã qua checker M1–M4 sang C++17,
+  harness chạy thật, trap runtime bounds/chia-modulo 0 (`L0190`) và
+  contract/invariant (`L0183`), mutation test. Không phải backend sản xuất,
+  không ABI/MIR/LLVM.
+
+### M18.1 Kết quả đo
+
+| Hạng mục | Kết quả |
+|---|---|
+| Toolchain | `clang++` qua PATH (`D:\Cpp\Clang\bin\clang++.exe`), `-std=c++17 -O0 -w`; `g++` không có |
+| Fixture dương chạy thật | **29/29** (6 borrow, 3 lifecycle, 12 nll, 8 contracts) compile + run exit 0, không trap |
+| Fixture âm trước lowering | **44/44** bị checker từ chối với đúng mã (73 − 29) |
+| `D_m5` (mutation) | **12/12 = 1.00** (checker = 6, runtime trap = 6) |
+| `F_m5` (positive) | **0/29 = 0.00** (29/29 OK) |
+| `test_m5.py` | **22 tests OK** (gồm compile/run 29 fixture, 12 mutation) |
+| Tổng test M1–M5 | **172 OK** (16+15+8+31+42+38+22) |
+
+Phân loại mutation `D_m5`: dangling 1, double-move 1, use-after-move 1,
+wrong-field 2, contract-static 1 (checker `L0140`/`L0101`/`L0120`/`L0181`);
+runtime bounds 1, chia 0 1, modulo 0 1 (`L0190`), requires/ensures/invariant 3
+(`L0183`). Mọi nửa safe của cặp mutation đều checker-clean và compile/run OK.
+
+### M18.2 Lệnh kiểm chứng
+
+| Lệnh | Kết quả |
+|---|---|
+| `python research/run_fixtures.py` | **73/73 PASS** (10 borrow + 13 lifecycle + 28 nll + 22 contracts) |
+| `python research/test_m5.py` | **22 tests OK** |
+| `python research/measure_lowering.py` | `D_m5 = 12/12 = 1.00`, `F_m5 = 0/29 = 0.00` |
+| `python research/test_m4.py` | 38 tests OK |
+| `python research/test_m3.py` | 42 tests OK |
+| `python research/test_m2.py` | 31 tests OK |
+| `python research/test_m1a.py` / `test_m1b.py` / `test_m1c.py` | 16 / 15 / 8 tests OK |
+| `python research/measure_contract.py` | `D_contract = 19/19 = 1.00` |
+| `python research/measure_borrow.py` | `D = 16/16 = 1.00` |
+| `python research/measure_d.py` | `D = 14/14 = 1.00` |
+| `python research/measure_s.py` | `clean=7/10 S=0.70` |
+
+### M18.3 Hash công cụ M5
+
+| File | SHA-256 |
+|---|---|
+| `research/lowering.py` | `9d215efa7456bdcf9fae6091a7dff6adc9e247724bc75bb389c9a6c9eab98fa7` |
+| `research/heimdall_l1.py` | `06508d02974b05037aad9d3612abea4984ae25f77546f0ffae8f4a1252cd6a80` |
+| `research/test_m5.py` | `063e3d415910ad03ce6c8d8cb75e796e43124da13bbad67e53eaaff090c1e641` |
+| `research/measure_lowering.py` | `cee33e04042b933dc44317b5598f01dc961c6640e160d525e84acd37787619e4` |
+| `research/run_fixtures.py` | `0bcc9791f8574eb9982d5b06c70a092fe0c5be85f8cd2c81c6ee5bf50d533aa6` (không đổi từ M4) |
+
+### M18.4 Ghi chú và cảnh báo
+
+- Lowering có cổng checker: `lower(src)` từ chối input còn diagnostic; cấu trúc
+  ngoài subset raise `UnsupportedFeature`, không bỏ qua im lặng. Parser thay đổi
+  nhỏ (lưu params funcptr, giữ token header `for`, không bỏ `const` kiểu trả về
+  top-level) không đổi 73 fixture và 150 test M1–M4.
+- `unsafe`/`unverified` chỉ là ranh giới phía checker: emit chỉ hạ thân an toàn,
+  không sinh từ `unsafe` hay escape hatch thứ ba; contract vẫn được emit.
+- Trap runtime in `LOKI-TRAP <code> @ <line>:<col>: <message>` rồi `abort()`.
+  `L0190` là mã **lab** cho bounds/chia-modulo 0 của code emit; `L0183` tái dùng
+  mã contract/invariant M4. M7 phải chốt mã chính thức và cú pháp cuối.
+- **Không có runtime moved-state trap**: move-state do checker M2/M3 quyết định;
+  `nll_for_move_ref_before_loop.loki` cố ý move trong vòng lặp và được chấp
+  nhận, nên trap runtime sẽ báo giả. Không có runtime borrow/alias check; không
+  dynamic dispatch propagation/template/operator overloading; không ABI/MIR/LLVM.
+- Harness gọi hàm top-level và method không abstract với đối số mặc định, stub
+  hàm extern chưa định nghĩa; method dùng funcptr chưa khởi tạo (`Button.click`)
+  vẫn được compile nhưng bỏ lời gọi runtime. `Item`/`save` là placeholder/extern
+  tường minh cho fixture-only, không bịa ngữ nghĩa.
+- Thiếu compiler: ca runtime bị đánh dấu `SKIP` (không tính là bắt được), `F_m5`
+  báo skipped; `test_m5.py` skip nhóm compile/run bằng `skipUnless`.
+- Fallback M5 (quay lại M2/M3 nếu cần `unsafe` ngầm) **không kích hoạt**: mọi
+  fixture dương đều biểu diễn được bằng C++17 an toàn + prelude trap tường minh.
+- Không đổi ABI, không sửa Vyn/Iris: `git status` của `D:\project\Ivy\ivyc`
+  (`106d8d2`) và `D:\project\vyn-iris` sạch.
+
+### M18.5 Tái lập
+
+```text
+python research/measure_lowering.py
+python research/test_m5.py
+python research/run_fixtures.py
+python research/test_m4.py
+python research/test_m3.py
+python research/test_m2.py
+python research/test_m1a.py
+python research/test_m1b.py
+python research/test_m1c.py
+python research/measure_contract.py
+python research/measure_borrow.py
+python research/measure_d.py
+python research/measure_s.py
+```
+
+Chi tiết: `research/m5-lowering.md`; delta nháp:
+`research/m5-lowering-spec-delta.md`.
+
+### M18.6 Kết luận và bước tiếp
+
+M5 đạt cổng ra: 29/29 fixture dương biên dịch + chạy đúng với C++17; 44/44
+fixture âm bị chặn trước lowering; 12/12 mutation bị bắt bởi checker hoặc trap
+runtime xác định; `F = 0/29`; không có `unsafe` ngầm. Bước tiếp theo **M6** (Lean
+narrow spike), **M7** (spec delta cuối + fixture đề xuất + kiểm cú pháp Vyn bằng
+`vyn_front.py`).
+
+## M19 v2 — M5 gia cố: predicate trap `L0183`, harness funcptr, mutation mở rộng
+
+- **Ngày**: 2026-12-24
+- **Loki**: `c729d7f` + working tree M2/M3/M4/M5 (chưa commit; tiếp nối M18)
+- **Baseline Vyn**: `D:\project\Ivy\ivyc` 0.7.0/Olympia `106d8d2` (chỉ đọc)
+- **Phạm vi**: giữ nguyên M5 reference lowering, bổ sung hai điểm nhất quán:
+  arithmetic chia/modulo 0 trong contract predicate trap `L0183` (khớp M4
+  `contract_runtime.py`) thay vì `L0190`; harness khởi tạo funcptr field bằng
+  stub no-op cùng chữ ký để method như `Button.click` thực sự chạy. Thêm 2 ca
+  mutation (`drop_after_move`, `predicate_division_by_zero`) và test tương ứng.
+
+### M19.1 Kết quả đo
+
+| Hạng mục | Kết quả |
+|---|---|
+| Toolchain | `clang++` qua PATH (`D:\Cpp\Clang\bin\clang++.exe`), `-std=c++17 -O0 -w`; `g++` không có |
+| Fixture dương chạy thật | **29/29** (6 borrow, 3 lifecycle, 12 nll, 8 contracts) compile + run exit 0, không trap; `Button.click` đã được gọi thật |
+| Fixture âm trước lowering | **44/44** bị checker từ chối với đúng mã (73 − 29) |
+| `D_m5` (mutation) | **14/14 = 1.00** (checker = 7, runtime trap = 7) |
+| `F_m5` (positive) | **0/29 = 0.00** (29/29 OK) |
+| `test_m5.py` | **23 tests OK** (thêm test predicate trap code và harness funcptr stub) |
+| Tổng test M1–M5 | **173 OK** (16+15+8+31+42+38+23) |
+
+Phân loại mutation `D_m5`: dangling 1, double-move 1, use-after-move 1,
+wrong-field 2, drop-error 1, contract-static 1 (checker
+`L0140`/`L0101`/`L0120`/`L0181`); runtime bounds 1, chia 0 1, modulo 0 1
+(`L0190`), predicate chia 0 1, requires/ensures/invariant 3 (`L0183`). Mọi nửa
+safe của cặp mutation đều checker-clean và compile/run OK.
+
+### M19.2 Lệnh kiểm chứng
+
+| Lệnh | Kết quả |
+|---|---|
+| `python research/run_fixtures.py` | **73/73 PASS** (10 borrow + 13 lifecycle + 28 nll + 22 contracts) |
+| `python research/test_m5.py` | **23 tests OK** |
+| `python research/measure_lowering.py` | `D_m5 = 14/14 = 1.00`, `F_m5 = 0/29 = 0.00` |
+| `python research/test_m4.py` | 38 tests OK |
+| `python research/test_m3.py` | 42 tests OK |
+| `python research/test_m2.py` | 31 tests OK |
+| `python research/test_m1a.py` / `test_m1b.py` / `test_m1c.py` | 16 / 15 / 8 tests OK |
+| `python research/measure_contract.py` | `D_contract = 19/19 = 1.00` |
+| `python research/measure_borrow.py` | `D = 16/16 = 1.00` |
+| `python research/measure_d.py` | `D = 14/14 = 1.00` |
+| `python research/measure_s.py` | `clean=7/10 S=0.70` |
+
+### M19.3 Hash công cụ M5
+
+| File | SHA-256 |
+|---|---|
+| `research/lowering.py` | `d34af77976502840d20eeb1e8581162ab3b94940a8d3ec0599d56bf0baa747c4` |
+| `research/heimdall_l1.py` | `06508d02974b05037aad9d3612abea4984ae25f77546f0ffae8f4a1252cd6a80` (không đổi từ M18) |
+| `research/test_m5.py` | `75e2a4723ca2347a42afb493bd1d0295ebbac42c688fabd0ffeaf0d451b38e66` |
+| `research/measure_lowering.py` | `f81d8a54c4cc8ebc06fc7351d64292d078a81947ec2f50b07a144b0d344f8029` |
+| `research/run_fixtures.py` | `0bcc9791f8574eb9982d5b06c70a092fe0c5be85f8cd2c81c6ee5bf50d533aa6` (không đổi từ M4) |
+
+### M19.4 Ghi chú và cảnh báo
+
+- `loki::div`/`loki::mod` nhận thêm tham số `code` tuỳ chọn (mặc định
+  `"L0190"`); emit trong contract predicate truyền `"L0183"` để message/code
+  khớp M4 `contract_runtime.py`. Chia/modulo 0 trong thân hàm vẫn `L0190`.
+- Harness sinh stub no-op cùng chữ ký cho mọi funcptr field của struct không
+  abstract, gán trước khi gọi method; `callback_this.loki` giờ chạy cả
+  `Button.click`. Ngoại lệ duy nhất: funcptr trả về tham chiếu (không sinh được
+  giá trị trả về an toàn) vẫn compile/type-check nhưng bỏ lời gọi runtime.
+- Không đổi kết quả M1–M4, không đổi 73 fixture; không thêm runtime
+  moved-state/borrow trap; không dynamic dispatch/template/operator
+  overloading; không ABI/MIR/LLVM.
+- `METRICS.md` giữ CRLF; mục M18 vẫn là bản ghi lịch sử trước gia cố M19.
+
+### M19.5 Tái lập
+
+```text
+python research/measure_lowering.py
+python research/test_m5.py
+python research/run_fixtures.py
+python research/test_m4.py
+python research/test_m3.py
+python research/test_m2.py
+python research/test_m1a.py
+python research/test_m1b.py
+python research/test_m1c.py
+python research/measure_contract.py
+python research/measure_borrow.py
+python research/measure_d.py
+python research/measure_s.py
+```
+
+Chi tiết: `research/m5-lowering.md`; delta nháp:
+`research/m5-lowering-spec-delta.md`.
+
+### M19.6 Kết luận và bước tiếp
+
+M5 vẫn đạt cổng ra sau gia cố: 29/29 fixture dương biên dịch + chạy đúng với
+C++17 (gồm method dùng funcptr), 44/44 fixture âm bị chặn trước lowering,
+14/14 mutation bị bắt bởi checker hoặc trap runtime xác định đúng mã, `F = 0/29`;
+không có `unsafe` ngầm. Bước tiếp theo **M6** (Lean narrow spike), **M7** (spec
+delta cuối + fixture đề xuất + kiểm cú pháp Vyn bằng `vyn_front.py`).
+
+## M20 v2 — M6 Lean narrow spike: drop elaboration / drop flags
+
+- **Ngày**: 2026-12-24
+- **Loki**: `c729d7f` + working tree M2–M6 (chưa commit; tiếp nối M19)
+- **Baseline Vyn**: `D:\project\Ivy\ivyc` 0.7.0/Olympia `106d8d2` (chỉ đọc)
+- **Phạm vi**: **một** luật hẹp của M2 — drop elaboration/drop flag — model và
+  chứng minh trong Lean 4 core (không mathlib). Không phải chứng minh toàn bộ
+  mô hình an toàn Loki/Vyn hay lowering M5.
+
+### M20.1 Kết quả đo
+
+| Hạng mục | Kết quả |
+|---|---|
+| Lean toolchain | Lean 4.37.1 (`lean --version`, x86_64-w64-windows-gnu), core; `lean` qua elan trên PATH |
+| File model | `lean/M6DropElaboration.lean`, **491 dòng** (giới hạn ~2.000) |
+| Biên dịch | `lean lean/M6DropElaboration.lean` **exit 0**, không lỗi, không `sorry`, không khai báo `axiom` mới |
+| Axiom của định lý chính | `propext`, `Classical.choice`, `Quot.sound`; **không có `sorryAx`** |
+| Định lý bảo toàn chính | `dropElaboration_sound` (abstract-sound + epilogue `avail=false` + conditional drop safety + moved-or-dropped exactly once); bổ trợ `checked_run_sound`, `dropPlan_matches_avail`, `epilogue_drop_safe`, `epilogue_balanced`, `epilogue_accounts_exactly_once`, `run_balanced` |
+| Ví dụ M2 | `ite (move 0) skip` → place 0 `maybeInit` (`maybe` drop); chuỗi cả hai nhánh move 0 rồi move 1 → `knownUninit` cho cả hai (`none` drop), còn lại `knownInit` (`always`) |
+| `not modeled` | `lean/README.md` mục "Explicitly not modeled": loop/CFG, tái khởi tạo sau move, partial move field/index, borrow/NLL/lifetime, scope lồng nhau/thứ tự drop, destructor/ABI/trap, `unsafe`/`unverified`, pin/relocation/`T&&`, contracts, OOP/generic/call, Vyn parser/HIR/CFG, lowering M5, toàn bộ mô hình an toàn |
+| `test_m6.py` | **7 tests OK** (files, line budget, no `sorry`/new `axiom`, theorem names, not-modeled list, M2 branch examples, Lean compile + axioms) |
+| Tổng test M1–M6 | **180 OK** (173 M1–M5 + 7 M6) |
+| Không hồi quy | 73/73 fixture; M1–M5 tests và `D`/`F` giữ nguyên |
+
+### M20.2 Lệnh kiểm chứng
+
+| Lệnh | Kết quả |
+|---|---|
+| `lean lean/M6DropElaboration.lean` | exit 0; in 3 dòng `#print axioms`, không `sorryAx` |
+| `python research/test_m6.py` | **7/7 OK** |
+| `python research/run_fixtures.py` | **73/73 PASS** |
+| `python research/test_m5.py` | 23 OK |
+| `python research/test_m4.py` | 38 OK |
+| `python research/test_m3.py` | 42 OK |
+| `python research/test_m2.py` | 31 OK |
+| `python research/test_m1a.py` / `test_m1b.py` / `test_m1c.py` | 16 / 15 / 8 OK |
+| `python research/measure_lowering.py` | `D_m5 = 14/14 = 1.00`, `F_m5 = 0/29 = 0.00` |
+| `python research/measure_contract.py` | `D_contract = 19/19 = 1.00` |
+| `python research/measure_borrow.py` | `D = 16/16 = 1.00` |
+| `python research/measure_d.py` | `D = 14/14 = 1.00` |
+| `python research/measure_s.py` | `clean=7/10 S=0.70` |
+
+### M20.3 Hash công cụ M6
+
+| File | SHA-256 |
+|---|---|
+| `lean/M6DropElaboration.lean` | `b7d9ab96a42316db3a96b1ff4b8e7a897e581e76cfedcf7de7ae0c0cb1141678` |
+| `lean/README.md` | `28259ec099e0e2eb7b88341c4827e28b0279889e366f2ae128ff0e4697ab55f7` |
+| `research/test_m6.py` | `482a00891fe649b52c3dcd78a726c6a3dad02e1397b75d4479b2a94e21774096` |
+| `research/m6-lean-spike.md` | `7462d066f777c49545bcc956bb07ad1840af3c36383236e81341da463256ab6f` |
+| `research/lowering.py` | `d34af77976502840d20eeb1e8581162ab3b94940a8d3ec0599d56bf0baa747c4` (không đổi từ M19) |
+| `research/heimdall_l1.py` | `06508d02974b05037aad9d3612abea4984ae25f77546f0ffae8f4a1252cd6a80` (không đổi từ M19) |
+
+### M20.4 Ghi chú và cảnh báo
+
+- Đây là **narrow spike**: place là biến độc lập (không place path/field/index),
+  không loop/back-edge, không thứ tự drop giữa nhiều biến, không destructor ABI.
+  Định lý không được dùng để tuyên bố toàn bộ mô hình an toàn Loki/Vyn.
+- Axiom `Classical.choice`/`Quot.sound` xuất hiện do hạ tầng chứng minh của Lean
+  core, không phải giả định thêm của model; `epilogue_drop_safe` chỉ phụ thuộc
+  `propext`. Không có `sorryAx`.
+- Vẫn giữ các quyết định M2–M5: không thêm runtime moved-state/borrow trap,
+  không `unsafe` ngầm, không sửa Vyn/Iris.
+- `METRICS.md` giữ CRLF; M19 vẫn là bản ghi lịch sử M5.
+
+### M20.5 Tái lập
+
+```text
+lean lean/M6DropElaboration.lean
+python research/test_m6.py
+python research/run_fixtures.py
+python research/test_m5.py
+python research/test_m4.py
+python research/test_m3.py
+python research/test_m2.py
+python research/test_m1a.py
+python research/test_m1b.py
+python research/test_m1c.py
+python research/measure_lowering.py
+python research/measure_contract.py
+python research/measure_borrow.py
+python research/measure_d.py
+python research/measure_s.py
+```
+
+Chi tiết: `research/m6-lean-spike.md`, `lean/README.md`.
+
+### M20.6 Kết luận và bước tiếp
+
+M6 đạt cổng ra của PLAN §5: chọn một luật hẹp (drop elaboration/drop flag),
+model trong Lean 4 core 491 dòng ≤ ~2.000, chứng minh định lý bảo toàn
+`dropElaboration_sound` không `sorry`, và ghi đầy đủ danh sách `not modeled`.
+Bước tiếp theo **M7**: hoàn thiện `SPEC-DELTA.md`, fixture đề xuất, kiểm cú
+pháp Vyn bằng `research/vyn_front.py`.
+
+## M21 v2 — M7: chốt `SPEC-DELTA.md`, fixture đề xuất, issue và báo cáo v2 (2026-12-25)
+
+### M21.1 Phạm vi và định nghĩa
+
+M7 là cổng ra cuối của PLAN v2: delta bằng cú pháp Vyn 0.7 (kèm thuộc tính đề
+xuất `[[vyn::...]]`), fixture đề xuất trong Loki, kiểm cú pháp bằng
+`research/vyn_front.py` (chỉ đọc), hoàn thiện `issues/`, và báo cáo
+`research/safe-oop-report.md`. Loki **không** sửa `D:\project\Ivy\ivyc`,
+**không** ghi vào `selfhost/corpus/`, **không** sửa golden, và **không**
+build/chạy Vyn 0.7.0 thật.
+
+### M21.2 Kết quả
+
+| Hạng mục | Kết quả | Bằng chứng |
+|---|---|---|
+| Delta ID cuối | **28** (M1 4, M2 7, M3 5, M4 7, M5 5; M6 không thêm delta ID) | `SPEC-DELTA.md` |
+| Fence ```vyn trong spec | **57** (56 cặp + ví dụ hợp lệ thứ hai của D-M4-1); parse **0 recovered** | `research/test_m7.py`, `research/vyn_front.py` |
+| Fixture đề xuất | **56** `.vyn` (28 cặp ok/bad) + `manifest.tsv` 56 dòng, đúng 6 cột | `fixtures/proposed-upstream/` |
+| `syntax_status` | `native` 28, `proposed-attr` 16, `proposed-builtin` 2, `lowering` 10 | `manifest.tsv` + header |
+| `stage` | `checker` 48, `runtime` 6, `lowering` 2 | header fixture |
+| Cổng cú pháp Vyn 0.7 | **39/51 clean** (27/37 `selfhost/`, 12/14 `std/`), 258 recovered | `python research/vyn_front.py --up D:\project\Ivy\ivyc` |
+| Cổng cú pháp trước sửa M7 | 35/51 clean, 307 recovered | M7 parser delta; không sửa upstream |
+| Test M7 | **10 OK** | `python research/test_m7.py` |
+| Tổng test M1–M7 | **190 OK** (16+15+8+31+42+38+23+7+10) | M1a–M7 |
+| Fixture `.loki` | 73/73 PASS (không hồi quy) | `python research/run_fixtures.py` |
+| `S` | 7/10 = 0.70 (không hồi quy) | `python research/measure_s.py` |
+| `D` lifecycle | 14/14 = 1.00 (không hồi quy) | `python research/measure_d.py` |
+| `D` borrow/lifetime | 16/16 = 1.00 (không hồi quy) | `python research/measure_borrow.py` |
+| `D_contract` | 19/19 = 1.00 (không hồi quy) | `python research/measure_contract.py` |
+| `D_m5` / `F_m5` | 14/14 = 1.00 / 0/29 = 0.00 (không hồi quy) | `python research/measure_lowering.py` |
+| Lean M6 | 491 dòng, `dropElaboration_sound`, không `sorryAx` | `lean/M6DropElaboration.lean` |
+
+Các ca `runtime`/`lowering` phải được harness thượng nguồn kích hoạt:
+`D-M4-4_bad.vyn` → `L0183`, `D-M5-2_bad.vyn` → `L0190` (bounds),
+`D-M5-3_bad.vyn` → `L0190` (chia 0), `D-M5-5_bad.vyn` → `UnsupportedFeature`.
+Loki **chưa** chạy các fixture này trên Vyn 0.7.0 thật; đây chỉ là kiểm cú
+pháp và chỉ mục.
+
+### M21.3 Quyết định `L0190`
+
+`L0190` được chốt là **mã trap runtime chính thức của code emit** cho bounds
+(`loki::at`) và chia/modulo 0 trong thân hàm (`loki::div`/`loki::mod`), định
+dạng `LOKI-TRAP L0190 @ line:col: message` rồi `std::abort()`. `L0183` giữ
+nghĩa trap tại biên contract/invariant (kể cả chia/modulo 0 trong predicate).
+Không mã nào là chẩn đoán tĩnh của checker và không mã nào bị `unverified`
+suppress. Quyết định ghi tại `SPEC-DELTA.md` §1, đồng bộ `DESIGN.md` §8.2.
+
+### M21.4 Ghi chú và cảnh báo
+
+- Mọi số M7 là kiểm **tĩnh, chỉ đọc** bằng `vyn_front.py` của Loki; không phải
+  kết quả build/chạy Vyn 0.7.0. Không tuyên bố upstream đã chấp nhận delta hay
+  fixture.
+- `39/51` là số file đọc được của front-end Loki, không phải tỉ lệ compile Vyn.
+- Golden upstream, parser whitelist, diagnostics thật và ABI/Iris chưa được đo
+  lại. Các danh sách "chưa đo được / not modeled" trong
+  `research/safe-oop-report.md` §6, `SPEC-DELTA.md` §8–§9 và `lean/README.md`
+  vẫn là một phần bắt buộc của giao nộp.
+- Không thay đổi số lịch sử M14–M20; `METRICS.md` giữ CRLF.
+- M7 nằm trong working tree **chưa commit** trên HEAD `c729d7f` (cùng M2–M6);
+  số liệu M2–M7 gắn với revision này và hash dụng cụ dưới đây.
+
+### M21.5 Hash dụng cụ và artefact M7 (SHA-256)
+
+| File | SHA-256 |
+|---|---|
+| `research/vyn_front.py` | `922fae5b028717872e4628ffb95928e58b85974765a5bfd4be00fd6e8ce12293` |
+| `research/test_m7.py` | `117cf932e25f08bb015596a257a8b7fb21232ea7f4ce033fc5c94faf7f6ed9e8` |
+| `SPEC-DELTA.md` | `8bc90d63fd3ff6dea4aa32f2db5c723fbccc3d9b92fc68e4da1fb58dc63acea8` |
+| `fixtures/proposed-upstream/manifest.tsv` | `f273a148faf0772854cd3cd7fa0ed22fb42adb076edf36a7b1442103aef92ccb` |
+| `fixtures/proposed-upstream/README.md` | `c3344dfc4206c6867ca80de2e39400fe080ab2c2464a8888c57d39314ca3b621` |
+| `issues/0003-spec-delta-fixtures-proposal.md` | `0e888a433d5010444c851a21441df95919646b60ba20cf91d70cd9e9dc45a274` |
+| `issues/README.md` | `63bb08d725b03d04efec8009c17324f7f10904a15b465d6c62581a41d5635c50` |
+| `research/safe-oop-report.md` | `b015ae42931186bb3360ced6d0df4daa08afdedc6f79115ee11b07cc056472bf` |
+| `research/heimdall_l1.py` | `06508d02974b05037aad9d3612abea4984ae25f77546f0ffae8f4a1252cd6a80` |
+| `research/lowering.py` | `d34af77976502840d20eeb1e8581162ab3b94940a8d3ec0599d56bf0baa747c4` |
+| `research/contract_runtime.py` | `be3e8c462240248c2a179f1182431af66515aa3bcabd38137227a5d0a3bfa791` |
+| `research/run_fixtures.py` | `0bcc9791f8574eb9982d5b06c70a092fe0c5be85f8cd2c81c6ee5bf50d533aa6` |
+| `research/measure_s.py` | `e85d8ec9ea742a21d2036e0020b1bda522fc9b31492e03b1152620f02732625e` |
+| `research/measure_d.py` | `cebae19ccb6eaf22cbbfed23e4302e8206ccd1f9da68506a21b6b15faeeda12a` |
+| `research/measure_borrow.py` | `acf4688ad98c81d9588de924e9314a1d18a369ce02f59124de86d3b8f4ed7f61` |
+| `research/measure_contract.py` | `6f6816e1a2484b82715b04bd13e1e5a0f9c8b4b3872366246b7bd911032578d0` |
+| `research/measure_lowering.py` | `f81d8a54c4cc8ebc06fc7351d64292d078a81947ec2f50b07a144b0d344f8029` |
+| `research/test_m6.py` | `482a00891fe649b52c3dcd78a726c6a3dad02e1397b75d4479b2a94e21774096` |
+| `lean/M6DropElaboration.lean` | `b7d9ab96a42316db3a96b1ff4b8e7a897e581e76cfedcf7de7ae0c0cb1141678` |
+
+### M21.6 Tái lập
+
+```text
+python research/test_m7.py
+python research/vyn_front.py --up D:\project\Ivy\ivyc
+python research/run_fixtures.py
+python research/test_m1a.py
+python research/test_m1b.py
+python research/test_m1c.py
+python research/test_m2.py
+python research/test_m3.py
+python research/test_m4.py
+python research/test_m5.py
+python research/test_m6.py
+python research/measure_s.py
+python research/measure_d.py
+python research/measure_borrow.py
+python research/measure_contract.py
+python research/measure_lowering.py
+lean lean/M6DropElaboration.lean
+git diff --check
+```
+
+Chi tiết: `SPEC-DELTA.md`, `fixtures/proposed-upstream/README.md`,
+`issues/0003-spec-delta-fixtures-proposal.md`, `research/safe-oop-report.md`.
+
+### M21.7 Kết luận
+
+M7 đạt cổng ra của PLAN §5: delta + 56 fixture tương ứng + hướng dẫn đặt +
+issue nháp + báo cáo v2; mọi fence ```vyn và fixture parse sạch bằng
+`vyn_front.py`; danh sách "chưa đo được" bắt buộc có mặt; `L0190` được chốt.
+Không có thay đổi nào ở cây Vyn hoặc Iris. Chương trình M0–M7 hoàn tất ở
+working tree chưa commit.

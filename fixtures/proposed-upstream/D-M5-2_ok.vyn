@@ -1,0 +1,13 @@
+//@ delta: D-M5-2
+//@ expect: ok
+//@ syntax: lowering
+//@ stage: runtime
+
+void ok() {
+    int32 a[2];
+    a[0] = 10;
+    int32 x = a[0];
+    int32 y = x / 2;
+    use(x);
+    use(y);
+}

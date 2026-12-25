@@ -1,0 +1,8 @@
+//@ expect: reject
+//@ expect-error: L0180 @ 6:5
+//@ expect-box: A
+//@ rules: M4, contract, invariant, fragment
+struct Account {
+    invariant(balance > check())
+    int64 balance;
+};

@@ -1,0 +1,13 @@
+//@ delta: D-M1-1
+//@ expect: reject
+//@ expect-error: L0120
+//@ syntax: native
+//@ stage: checker
+
+struct Rect { int32 w; int32 h; };
+
+void grow(Rect& r) {
+    int32& w = r.w;
+    int32& w2 = r.w;
+    w2 = w + 1;
+}

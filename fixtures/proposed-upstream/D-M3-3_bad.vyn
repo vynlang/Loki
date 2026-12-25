@@ -1,0 +1,11 @@
+//@ delta: D-M3-3
+//@ expect: reject
+//@ expect-error: L0140
+//@ syntax: proposed-attr
+//@ stage: checker
+
+lifetime<$a, $b>
+[[vyn::outlives($a, $b)]]
+fn bad(const int32& $a x, const int32& $b y) -> const int32& $a {
+    return y;
+}
