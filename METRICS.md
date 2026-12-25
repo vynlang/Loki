@@ -2034,3 +2034,79 @@ issue nháp + báo cáo v2; mọi fence ```vyn và fixture parse sạch bằng
 `vyn_front.py`; danh sách "chưa đo được" bắt buộc có mặt; `L0190` được chốt.
 Không có thay đổi nào ở cây Vyn hoặc Iris. Chương trình M0–M7 hoàn tất ở
 working tree chưa commit.
+
+## M22 — Bản làm sạch gửi lại Vyn sau phản hồi 2026-12-25
+
+### M22.1 Thay đổi
+
+- M0–M7 đã commit/push trong `bddb08a`; M21 v2 giữ nguyên các câu lịch sử
+  ghi working tree trước commit, không sửa số M14–M21.
+- Issue 0003: sửa mô tả runtime/lowering thành đúng **4 reject rows** (3
+  `runtime`: `D-M4-4_bad.vyn` → `L0183`, `D-M5-2_bad.vyn` → `L0190`,
+  `D-M5-3_bad.vyn` → `L0190`; 1 `lowering`: `D-M5-5_bad.vyn` →
+  `UnsupportedFeature`), đổi tiêu đề đoạn thành “The `runtime`/`lowering`
+  rows…”, cập nhật bước 5 (0001 đã xử lý thượng nguồn, chỉ giữ 0002).
+- `SPEC-DELTA.md` và `research/safe-oop-report.md`: thay tham chiếu
+  `c729d7f + working tree M2–M7 (chưa commit)` bằng `bddb08a` (M1 lịch sử
+  vẫn giữ `c729d7f`); ghi baseline Vyn `c2914b2` cho phần kiểm lại issue 0001.
+- `README.md`, `EXTENSION.md`, `PLAN.md`: ghi rõ **44/44 file, 0 recovered**
+  là số lịch sử tại `vynlang/vyn@a1fac03` (2026-12-04); trên baseline Vyn
+  0.7.0 / Olympia `106d8d2`, M7 đo **39/51 clean, 258 recovered** (27/37
+  `selfhost/`, 12/14 `std/`).
+- Issue 0001: thượng nguồn đã sửa tại `vynlang/vyn` commit
+  `c2914b2820a94d739088d110321a7e4b5aa04c56` (`c2914b2`, 2026-12-25, chỉ
+  `spec/ownership.md`). Loki kiểm lại toàn bộ bảng issue 0001 và các tham
+  chiếu Vyn bổ sung (entry gate, thứ tự `for` increment, pool stride,
+  `parsing/parser.vyn`) trên checkout `c2914b2`: không còn tham chiếu lệch.
+- Issue 0002: thượng nguồn xác nhận tại `c2914b2` (`mir_builder.vyn:2822`,
+  `:3148`; nhánh audit `:2827`, `:3153`); chưa quyết đóng lỗ hay chỉ tài
+  liệu hoá, chưa sửa mã.
+- Bổ sung bộ giải thích tương tác `research/interactive/` (8 file: hub + 5
+  kịch bản + `viz.css` + `viz.js`); đây là mô phỏng lab, không phải Vyn 0.7.0
+  thật và không thay đổi proposal.
+- Không sửa `D:\project\Ivy\ivyc`, `D:\project\vyn-iris`, không ghi vào
+  `selfhost/corpus/`, không sửa golden. 56 fixture đề xuất vẫn **chưa chạy
+  trên Vyn 0.7.0 thật**.
+
+### M22.2 Kiểm chứng
+
+| Kiểm tra | Kết quả | Ghi chú |
+|---|---|---|
+| `python research/test_m7.py` | **10/10 OK** | Chạy lại sau bản làm sạch 2026-12-25 |
+| `python research/run_fixtures.py` | **73/73 PASS** | Fixture lab M1–M4 |
+| `python research/vyn_front.py --up D:\project\Ivy\ivyc` | **39/51 clean** (27/37 `selfhost/`, 12/14 `std/`), **258 recovered** | Checkout Vyn `c2914b2`; front-end Loki chỉ đọc |
+| Kiểm lại issue 0001 trên `c2914b2` | Không còn lệch | Đối chiếu line refs với mã nguồn `selfhost/` |
+| Bộ `research/interactive/` | Đã kiểm tĩnh + Chrome headless | Không sửa nội dung kịch bản sau lần kiểm |
+
+### M22.3 Hash bản làm sạch (SHA-256)
+
+| File | SHA-256 |
+|---|---|
+| `HANDOFF-VYN.md` | `75ec44a6be5869e39c7d0dbbdd29c67cb5f0d9aa44e0f1b465cd01e2e5fc8bcd` |
+| `SPEC-DELTA.md` | `7b151b32edb32b1796321bd7b5a3b5b9b0b32d463f1293a6a195ae49342bc3c0` |
+| `README.md` | `90572621f5d0c7345a2119f7ae6960a94b0ac49cfcb4ca31e39070b0b7d9b7e8` |
+| `EXTENSION.md` | `063cc5ef02236b20f470dab543bf36ea1331701d7c1ae1aa837a712c018e8958` |
+| `PLAN.md` | `ed7ca8886909357639a552d02b02fb484029c985356d2b940ece55ffda5103e1` |
+| `research/safe-oop-report.md` | `5146e36937b1af4f483ba35f084c1c91ec1a21f384a5b4667bd3a73091b579e7` |
+| `issues/README.md` | `13dec92fb057fe26a99ba4fea867a191a4e2443831f6b72396da02e485374884` |
+| `issues/0001-ownership-spec-line-refs.md` | `66f296d2e071ea198a7b4648b97d15d36d753ff6d4c66ba44e51df6a41daa985` |
+| `issues/0002-unsafe-c1-move-guard.md` | `dee3ed769d440de0a113332959a842e129f3ea9f2047f9eb05a067803d0f2fd0` |
+| `issues/0003-spec-delta-fixtures-proposal.md` | `62b771dcb700e39acbc0f33691fc888d5cc46d9b3986dd72c9bf7e59ce565c79` |
+| `research/interactive/viz.css` | `96028caf4f9ba385eef22b1f9d6ae3d94e432a716624427056c40e60ef4da984` |
+| `research/interactive/viz.js` | `e760f887b9c28da4743b7fd794b97d4bc69657c5aaa40552bfb167c60806d6b4` |
+| `research/interactive/index.html` | `aae0c4608825265827642e1bbd3845d85bdc457221c75a42fd10ac690ad9a92d` |
+| `research/interactive/lifecycle.html` | `b52c81c9312fa0b85fc1f14a853b7ac40a7e832015008588d8719e0bf2cb7e27` |
+| `research/interactive/borrow.html` | `e647f86ed1ce00d0aaba53559bad8cf1e98d1866d6110589080c6d74b11bef4b` |
+| `research/interactive/nll.html` | `be1f13ea87de2e9c072127b19d5cea1c23e0b9f66f183c219b51880efd46b3b7` |
+| `research/interactive/contracts.html` | `f5fcd798783e04d7c17476987eb846b18b457e21827740b4be4655fad055a016` |
+| `research/interactive/lowering.html` | `d45b658570d5da8f4a150d3ca42518c67e6e073cebfa9aad516bb7f99f197d9a` |
+
+Các artifact không đổi giữ hash ở M21.5 (gồm `fixtures/proposed-upstream/manifest.tsv`
+`f273a148…`, `fixtures/proposed-upstream/README.md` `c3344dfc…`,
+`research/vyn_front.py` `922fae5b…`, `research/test_m7.py` `117cf932…`).
+
+### M22.4 Trạng thái Git
+
+M0–M7 đã ở `bddb08a` / `origin/main`. Bản làm sạch M22 (các file trong bảng
+hash trên, trừ các artifact không đổi) **chưa commit/push** tại thời điểm ghi;
+cần người dùng xác nhận trước khi commit/push lên `vynlang/Loki`.

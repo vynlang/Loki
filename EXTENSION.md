@@ -4,6 +4,11 @@
 > front-end 44/44 ở §3.1). Không có dòng nào trong
 > `selfhost/` của Vyn bị sửa, không có fixture nào được thêm vào upstream, không có commit/push lên
 > `vynlang/vyn`. Mọi artifact tạm nằm ngoài repo (`D:\tmp\loki-ext`).
+>
+> **Ghi chú lịch sử (2026-12-25):** các số **44/44 file, 0 statements recovered** trong tài liệu này
+> là đo tại `vynlang/vyn@a1fac03` (2026-12-04), trước M7. Trên baseline Vyn 0.7.0 / Olympia
+> `106d8d2`, M7 đo **39/51 clean, 258 recovered** (27/37 `selfhost/`, 12/14 `std/`) — xem
+> `METRICS.md` M21 v2 và `SPEC-DELTA.md`. Không ghi đè số lịch sử ở đây.
 
 Tài liệu này thay cho hướng cũ ("đo C++ rồi suy ra Vyn"). Hướng mới: **đo Vyn 0.7 như nó đang là**, và
 chỉ dùng corpus C++ làm đối chứng lịch sử. Câu hỏi đổi từ *"retrofit có chạy không"* thành *"Vyn 0.7 còn
@@ -16,7 +21,7 @@ lỗ an toàn nào, và cái nào trong đó Loki đo được mà không cần 
 2. Nhưng bảng số của oracle trong `selfhost/I_NOTES.md` **không tái lập được ở HEAD**: cùng lệnh, cùng
    commit, ra 5 608 site thay vì 5 558 (+50), corpus 413 thay vì 328 (+85). Đo lại là việc P0, không phải
    việc trang trí.
-3. Front-end của Loki đã **đọc được cả cây**: 44/44 file `selfhost/` + `std/` parse sạch, 0 câu phải
+3. Front-end của Loki đã **đọc được cả cây** (số đo lịch sử tại `a1fac03`): 44/44 file `selfhost/` + `std/` parse sạch, 0 câu phải
    phục hồi, và AST đếm lại đúng 1 724 khối `unsafe` (§3.5–§3.6). Trước đợt này là 0/44 — chết ở `#pragma`.
    Đọc được chưa phải hiểu đúng: chưa có phép so AST với output của Vyn.
 4. 97,7% site của compiler là lớp A (quyền thao tác thô), và 99,3% trong đó là *đi qua con trỏ* (index

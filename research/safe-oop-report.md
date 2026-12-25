@@ -6,12 +6,21 @@
 - **Baseline thượng nguồn**: Vyn 0.7.0 / Olympia commit
   `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (`106d8d2`), ngày 2026-12-23;
   đối chiếu `D:\project\Ivy\ivyc\spec\ownership.md` cập nhật 2026-12-20.
-- **Loki**: commit `c729d7f` (M0–M1d) + working tree M2–M7 **chưa commit**;
-  mọi số v2 của M2–M7 được ghi kèm hash dụng cụ để nhận diện đúng revision.
+- **Loki**: commit `bddb08a` (M0–M7; M2–M7 đã commit/push) + bản làm sạch
+  tài liệu gửi lại Vyn ngày 2026-12-25; mọi số v2 của M2–M7 được ghi kèm hash
+  dụng cụ để nhận diện đúng revision.
+- **Phản hồi thượng nguồn (2026-12-25)**: issue 0001 đã được sửa tại Vyn
+  `c2914b2` (chỉ tài liệu; Loki kiểm lại không còn lệch); issue 0002 được
+  xác nhận, chưa quyết; issue 0003/SPEC-DELTA/56 fixture được ghi nhận là
+  proposal, kèm yêu cầu làm sạch các mục trong `HANDOFF-VYN.md` (bản này đã
+  xử lý).
 - **Ranh giới**: Loki chỉ đọc `D:\project\Ivy\ivyc` và
   `D:\project\vyn-iris`; không sửa compiler Vyn, không ghi vào
   `selfhost/corpus/`, không sửa golden. Các fixture đề xuất chưa được chạy
   trên Vyn 0.7.0 thật.
+- **Giải thích tương tác**: [`research/interactive/index.html`](interactive/index.html)
+  — code bên trái, cây sự sống của biến bên phải, 5 kịch bản M1–M5/M7
+  (vòng đời, place-based borrow, NLL, contract runtime, lowering trap `L0190`).
 
 ## 0. Tóm tắt một trang
 
@@ -23,11 +32,11 @@ issue** trong [`issues/`](../issues/README.md), và báo cáo này. Trên tập 
 | Kết quả | Số | Nguồn |
 |---|---|---|
 | Câu hỏi OOP đầu tiên `S` | **7/10 = 0.70** | M1d, `c729d7f`, `research/measure_s.py` |
-| Bắt bug lifecycle phân loại được (M2) | **14/14 = 1.00** | `c729d7f` + WT M2, `research/measure_d.py` |
-| Bắt bug borrow/lifetime phân loại được (M3) | **16/16 = 1.00** | `c729d7f` + WT M3, `research/measure_borrow.py` |
-| Bắt bug contract phân loại được (M4) | **19/19 = 1.00** | `c729d7f` + WT M4, `research/measure_contract.py` |
-| Mutation lowering bị bắt (M5) | **14/14 = 1.00** | `c729d7f` + WT M5, `research/measure_lowering.py` |
-| False-positive lowering trên fixture dương (M5) | **0/29 = 0.00** | `c729d7f` + WT M5, `research/measure_lowering.py` |
+| Bắt bug lifecycle phân loại được (M2) | **14/14 = 1.00** | `bddb08a` (M2), `research/measure_d.py` |
+| Bắt bug borrow/lifetime phân loại được (M3) | **16/16 = 1.00** | `bddb08a` (M3), `research/measure_borrow.py` |
+| Bắt bug contract phân loại được (M4) | **19/19 = 1.00** | `bddb08a` (M4), `research/measure_contract.py` |
+| Mutation lowering bị bắt (M5) | **14/14 = 1.00** | `bddb08a` (M5), `research/measure_lowering.py` |
+| False-positive lowering trên fixture dương (M5) | **0/29 = 0.00** | `bddb08a` (M5), `research/measure_lowering.py` |
 | Fixture `.loki` qua runner | **73/73 PASS** | M2–M4, `research/run_fixtures.py` |
 | Unit test M1–M7 | **190 OK** (16+15+8+31+42+38+23+7+10) | M1a–M7; M7: `research/test_m7.py` |
 | Lean narrow spike (M6) | **491 dòng**, `dropElaboration_sound`, không `sorryAx` | `lean/M6DropElaboration.lean`, Lean 4.37.1 core |
@@ -55,12 +64,14 @@ Loki/Vyn đã được chứng minh hoặc đã được thượng nguồn chấ
   `selfhost/mir/mir_builder.vyn:45`, `check_borrow:1368`), move-state theo tên
   (`hir_builder.vyn:3528`, `mir_builder.vyn:2244`), operand move chỉ bare
   identifier (`mir_builder.vyn:3140–3148`), C1 gate trong `unsafe`
-  (`mir_builder.vyn:2822`, `:3148`), doc drift G9 (xem
-  `research/baseline-vyn.md` và issues 0001–0002).
+  (`mir_builder.vyn:2822`, `:3148`), doc drift G9 (đã được thượng nguồn
+  sửa tại `c2914b2` và Loki kiểm lại; xem `research/baseline-vyn.md` và
+  issues 0001–0002).
 - Không sửa `D:\project\Ivy\ivyc` hoặc `D:\project\vyn-iris`. `spec/ownership.md`
   trong Loki là snapshot 0.5 cũ, chỉ để đối chiếu lịch sử.
-- `spec/ownership.md` thượng nguồn chỉ được đọc; các con số dòng của spec không
-  dùng làm chuẩn vì tài liệu đã cập nhật 2026-12-20 (xem issue 0001).
+- `spec/ownership.md` thượng nguồn chỉ được đọc; bản tại `c2914b2`
+  (2026-12-25, chỉ tài liệu) đã cập nhật tham chiếu dòng theo `106d8d2`; Loki
+  kiểm lại các tham chiếu issue 0001 không còn lệch (xem issue 0001).
 
 ### 2.2. Hai front-end và các dụng cụ đo
 
@@ -103,17 +114,17 @@ Loki/Vyn đã được chứng minh hoặc đã được thượng nguồn chấ
 | Hạng mục | Kết quả | Commit / revision | Bằng chứng |
 |---|---|---|---|
 | `S` (10 pattern OOP) | 7/10 = 0.70 | Loki `c729d7f`; `measure_s.py` hash `e85d8ec9…` | `research/measure_s.py`; METRICS M14 v2 |
-| `D` lifecycle (M2) | 14/14 = 1.00; unclassified 5 | Loki `c729d7f` + WT M2; `measure_d.py` hash `cebae19c…` | 13 fixture lifecycle; 31 test M2; METRICS M15 v2 |
-| `D` borrow/lifetime (M3) | 16/16 = 1.00; unclassified 5 | Loki `c729d7f` + WT M3; `measure_borrow.py` hash `acf4688a…` | 28 fixture NLL; 42 test M3; METRICS M16 v2 |
-| `D_contract` (M4) | 19/19 = 1.00 (static/borrow 15, runtime 4); unclassified 6 | Loki `c729d7f` + WT M4; `measure_contract.py` hash `6f6816e1…` | 22 fixture contract; 38 test M4; METRICS M17 v2 |
-| `D_m5` / `F_m5` (M5) | 14/14 = 1.00 / 0/29 = 0.00 | Loki `c729d7f` + WT M5; `measure_lowering.py` hash `f81d8a54…` | 29/29 fixture dương compile+run, 44/44 âm bị chặn, 23 test M5; METRICS M19 v2 |
-| Fixture `.loki` | 73/73 PASS (10 borrow + 13 lifecycle + 28 nll + 22 contracts) | Loki `c729d7f` + WT M2–M4; `run_fixtures.py` hash `0bcc9791…` | `python research/run_fixtures.py` |
-| Unit test M1–M6 | 180 OK (16+15+8+31+42+38+23+7) | Loki `c729d7f` + WT M1–M6; hash từng `test_m*.py` | M14–M20 |
-| Unit test M7 | **10 OK** | Loki `c729d7f` + WT M7; `research/test_m7.py` | `python research/test_m7.py` |
-| Lean M6 | 491 dòng; axiom chính `[propext, Classical.choice, Quot.sound]`; không `sorryAx` | Loki `c729d7f` + WT M6; `lean/M6DropElaboration.lean` hash `b7d9ab96…` | `lean lean/M6DropElaboration.lean`; METRICS M20 v2 |
+| `D` lifecycle (M2) | 14/14 = 1.00; unclassified 5 | Loki `bddb08a`; `measure_d.py` hash `cebae19c…` | 13 fixture lifecycle; 31 test M2; METRICS M15 v2 |
+| `D` borrow/lifetime (M3) | 16/16 = 1.00; unclassified 5 | Loki `bddb08a`; `measure_borrow.py` hash `acf4688a…` | 28 fixture NLL; 42 test M3; METRICS M16 v2 |
+| `D_contract` (M4) | 19/19 = 1.00 (static/borrow 15, runtime 4); unclassified 6 | Loki `bddb08a`; `measure_contract.py` hash `6f6816e1…` | 22 fixture contract; 38 test M4; METRICS M17 v2 |
+| `D_m5` / `F_m5` (M5) | 14/14 = 1.00 / 0/29 = 0.00 | Loki `bddb08a`; `measure_lowering.py` hash `f81d8a54…` | 29/29 fixture dương compile+run, 44/44 âm bị chặn, 23 test M5; METRICS M19 v2 |
+| Fixture `.loki` | 73/73 PASS (10 borrow + 13 lifecycle + 28 nll + 22 contracts) | Loki `bddb08a` (M2–M4); `run_fixtures.py` hash `0bcc9791…` | `python research/run_fixtures.py` |
+| Unit test M1–M6 | 180 OK (16+15+8+31+42+38+23+7) | Loki `c729d7f` (M1) + `bddb08a` (M2–M6); hash từng `test_m*.py` | M14–M20 |
+| Unit test M7 | **10 OK** | Loki `bddb08a`; `research/test_m7.py` | `python research/test_m7.py` |
+| Lean M6 | 491 dòng; axiom chính `[propext, Classical.choice, Quot.sound]`; không `sorryAx` | Loki `bddb08a`; `lean/M6DropElaboration.lean` hash `b7d9ab96…` | `lean lean/M6DropElaboration.lean`; METRICS M20 v2 |
 | Cú pháp Vyn 0.7 đọc được | **39/51 clean**, recovered 258 (27/37 selfhost, 12/14 std) | Vyn `106d8d2`; `vyn_front.py` hash `922fae5b…` | `python research/vyn_front.py --up D:\project\Ivy\ivyc` |
 | Cú pháp Vyn trước sửa M7 | 35/51 clean, recovered 307 | Vyn `106d8d2`; baseline `vyn_front.py` trước M7 | M7 parser delta; không sửa upstream |
-| Delta + fixture đề xuất | 28 delta ID; 56 fixture (28 ok/reject); 57 fence ```vyn parse 0 recovery | Loki `c729d7f` + WT M7; `vyn_front.py` hash `922fae5b…` | `SPEC-DELTA.md`; `fixtures/proposed-upstream/manifest.tsv`; `test_m7.py` |
+| Delta + fixture đề xuất | 28 delta ID; 56 fixture (28 ok/reject); 57 fence ```vyn parse 0 recovery | Loki `bddb08a`; `vyn_front.py` hash `922fae5b…` | `SPEC-DELTA.md`; `fixtures/proposed-upstream/manifest.tsv`; `test_m7.py` |
 
 Phân bố fixture đề xuất: `native` 28, `proposed-attr` 16, `proposed-builtin`
 2, `lowering` 10; theo tầng: `checker` 48, `runtime` 6, `lowering` 2.
@@ -206,9 +217,11 @@ Chuyển được dưới dạng **proposal + fixture** (không phải patch):
   ABI/MIR/LLVM; fixture runtime/lowering đề xuất còn cần harness thượng nguồn.
 - **M6**: không chứng minh loop/CFG, place path, nhiều biến/thứ tự drop, ABI
   destructor, contracts hay toàn bộ hệ thống.
-- **M2–M7 chưa commit** tại thời điểm báo cáo: các số M2–M7 gắn với
-  `c729d7f` + working tree và hash dụng cụ; khi commit cần ghi thêm commit hash
-  thực tế để truy vết lâu dài.
+- **M2–M7 đã commit** trong `bddb08a` (M0–M1d ở `c729d7f`; M2–M7 ở
+  `bddb08a`); các số M2–M7 gắn với commit này và hash dụng cụ. Bản làm sạch
+  gửi lại Vyn ngày 2026-12-25 (sửa issue 0003, tham chiếu revision, số liệu
+  README/EXTENSION, bổ sung `research/interactive/`) được ghi ở `METRICS.md`
+  M22.
 
 ## 7. Kết luận M7 và cổng ra
 

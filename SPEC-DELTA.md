@@ -9,7 +9,7 @@
   `106d8d2`). Đối chiếu `D:\project\Ivy\ivyc\spec\ownership.md` cập nhật
   2026-12-20 (chỉ đọc). Bản `spec/ownership.md` trong Loki là snapshot 0.5 cũ,
   không dùng làm chuẩn.
-- **Loki**: `c729d7f` + working tree M2–M7 (chưa commit). Mọi số đo và hash
+- **Loki**: commit `bddb08a` (M0–M7; M2–M7 đã commit/push) + bản làm sạch tài liệu gửi lại Vyn ngày 2026-12-25. Mọi số đo và hash
   dụng cụ nằm trong `METRICS.md` mục v2 (M14–M21) và
   [research/safe-oop-report.md](research/safe-oop-report.md).
 - **Vị trí đề xuất**: sửa `spec/ownership.md` (các mục §2.4 move, §3.3.1
@@ -1233,7 +1233,7 @@ và return `const T&` có cần đưa vào spec nguồn hay chỉ là chi tiết
   D:\project\Ivy\ivyc` → selfhost 27/37 clean, std 12/14 clean, tổng 39/51
   clean, recovered 258 (baseline trước sửa M7: 35/51 clean, recovered 307);
   không sửa upstream.
-- **Số lab**: `S = 7/10 = 0.70` (M1, `c729d7f`); `D = 14/14 = 1.00` (M2);
+- **Số lab**: `S = 7/10 = 0.70` (M1, `c729d7f`); `D = 14/14 = 1.00` (M2, `bddb08a`);
   `D = 16/16 = 1.00` (M3); `D_contract = 19/19 = 1.00` (M4);
   `D_m5 = 14/14 = 1.00`, `F_m5 = 0/29 = 0.00` (M5); M6 491 dòng Lean +
   `dropElaboration_sound`; 180 test M1–M6; 73/73 fixture `.loki`.

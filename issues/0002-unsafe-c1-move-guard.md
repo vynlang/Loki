@@ -1,9 +1,12 @@
 # Issue draft 0002 — `unsafe` still bypasses the MIR C1 move-state guard
 
-> **Status**: DRAFT — written by Loki research (read-only), **not filed**.
-> Target repository: `vynlang/vyn`.
-> Checked against `vynlang/vyn` `main` at
-> `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (Vyn 0.7.0 / Olympia, 2026-12-23).
+> **Status**: ACKNOWLEDGED UPSTREAM (2026-12-25) — upstream confirmed the
+> described guard at `c2914b2` (`mir_builder.vyn:2822`, `:3148`; audit
+> branches `:2827`, `:3153`); no code change made; decision on closing the
+> hole vs. documenting it is pending (I3b/0.7.1 scope). Initially written by
+> Loki research (read-only) against
+> `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (Vyn 0.7.0 / Olympia,
+> 2026-12-23); not filed as an upstream issue.
 > Suggested labels: `safety`, `specification`.
 
 ## Summary

@@ -96,7 +96,7 @@ Kết quả cuối là **spec delta + fixture + báo cáo + bản nháp issue**,
 | Move-state | HIR: `mark_moved_out` (`hir_builder.vyn:3528`, gọi `:7102`), chẩn đoán "already moved-out" (`:971–976`); MIR: `mark_moved_out` (`mir_builder.vyn:2244`), `is_moved_out` (`:2261`), guard dùng ở `:2822` và `:3148` (`:2827`, `:3153` là nhánh audit trong `unsafe`); operand move chỉ nhận **bare identifier** (chú thích `:3140`) | Mới là cờ `Initialized`/`MovedOut` theo tên; không có place move (`a.x`), không drop flag, không drop elaboration |
 | Const overload | O5: `this` là `const S&` trong method `const`; overload receiver được xếp hạng; accessor `T&`/`const T&` (`std/`) | Có nền cho luật method `const`/mutable, nhưng chưa có place cho receiver |
 | Giới hạn move trong `unsafe` | Guard C1 chỉ chạy khi `unsafe_depth_ == 0` (hoặc audit), xem guard `:2822`, `:3148` và `check_store` trả sớm khi `unsafe_depth_ > 0` (`:2477`) | **Lỗ hổng có tên**: trong `unsafe` move guard bị tắt. Ghi vào spec delta + issue draft, không tự vá |
-| Front-end đọc Vyn | `research/vyn_front.py`: lexer/parser Vyn 0.7, parse 44/44 file `selfhost/`+`std/`, token khớp driver 282 042/282 042 | Cửa đọc Vyn để đối chiếu cú pháp; không phải checker |
+| Front-end đọc Vyn | `research/vyn_front.py`: lexer/parser Vyn 0.7; lịch sử `a1fac03`: 44/44 file `selfhost/`+`std/`, token khớp driver 282 042/282 042; baseline `106d8d2` (M7): 39/51 clean, 258 recovered | Cửa đọc Vyn để đối chiếu cú pháp; không phải checker |
 
 ### 3.2. Cái còn thiếu so với tài liệu nghiên cứu
 

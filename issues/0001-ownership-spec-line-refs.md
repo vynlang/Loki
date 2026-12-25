@@ -1,10 +1,11 @@
 # Issue draft 0001 — `spec/ownership.md` line references no longer match `main`
 
-> **Status**: DRAFT — written by Loki research (read-only), **not filed**.
-> Target repository: `vynlang/vyn`.
-> Checked against `vynlang/vyn` `main` at
-> `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (Vyn 0.7.0 / Olympia, 2026-12-23).
-> Suggested labels: `documentation`.
+> **Status**: RESOLVED UPSTREAM — fixed in `vynlang/vyn` commit
+> `c2914b2820a94d739088d110321a7e4b5aa04c56` (`c2914b2`, 2026-12-25,
+> documentation only); verified by Loki against `c2914b2`. Initially written
+> by Loki research (read-only) against baseline
+> `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (Vyn 0.7.0 / Olympia,
+> 2026-12-23); not filed as an upstream issue.
 
 ## Summary
 
@@ -65,3 +66,33 @@ auditors.
   meant; this makes an independent audit of `unsafe` / `unverified` harder and
   more error-prone.
 - No compiler behaviour change is requested in this issue.
+
+## Verification after upstream fix (`c2914b2`, 2026-12-25)
+
+Upstream refreshed `spec/ownership.md` §2.6, §6.2, §7.1–§7.5 and §8 against
+`106d8d2` in `c2914b2` (documentation only; `selfhost/` and `std/` are
+unchanged from `106d8d2`). Loki re-read the changed spec and checked every
+line reference from the table above plus the additional references reported by
+upstream against the files in `D:\project\Ivy\ivyc` at `c2914b2`:
+
+- `require_unsafe` (`:1363`, guard `:1364`), `check_borrow` (`:1368`,
+  reject branches `:1396`, `:1412`, `:1440`), `check_assign_borrow`
+  (`:1473`, `:1500`, `:1516`), `check_return` (`:2301`, `:2353`,
+  `:2382`, `:2402`), `check_ref_binding` (`:2427`, `:2455`),
+  `register_borrower` (`:1537`), `release_borrows_in_scope` (`:1572`),
+  `in_unverified` (`:1358`), `check_store` (`:2476`, guard `:2477`);
+- move guards `:2822`, `:3148` (audit branches `:2827`, `:3153`),
+  `mark_moved_out` (`:2244`), `st_unsafe` (`:3818`), `st_unverified`
+  (`:3831`), reset `:829-830`, `:4530-4531`, `add_borrow_state` (`:1305`),
+  caller sites `:3665`, `:3666`, `:3677-3678`;
+- HIR check `hir_builder.vyn:6317-6318`, `mark_moved_out` `:3528` (called
+  `:7102`); emitter bounds check `emitter.vyn:1276`, guard `:1278`, call
+  `:5017`, branch `:5015`;
+- upstream extras: `app/main.vyn:767` / `:781`, `app/pipeline.vyn:1370`,
+  `codegen/cgdrive.vyn:73`, `mir/mirdrive.vyn:133`, `for` increment
+  `hir_builder.vyn:6137` vs `:6144`, pool strides `hir_builder.vyn:431`
+  (`HFunction*184`), `:434`, `:437`, `parsing/parser.vyn:400-401`,
+  `mir_builder.vyn:759` / `:767`.
+
+**Result:** no remaining line-reference drift found in the scopes checked.
+No compiler behaviour change is requested.

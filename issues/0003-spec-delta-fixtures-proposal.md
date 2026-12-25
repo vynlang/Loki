@@ -76,7 +76,7 @@ The proposed fixture headers are:
 //@ stage: checker | runtime | lowering
 ```
 
-The `runtime` rows are deliberately not static reject cases:
+The `runtime`/`lowering` rows are deliberately not static reject cases:
 
 - `D-M4-4_bad.vyn` calls `bad(zero())`, where `zero()` returns `0`; it should
   pass static call-site checking and trap deterministically with `L0183`.
@@ -89,8 +89,9 @@ The `runtime` rows are deliberately not static reject cases:
   signature; lowering should report explicit `UnsupportedFeature`.
 
 These require upstream corpus driver/harness support to invoke the target
-entry point and observe a deterministic trap; a compile-only corpus run cannot
-prove the runtime rows. The proposed trap format is
+entry point and observe a deterministic trap for the three `runtime` rows, and
+a lowering/translation step for the one `lowering` row; a compile-only corpus
+run cannot prove them. The proposed trap format is
 `LOKI-TRAP <code> @ <line>:<col>: <message>` followed by `std::abort()`.
 `SPEC-DELTA.md` §1 proposes keeping `L0190` as the official emitted-code body
 trap code (bounds and body div/mod 0), distinct from `L0183` for
@@ -119,14 +120,14 @@ Neither is a checker diagnostic, and neither is suppressed by `unverified`.
 2. If accepted in principle, add the new `ownership_delta` corpus directories
    and land fixtures in reviewable batches (M1–M3 semantics first, M4
    contract attributes, then M5 lowering rows).
-3. Extend the corpus harness for the six runtime/lowering reject rows and the
-   four runtime triggers described above, or state which rows should be
-   compile-time-only fixtures instead.
+3. Extend the corpus harness for the four runtime/lowering reject rows (three
+   `runtime`, one `lowering`) and the four triggers described above, or state
+   which rows should be compile-time-only fixtures instead.
 4. Confirm whether the syntactic-identity Liskov rule (`L0182`) and the pure
    predicate fragment (`L0180`) are the intended Tier 0 baseline before
    investing in a semantic subtyping prover.
-5. Keep the two existing follow-ups separate: issue 0001 (spec line drift G9)
-   and issue 0002 (C1 move guard inside `unsafe`).
+5. Keep issue 0002 (C1 move guard inside `unsafe`) separate; issue 0001
+   (spec line drift G9) was fixed upstream in `c2914b2` and verified by Loki.
 
 ## Impact
 
