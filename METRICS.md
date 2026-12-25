@@ -2082,7 +2082,7 @@ working tree chưa commit.
 
 | File | SHA-256 |
 |---|---|
-| `HANDOFF-VYN.md` | `75ec44a6be5869e39c7d0dbbdd29c67cb5f0d9aa44e0f1b465cd01e2e5fc8bcd` |
+| `HANDOFF-VYN.md` | `6bf18a9f4b2ccaa95378224342f86b36a1ef35d40ff494ae7c32e5fa04d2cc6f` |
 | `SPEC-DELTA.md` | `7b151b32edb32b1796321bd7b5a3b5b9b0b32d463f1293a6a195ae49342bc3c0` |
 | `README.md` | `90572621f5d0c7345a2119f7ae6960a94b0ac49cfcb4ca31e39070b0b7d9b7e8` |
 | `EXTENSION.md` | `063cc5ef02236b20f470dab543bf36ea1331701d7c1ae1aa837a712c018e8958` |
@@ -2107,6 +2107,8 @@ Các artifact không đổi giữ hash ở M21.5 (gồm `fixtures/proposed-upstr
 
 ### M22.4 Trạng thái Git
 
-M0–M7 đã ở `bddb08a` / `origin/main`. Bản làm sạch M22 (các file trong bảng
-hash trên, trừ các artifact không đổi) **chưa commit/push** tại thời điểm ghi;
-cần người dùng xác nhận trước khi commit/push lên `vynlang/Loki`.
+M0–M7 đã ở `bddb08a` / `origin/main`. Bản làm sạch M22 đã commit/push lên
+`vynlang/Loki` trong `b48a27d` (commit kế tiếp chỉ cập nhật trạng thái Git trong
+`HANDOFF-VYN.md`/`METRICS.md`, kèm hash `HANDOFF-VYN.md` đã cập nhật). Riêng
+`research/interactive/` được để lại **chưa commit/push** theo yêu cầu người dùng;
+hash của bộ file đó vẫn ghi ở M22.3 cho bản local hiện tại.

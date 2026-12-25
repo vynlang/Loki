@@ -3,7 +3,7 @@
 - **Ngày lập**: 2026-12-25
 - **Repo gửi**: `vynlang/Loki` — https://github.com/vynlang/Loki
 - **Thư mục local**: `D:\project\vyn`
-- **Revision hiện tại**: `bddb08a144e9e63dd969fe72ec2fa22c16ece5f9` (`bddb08a`), đã push lên `origin/main`
+- **Revision hiện tại**: M0–M7 tại `bddb08a144e9e63dd969fe72ec2fa22c16ece5f9` (`bddb08a`); bản làm sạch 2026-12-25 đã push lên `origin/main` từ `b48a27d` (kèm commit chỉ cập nhật trạng thái Git trong file này/`METRICS.md`). Riêng `research/interactive/` chưa commit/push.
 - **Baseline Vyn**: Vyn 0.7.0 / Olympia, `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (`106d8d2`, 2026-12-23)
 - **Tính chất gói**: proposal/RFC, không phải patch đã được Vyn chấp nhận; 56 fixture đề xuất mới được syntax-check bằng front-end Loki, **chưa chạy trên Vyn 0.7.0 thật**.
 - **Phản hồi Vyn (2026-12-25)**: issue 0001 đã sửa tại Vyn `c2914b2` (docs only; Loki kiểm lại không còn lệch); issue 0002 được xác nhận, chưa quyết; issue 0003/SPEC-DELTA/56 fixture được ghi nhận là proposal; Vyn yêu cầu làm sạch các mục ở mục 4 rồi gửi lại, sau đó sẽ chạy thử 56 fixture trên Vyn 0.7.0. Dự án Vyn đang pause, chưa đổi ngữ nghĩa/parser/HIR/MIR/golden.
@@ -14,12 +14,12 @@
 
 | Nội dung | Đường dẫn tương đối trong repo | Đường dẫn local | Trạng thái |
 |---|---|---|---|
-| Nội dung issue chính | `issues/0003-spec-delta-fixtures-proposal.md` | `D:\project\vyn\issues\0003-spec-delta-fixtures-proposal.md` | Đã sửa wording runtime/lowering ngày 2026-12-25; chưa commit/push |
-| Spec delta (28 delta ID) | `SPEC-DELTA.md` | `D:\project\vyn\SPEC-DELTA.md` | Đã cập nhật tham chiếu revision sang `bddb08a` ngày 2026-12-25; chưa commit/push |
+| Nội dung issue chính | `issues/0003-spec-delta-fixtures-proposal.md` | `D:\project\vyn\issues\0003-spec-delta-fixtures-proposal.md` | Đã sửa wording runtime/lowering ngày 2026-12-25; đã commit/push trong `b48a27d` |
+| Spec delta (28 delta ID) | `SPEC-DELTA.md` | `D:\project\vyn\SPEC-DELTA.md` | Đã cập nhật tham chiếu revision sang `bddb08a` ngày 2026-12-25; đã commit/push trong `b48a27d` |
 | Hướng dẫn đặt fixture | `fixtures/proposed-upstream/README.md` | `D:\project\vyn\fixtures\proposed-upstream\README.md` | Đã có trong `bddb08a` |
 | Manifest 56 fixture | `fixtures/proposed-upstream/manifest.tsv` | `D:\project\vyn\fixtures\proposed-upstream\manifest.tsv` | Đã có trong `bddb08a` |
 | 56 fixture `.vyn` (28 cặp ok/bad) | `fixtures/proposed-upstream/*.vyn` | `D:\project\vyn\fixtures\proposed-upstream\` | Đã có trong `bddb08a` |
-| Báo cáo nền M0–M7 | `research/safe-oop-report.md` | `D:\project\vyn\research\safe-oop-report.md` | Đã cập nhật revision, trạng thái 0001/0002 và bổ sung mục tương tác; chưa commit/push |
+| Báo cáo nền M0–M7 | `research/safe-oop-report.md` | `D:\project\vyn\research\safe-oop-report.md` | Đã cập nhật revision, trạng thái 0001/0002 và bổ sung mục tương tác; đã commit/push trong `b48a27d` |
 | Số liệu và hash dụng cụ | `METRICS.md` | `D:\project\vyn\METRICS.md` | Đã có trong `bddb08a`; bổ sung M22 cho bản làm sạch, giữ nguyên M14–M21 |
 
 **Gói tối thiểu nếu chỉ gửi một issue**: `issues/0003-spec-delta-fixtures-proposal.md` + `SPEC-DELTA.md` + toàn bộ `fixtures/proposed-upstream/` (58 file: 56 `.vyn`, `manifest.tsv`, `README.md`).
@@ -36,11 +36,11 @@
 
 | Nội dung | Đường dẫn tương đối | Đường dẫn local | Trạng thái |
 |---|---|---|---|
-| Bộ giải thích tương tác | `research/interactive/index.html` | `D:\project\vyn\research\interactive\index.html` | **Chưa commit/push — chờ xác nhận commit/push cùng bản sạch** |
-| CSS/JS dùng chung | `research/interactive/viz.css`, `research/interactive/viz.js` | `D:\project\vyn\research\interactive\` | **Chưa commit/push — chờ xác nhận commit/push cùng bản sạch** |
-| 5 trang kịch bản | `research/interactive/lifecycle.html`, `borrow.html`, `nll.html`, `contracts.html`, `lowering.html` | `D:\project\vyn\research\interactive\` | **Chưa commit/push — chờ xác nhận commit/push cùng bản sạch** |
+| Bộ giải thích tương tác | `research/interactive/index.html` | `D:\project\vyn\research\interactive\index.html` | **Chưa commit/push — để lại theo yêu cầu người dùng** |
+| CSS/JS dùng chung | `research/interactive/viz.css`, `research/interactive/viz.js` | `D:\project\vyn\research\interactive\` | **Chưa commit/push — để lại theo yêu cầu người dùng** |
+| 5 trang kịch bản | `research/interactive/lifecycle.html`, `borrow.html`, `nll.html`, `contracts.html`, `lowering.html` | `D:\project\vyn\research\interactive\` | **Chưa commit/push — để lại theo yêu cầu người dùng** |
 
-Muốn gửi link GitHub của phần này thì phải commit/push trước; nếu không, bỏ liên kết tương tác khỏi bản gửi. Bản thân proposal không phụ thuộc bộ HTML này.
+Phần này hiện **chưa commit/push** (để lại theo yêu cầu người dùng), nên không có link GitHub; bản gửi Vyn không cần liên kết tương tác. Nếu sau này muốn gửi link thì phải commit/push trước. Bản thân proposal không phụ thuộc bộ HTML này.
 
 ### Không dùng làm tài liệu gửi chính
 
@@ -63,7 +63,7 @@ Base: `https://github.com/vynlang/Loki/blob/main/`
 - Issue 0001: https://github.com/vynlang/Loki/blob/main/issues/0001-ownership-spec-line-refs.md
 - Issue 0002: https://github.com/vynlang/Loki/blob/main/issues/0002-unsafe-c1-move-guard.md
 
-Các link trên hiện trỏ tới `main` tại `bddb08a`; bản làm sạch 2026-12-25 chưa commit/push nên link GitHub chỉ phản ánh bản sạch sau khi commit/push.
+Các link trên trỏ tới `main`; bản làm sạch 2026-12-25 đã push (từ `b48a27d`), riêng `research/interactive/` chưa commit/push nên không có link GitHub.
 
 ## 3. Danh sách 56 fixture đề xuất
 
@@ -114,7 +114,7 @@ Phân loại theo manifest:
 - [x] **README/EXTENSION/PLAN**: đã ghi rõ 44/44 là số lịch sử tại `a1fac03` (2026-12-04); baseline `106d8d2` M7 là **39/51 clean, 258 recovered** (27/37 `selfhost/`, 12/14 `std/`).
 - [x] **Issue 0001**: đã kiểm lại bản sửa thượng nguồn `c2914b2`; không còn tham chiếu lệch trong các phạm vi đã kiểm. Ghi kết quả vào `issues/0001-ownership-spec-line-refs.md`.
 - [x] **Issue 0002**: ghi nhận thượng nguồn xác nhận tại `c2914b2`, chưa quyết đóng lỗ hay chỉ tài liệu hoá.
-- [ ] **Phần tương tác**: `research/interactive/` cùng các chỉnh sửa tài liệu **chưa commit/push**; cần người dùng xác nhận trước khi commit/push để link GitHub phản ánh bản sạch.
+- [ ] **Phần tương tác**: `research/interactive/` **chưa commit/push** theo yêu cầu người dùng; các chỉnh sửa tài liệu còn lại đã commit/push (`b48a27d` + commit cập nhật trạng thái Git).
 
 ## 5. Kiểm chứng hiện có (để ghi kèm khi cần)
 
@@ -128,8 +128,9 @@ Phân loại theo manifest:
 | Vyn checkout hiện tại | `c2914b2` | Sau baseline `106d8d2`: chỉ thêm các commit docs (gồm `c2914b2` sửa `spec/ownership.md`); `selfhost/` và `std/` không đổi |
 | Kiểm lại issue 0001 trên `c2914b2` | Không còn tham chiếu lệch | Đối chiếu toàn bộ bảng issue 0001 + các ref Vyn bổ sung (entry gate, `for` increment, pool stride, `parsing/parser.vyn`) |
 
-## 6. Trạng thái Git lúc lập file
+## 6. Trạng thái Git
 
-- `HEAD` = `origin/main` = `bddb08a`.
-- Bản làm sạch 2026-12-25 đang ở working tree, **chưa commit/push**: `HANDOFF-VYN.md`, `SPEC-DELTA.md`, `METRICS.md`, `README.md`, `EXTENSION.md`, `PLAN.md`, `research/safe-oop-report.md`, `issues/README.md`, `issues/0001-ownership-spec-line-refs.md`, `issues/0002-unsafe-c1-move-guard.md`, `issues/0003-spec-delta-fixtures-proposal.md`, và `research/interactive/`.
-- Không tự động commit/push; cần người dùng xác nhận trước khi commit/push.
+- M0–M7: `bddb08a` trên `origin/main`.
+- Bản làm sạch 2026-12-25: đã commit/push lên `origin/main` bắt đầu từ `b48a27d`; commit kế tiếp chỉ cập nhật trạng thái Git trong `HANDOFF-VYN.md`/`METRICS.md` (không đổi nội dung gửi Vyn).
+- `research/interactive/`: **chưa commit/push**, để lại theo yêu cầu người dùng.
+- 56 fixture đề xuất trong `fixtures/proposed-upstream/`: không đổi so với `bddb08a`.
