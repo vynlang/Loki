@@ -5,8 +5,9 @@
   finding/issue mới sau báo cáo này; mọi ý tưởng mới ghi ở §5 "Để sau".
 - **Repo Loki**: `vynlang/Loki` — https://github.com/vynlang/Loki
 - **Loki revision**: M0–M7 tại `bddb08a144e9e63dd969fe72ec2fa22c16ece5f9`
-  (`bddb08a`); làm sạch 2026-12-25 tại `b48a27d`; commit bàn giao cuối trên
-  `main` ngày 2026-12-26 (xem `METRICS.md` M23.4).
+  (`bddb08a`); làm sạch 2026-12-25 tại `b48a27d`, `0297eb1`; bàn giao cuối
+  2026-12-26 tại `c2577d6` (commit nội dung; commit kế tiếp chỉ cập nhật
+  trạng thái Git trong file này/`HANDOFF-VYN.md`/`METRICS.md`).
 - **Vyn upstream đã đối chiếu (chỉ đọc)**:
   - Vyn 0.7.0 / Olympia: tag `0.7.0` = `3cb3c78c0e90d89c038bcc2eadb7a0e02f19320a`
     (`3cb3c78`), baseline `106d8d2`, `main` tại `c2914b2`;

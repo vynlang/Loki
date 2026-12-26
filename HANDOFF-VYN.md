@@ -3,7 +3,7 @@
 - **Ngày lập**: 2026-12-25; **cập nhật bàn giao cuối**: 2026-12-26
 - **Repo gửi**: `vynlang/Loki` — https://github.com/vynlang/Loki
 - **Thư mục local**: `D:\project\vyn`
-- **Revision hiện tại**: M0–M7 tại `bddb08a144e9e63dd969fe72ec2fa22c16ece5f9` (`bddb08a`); làm sạch 2026-12-25 tại `b48a27d` + `0297eb1`; bàn giao cuối 2026-12-26 (`FINAL-REPORT.md`, `FREEZE.sha256`, cập nhật issue/HANDOFF/METRICS) đã push lên `origin/main` (commit cuối xem `METRICS.md` M23.4). Riêng `research/interactive/` chưa commit/push.
+- **Revision hiện tại**: M0–M7 tại `bddb08a144e9e63dd969fe72ec2fa22c16ece5f9` (`bddb08a`); làm sạch 2026-12-25 tại `b48a27d` + `0297eb1`; bàn giao cuối 2026-12-26 tại `c2577d6` (`FINAL-REPORT.md`, `FREEZE.sha256`, cập nhật issue/HANDOFF/METRICS; commit kế tiếp chỉ cập nhật trạng thái Git — xem `METRICS.md` M23.4). Riêng `research/interactive/` chưa commit/push.
 - **Baseline Vyn**: Vyn 0.7.0 / Olympia, `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (`106d8d2`, 2026-12-23)
 - **Tính chất gói**: proposal/RFC, không phải patch đã được Vyn chấp nhận; 56 fixture đề xuất mới được syntax-check bằng front-end Loki, **chưa chạy trên Vyn 0.7.0/0.7.1 thật** (Vyn sẽ chạy trên `0.7.1` sau I4/I5).
 - **Phản hồi Vyn (2026-12-25)**: issue 0001 đã sửa tại Vyn `c2914b2` (docs only; Loki kiểm lại không còn lệch); issue 0002 được xác nhận, chưa quyết; issue 0003/SPEC-DELTA/56 fixture được ghi nhận là proposal; Vyn yêu cầu làm sạch các mục ở mục 4 rồi gửi lại, sau đó sẽ chạy thử 56 fixture trên Vyn 0.7.0. Dự án Vyn đang pause, chưa đổi ngữ nghĩa/parser/HIR/MIR/golden.
@@ -147,6 +147,6 @@ Phân loại theo manifest:
 
 - M0–M7: `bddb08a` trên `origin/main`.
 - Bản làm sạch 2026-12-25: `b48a27d` + `0297eb1` trên `origin/main`.
-- Bàn giao cuối 2026-12-26: đã commit/push lên `origin/main` (commit đầu của đợt: xem `METRICS.md` M23.4; commit cuối chỉ cập nhật trạng thái Git trong `HANDOFF-VYN.md`/`FINAL-REPORT.md`/`METRICS.md`).
+- Bàn giao cuối 2026-12-26: `c2577d6` trên `origin/main` (commit nội dung; commit kế tiếp chỉ cập nhật trạng thái Git + hash tài liệu trong `HANDOFF-VYN.md`/`FINAL-REPORT.md`/`METRICS.md`).
 - `research/interactive/`: **chưa commit/push**, để lại theo yêu cầu người dùng.
 - 56 fixture đề xuất + `manifest.tsv` trong `fixtures/proposed-upstream/`: **đóng băng**, không đổi byte so với `bddb08a`; thêm `FREEZE.sha256`.

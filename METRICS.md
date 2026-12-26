@@ -2167,8 +2167,8 @@ hash của bộ file đó vẫn ghi ở M22.3 cho bản local hiện tại.
 | `fixtures/proposed-upstream/README.md` | `c3344dfc4206c6867ca80de2e39400fe080ab2c2464a8888c57d39314ca3b621` |
 | `fixtures/proposed-upstream/FREEZE.sha256` | `bfd442eacb33daf7cc6bc549847e83f6da2b2809a9f3c23810f72701f2aa7041` |
 | 56 fixture `.vyn` (aggregate) | `47719a94f969da9badf9c11122d237164e5714989c5034e90d6db5fc206f47d5` |
-| `FINAL-REPORT.md` | `a324640f35308748a0a52cb8668c795c8f816e4bb19733440bffebba256e3458` |
-| `HANDOFF-VYN.md` | `7cb283342ec17ed0af1054ddb75935395f8cb185e603df4e5ca3945188666185` |
+| `FINAL-REPORT.md` | `b01471f8aa58e639120ab4d7a11112f513742fa2c435956ff210587b79fb5735` |
+| `HANDOFF-VYN.md` | `ffd89afbb33ee9f285c2c219ca347714580c0ebdf0ab87770be123dfde08006a` |
 | `README.md` | `431db3f061dac77ea5a269566d4aba7fbfe11ad856385dab6f02b3b463aa1246` |
 | `issues/README.md` | `6f82c3c1f33b63fb1218dff160709640b6ef48152a8d0338a3f80874b2bd7323` |
 | `issues/0002-unsafe-c1-move-guard.md` | `80d79f655dc0895e5bb661cbb5474ad8517f876222d36cdcf9c9d20b85090ff7` |
@@ -2182,6 +2182,7 @@ hiện tại sau bàn giao cuối.
 ### M23.4 Trạng thái Git
 
 M0–M7: `bddb08a`; làm sạch 2026-12-25: `b48a27d`, `0297eb1`; bàn giao cuối
-2026-12-26 đã commit/push lên `vynlang/Loki` `origin/main` (commit hash ghi ở
-commit cập nhật trạng thái Git ngay sau commit nội dung). `research/interactive/`
-để lại **chưa commit/push** theo yêu cầu người dùng.
+2026-12-26: `c2577d6ed899db3711434ead906470bd326eb412` (`c2577d6`, commit nội dung)
+đã push lên `vynlang/Loki` `origin/main`; commit kế tiếp chỉ cập nhật trạng thái
+Git + hash tài liệu trong `HANDOFF-VYN.md`/`FINAL-REPORT.md`/`METRICS.md`.
+`research/interactive/` để lại **chưa commit/push** theo yêu cầu người dùng.
