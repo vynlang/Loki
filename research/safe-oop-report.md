@@ -14,6 +14,11 @@
   xác nhận, chưa quyết; issue 0003/SPEC-DELTA/56 fixture được ghi nhận là
   proposal, kèm yêu cầu làm sạch các mục trong `HANDOFF-VYN.md` (bản này đã
   xử lý).
+- **Bàn giao cuối (2026-12-26)**: xem [`FINAL-REPORT.md`](../FINAL-REPORT.md)
+  — 0001 resolved (`c2914b2`); 0002 resolved trên Vyn `0.7.1` (phương án A:
+  `493eac2`, `4f45937`, `14f7020`); 0003 acknowledged và gói 56 fixture đã
+  đóng băng (`fixtures/proposed-upstream/FREEZE.sha256`); không còn issue mở,
+  không mở finding mới.
 - **Ranh giới**: Loki chỉ đọc `D:\project\Ivy\ivyc` và
   `D:\project\vyn-iris`; không sửa compiler Vyn, không ghi vào
   `selfhost/corpus/`, không sửa golden. Các fixture đề xuất chưa được chạy

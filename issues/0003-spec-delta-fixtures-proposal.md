@@ -1,9 +1,16 @@
 # Issue draft 0003 — Spec delta + proposed ownership/lifecycle/contract fixtures
 
-> **Status**: DRAFT — written by Loki research (read-only), **not filed**.
-> Target repository: `vynlang/vyn`.
-> Checked against `vynlang/vyn` `main` at
-> `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (Vyn 0.7.0 / Olympia, 2026-12-23).
+> **Status**: ACKNOWLEDGED UPSTREAM — FROZEN HANDOFF (2026-12-26; not an open
+> issue). Vyn opened `0.7.1` from `c2914b2` (tag `0.7.0` = `3cb3c78`
+> unchanged), acknowledged this spec delta + 56-fixture proposal, and will run
+> the frozen fixture pack on `0.7.1` after I4/I5 and report back. Package
+> frozen at manifest SHA-256
+> `f273a148faf0772854cd3cd7fa0ed22fb42adb076edf36a7b1442103aef92ccb`
+> (see `FINAL-REPORT.md` and `fixtures/proposed-upstream/FREEZE.sha256`).
+> Issues 0001 and 0002 are resolved upstream (`c2914b2` and `0.7.1`
+> respectively). Initially written by Loki research (read-only) against
+> `106d8d24d9d1cfd9f0d8a2a8f0bc89a8ea959801` (Vyn 0.7.0 / Olympia,
+> 2026-12-23); not filed as an upstream issue.
 > Suggested labels: `specification`, `safety`, `tests`.
 
 ## Summary
@@ -139,8 +146,8 @@ Neither is a checker diagnostic, and neither is suppressed by `unverified`.
   changed by Loki.
 - **Risk if ignored**: the current 0.7.0 name-based borrow/move checks remain
   unable to distinguish field-disjoint places, place moves, drop flags, or
-  contract/invariant boundaries, and the `unsafe` C1 hole remains an explicit
-  exception in the spec.
+  contract/invariant boundaries. (The `unsafe` C1 hole was closed upstream on
+  `0.7.1`; issue 0002 is resolved.)
 - **Not claimed**: these fixtures are not upstream acceptance evidence, and
   M6's theorem is not a proof of the whole Loki/Vyn safety model. The
   not-modeled lists in `SPEC-DELTA.md` §8–§9 and `lean/README.md` remain part

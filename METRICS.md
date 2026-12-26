@@ -2112,3 +2112,76 @@ M0–M7 đã ở `bddb08a` / `origin/main`. Bản làm sạch M22 đã commit/pu
 `HANDOFF-VYN.md`/`METRICS.md`, kèm hash `HANDOFF-VYN.md` đã cập nhật). Riêng
 `research/interactive/` được để lại **chưa commit/push** theo yêu cầu người dùng;
 hash của bộ file đó vẫn ghi ở M22.3 cho bản local hiện tại.
+
+## M23 — Bàn giao cuối (2026-12-26): đóng băng 56 fixture, đóng issue 0002, báo cáo cuối
+
+### M23.1 Thay đổi
+
+- **Vyn 0.7.1**: Vyn mở nhánh `0.7.1` từ `c2914b2`; tag `0.7.0` = `3cb3c78`
+  giữ nguyên, chỉ đọc. Vyn chốt issue 0002 theo **phương án A**: MIR move guard
+  C1 chạy cả trong `unsafe` trên `0.7.1` — `493eac2` (bỏ bypass
+  `unsafe_depth_ == 0`/audit-only ở `ex_ident` và `ex_call`), `4f45937`
+  (pin cả `unverified` lẫn `unsafe` trong
+  `selfhost/corpus/mir/lifetime/o3_move_c1_rejected.vyn` + golden), docs
+  `14f7020`. Loki kiểm read-only tại `14f7020` ngày 2026-12-26: đúng như mô tả.
+- **Trạng thái issue cuối**: 0001 resolved upstream (`c2914b2`, verified
+  2026-12-25); 0002 resolved upstream trên `0.7.1` (verified 2026-12-26);
+  0003 acknowledged + đóng băng để Vyn chạy trên `0.7.1` sau I4/I5. **Không
+  còn issue nào đang mở.** Không mở finding/issue mới sau báo cáo này.
+- **Đóng băng gói fixture**: `manifest.tsv` và 56 fixture không đổi byte so với
+  `bddb08a`; thêm `fixtures/proposed-upstream/FREEZE.sha256` (58 dòng checksum
+  kiểu `sha256sum -c`: manifest + README + 56 `.vyn`). Manifest SHA-256
+  `f273a148faf0772854cd3cd7fa0ed22fb42adb076edf36a7b1442103aef92ccb`;
+  aggregate 56 fixture SHA-256
+  `47719a94f969da9badf9c11122d237164e5714989c5034e90d6db5fc206f47d5`;
+  `FREEZE.sha256` SHA-256
+  `bfd442eacb33daf7cc6bc549847e83f6da2b2809a9f3c23810f72701f2aa7041`.
+- **Báo cáo cuối**: thêm `FINAL-REPORT.md` (trạng thái cuối, checksum, số liệu,
+  giới hạn đã biết, mục "Để sau", cam kết đóng băng và tạm dừng đề xuất mới tới
+  khi Vyn phát hành `0.7.1`).
+- Cập nhật `HANDOFF-VYN.md`, `README.md`, `issues/README.md`,
+  `issues/0002-unsafe-c1-move-guard.md`,
+  `issues/0003-spec-delta-fixtures-proposal.md`, `research/safe-oop-report.md`.
+- Không sửa `D:\project\Ivy\ivyc`, `D:\project\vyn-iris`, không ghi vào
+  `selfhost/corpus/`, không sửa golden.
+- `research/interactive/` vẫn **chưa commit/push** (để lại theo yêu cầu người
+  dùng); không nằm trong gói bàn giao.
+- M22.3 là snapshot hash ngày 2026-12-25; hash hiện tại của các file đã cập
+  nhật/ thêm mới ghi ở M23.3.
+
+### M23.2 Kiểm chứng
+
+| Kiểm tra | Kết quả | Ghi chú |
+|---|---|---|
+| `python research/test_m7.py` | **10/10 OK** | Chạy lại 2026-12-26 sau cập nhật |
+| `python research/run_fixtures.py` | **73/73 PASS** | Fixture lab M1–M4 |
+| `python research/vyn_front.py --up D:\project\Ivy\ivyc` | **39/51 clean** (27/37 `selfhost/`, 12/14 `std/`), **258 recovered** | Checkout Vyn `0.7.1` (`14f7020`), không đổi so với baseline `106d8d2`; front-end Loki chỉ đọc |
+| `FREEZE.sha256` | **58/58 khớp** | Kiểm bằng Python trên manifest + README + 56 `.vyn` |
+| Issue 0002 trên Vyn `0.7.1` | Resolved (phương án A) | `493eac2` bỏ bypass ở `ex_ident`/`ex_call`; `4f45937` pin cả `unverified` + `unsafe` trong `o3_move_c1_rejected.vyn` + golden; `14f7020` docs |
+
+### M23.3 Checksum gói đóng băng và file cập nhật (SHA-256)
+
+| File | SHA-256 |
+|---|---|
+| `fixtures/proposed-upstream/manifest.tsv` | `f273a148faf0772854cd3cd7fa0ed22fb42adb076edf36a7b1442103aef92ccb` |
+| `fixtures/proposed-upstream/README.md` | `c3344dfc4206c6867ca80de2e39400fe080ab2c2464a8888c57d39314ca3b621` |
+| `fixtures/proposed-upstream/FREEZE.sha256` | `bfd442eacb33daf7cc6bc549847e83f6da2b2809a9f3c23810f72701f2aa7041` |
+| 56 fixture `.vyn` (aggregate) | `47719a94f969da9badf9c11122d237164e5714989c5034e90d6db5fc206f47d5` |
+| `FINAL-REPORT.md` | `a324640f35308748a0a52cb8668c795c8f816e4bb19733440bffebba256e3458` |
+| `HANDOFF-VYN.md` | `7cb283342ec17ed0af1054ddb75935395f8cb185e603df4e5ca3945188666185` |
+| `README.md` | `431db3f061dac77ea5a269566d4aba7fbfe11ad856385dab6f02b3b463aa1246` |
+| `issues/README.md` | `6f82c3c1f33b63fb1218dff160709640b6ef48152a8d0338a3f80874b2bd7323` |
+| `issues/0002-unsafe-c1-move-guard.md` | `80d79f655dc0895e5bb661cbb5474ad8517f876222d36cdcf9c9d20b85090ff7` |
+| `issues/0003-spec-delta-fixtures-proposal.md` | `175dc8abc8784ab20b9ba1966732d60aa5083caa2cb829faccfc88f41f402433` |
+| `research/safe-oop-report.md` | `7af7e5322d2d9e67b4e8dc61e9ce07d3fee1b8259cc8bfac1bbc8d1f23264e0f` |
+
+Aggregate 56 fixture: sort theo tên file, hash lần lượt `tên` + NUL + `nội dung
+file` + NUL. M22.3 vẫn là snapshot lịch sử ngày 2026-12-25; bảng trên là hash
+hiện tại sau bàn giao cuối.
+
+### M23.4 Trạng thái Git
+
+M0–M7: `bddb08a`; làm sạch 2026-12-25: `b48a27d`, `0297eb1`; bàn giao cuối
+2026-12-26 đã commit/push lên `vynlang/Loki` `origin/main` (commit hash ghi ở
+commit cập nhật trạng thái Git ngay sau commit nội dung). `research/interactive/`
+để lại **chưa commit/push** theo yêu cầu người dùng.
